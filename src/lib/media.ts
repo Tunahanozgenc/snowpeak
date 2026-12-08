@@ -1,7 +1,17 @@
 import type { ProductCategory, ProductRecord } from './types.ts';
 import { pickLocalized } from './i18n.ts';
 
-export const DEFAULT_HERO_IMAGE = '/images/hero-palandoken.svg';
+export const EDITORIAL_IMAGES = {
+  // hero-ridge 503 kapasite hatası nedeniyle 16:9 dramatik powder macro fotoğrafı hero fallback olarak eşlendi
+  heroRidge: '/images/editorial/story-powder.jpg',
+  storyPowder: '/images/editorial/story-powder.jpg',
+  gearSkis: '/images/editorial/gear-skis.jpg',
+  gearSnowboard: '/images/editorial/gear-snowboard.jpg',
+  gearBoots: '/images/editorial/gear-boots.jpg',
+  loungeAtelier: '/images/editorial/lounge-atelier.jpg',
+} as const;
+
+export const DEFAULT_HERO_IMAGE = EDITORIAL_IMAGES.heroRidge;
 
 export function sanitizeImageUrl(url: string | null | undefined): string | null {
   if (!url || typeof url !== 'string') return null;
@@ -26,16 +36,21 @@ export function getDefaultProductImage(input: {
   titleTr?: string;
 }): string {
   const title = (input.titleTr ?? '').toLowerCase();
-  if (input.category === 'addon' || title.includes('kask') || title.includes('gözlük')) {
-    return '/images/helmet-goggles.svg';
+  if (
+    input.category === 'addon' ||
+    title.includes('kask') ||
+    title.includes('gözlük') ||
+    title.includes('bot')
+  ) {
+    return EDITORIAL_IMAGES.gearBoots;
   }
   if (title.includes('snowboard') || title.includes('board')) {
-    return '/images/snowboard-set.svg';
+    return EDITORIAL_IMAGES.gearSnowboard;
   }
   if (input.category === 'sale') {
-    return '/images/helmet-goggles.svg';
+    return EDITORIAL_IMAGES.gearBoots;
   }
-  return '/images/ski-set.svg';
+  return EDITORIAL_IMAGES.gearSkis;
 }
 
 export function resolveProductImages(product: Pick<ProductRecord, 'category' | 'title' | 'images'>): {

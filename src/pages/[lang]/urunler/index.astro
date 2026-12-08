@@ -2,6 +2,7 @@
 import Layout from '../../../components/Layout.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import SnowCapButton from '../../../islands/ui/SnowCapButton';
+import { EDITORIAL_IMAGES } from '../../../lib/media';
 import type {
   CampaignRecord,
   ProductCategory,
@@ -83,33 +84,36 @@ const filterTabs: Array<{ key: ProductCategory | 'all'; label: string; href: str
   campaigns={campaigns}
 >
   <div class="relative mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-8">
-    <!-- Atmospheric Alpine Showroom Sub-Hero -->
-    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A101F]/85 backdrop-blur-xl p-6 sm:p-9 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]">
-      <svg
+    <!-- Photographic Alpine Showroom Sub-Hero -->
+    <section class="relative min-h-[300px] h-[38vh] max-h-[420px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+      <img
+        src={EDITORIAL_IMAGES.loungeAtelier}
+        alt=""
         aria-hidden="true"
-        viewBox="0 0 600 200"
-        preserveAspectRatio="none"
-        class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
-      >
-        <path d="M-20,165 Q140,95 295,135 T620,85" fill="none" stroke="#38BDF8" stroke-width="1.2" />
-        <path d="M-20,120 Q165,45 320,88 T620,42" fill="none" stroke="#F8FAFC" stroke-width="0.9" />
-      </svg>
+        fetchpriority="high"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-75"
+        loading="eager"
+      />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute -top-24 end-10 h-56 w-56 rounded-full bg-[#38BDF8]/12 blur-3xl"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06080D]/85 via-transparent to-transparent"
       />
 
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div class="flex flex-col gap-3 max-w-2xl">
-          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#050811]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#38BDF8]">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
+        <div class="flex flex-col gap-2.5 max-w-2xl">
+          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
             <span>3,176M PEAK · PALANDÖKEN GEAR LAB</span>
           </div>
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F8FAFC]">
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA]">
             {dict.navCatalog}
           </h1>
           {shop.features.show_prices && (
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{dict.demoDisclaimer}</p>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{dict.demoDisclaimer}</p>
           )}
         </div>
 

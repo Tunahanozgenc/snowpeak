@@ -4,8 +4,11 @@ export interface SnowParticle {
   vx: number;
   vy: number;
   r: number;
+  baseAlpha: number;
   alpha: number;
-  decay: number;
+  age: number;
+  maxAge: number;
+  phase: number;
   rot: number;
   vRot: number;
   kind: 'clump' | 'mist';

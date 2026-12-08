@@ -6,7 +6,7 @@ import {
   type SnowPhysicsEvent,
 } from '../lib/snowPhysics';
 
-const MAX_PARTICLES = 240;
+const MAX_PARTICLES = 180;
 
 export default function SnowPhysicsLayer() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -24,6 +24,7 @@ export default function SnowPhysicsLayer() {
     let height = window.innerHeight;
     let rafId = 0;
     let isRunning = false;
+    let lastTime = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -48,57 +49,67 @@ export default function SnowPhysicsLayer() {
 
     const spawnEvent = (ev: SnowPhysicsEvent) => {
       if (ev.type === 'drop') {
-        const count = Math.min(Math.max(ev.count ?? 26, 16), 36);
-        const swipe = Math.max(-8, Math.min(8, ev.swipeVx ?? 0));
+        const count = Math.min(Math.max(ev.count ?? 18, 12), 24);
+        const swipe = Math.max(-4.5, Math.min(4.5, ev.swipeVx ?? 0));
         for (let i = 0; i < count; i++) {
-          const isClump = i % 3 !== 0;
-          const px = ev.x + Math.random() * Math.max(ev.width, 24);
-          const py = ev.y + (Math.random() - 0.5) * 4;
+          const isClump = i % 3 === 0;
+          const baseAlpha = isClump ? 0.78 : 0.48;
           pushParticle({
-            x: px,
-            y: py,
-            vx: swipe * (0.45 + Math.random() * 0.6) + (Math.random() - 0.5) * 2.2,
-            vy: isClump ? -(0.6 + Math.random() * 1.4) : -(0.2 + Math.random() * 0.9),
-            r: isClump ? 1.8 + Math.random() * 2.4 : 1.0 + Math.random() * 1.5,
-            alpha: isClump ? 0.92 : 0.6,
-            decay: isClump ? 0.011 + Math.random() * 0.008 : 0.015 + Math.random() * 0.01,
+            x: ev.x + Math.random() * Math.max(ev.width, 24),
+            y: ev.y + (Math.random() - 0.5) * 4,
+            vx: swipe * (0.28 + Math.random() * 0.35) + (Math.random() - 0.5) * 0.9,
+            vy: isClump ? -(0.15 + Math.random() * 0.45) : -(0.08 + Math.random() * 0.35),
+            r: isClump ? 1.4 + Math.random() * 1.4 : 1.0 + Math.random() * 1.3,
+            baseAlpha,
+            alpha: baseAlpha,
+            age: 0,
+            maxAge: 1900 + Math.random() * 900,
+            phase: Math.random() * Math.PI * 2,
             rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.16,
+            vRot: (Math.random() - 0.5) * 0.04,
             kind: isClump ? 'clump' : 'mist',
           });
         }
       } else if (ev.type === 'burst') {
-        const count = Math.min(ev.count ?? 22, 32);
+        const count = Math.min(ev.count ?? 18, 24);
         for (let i = 0; i < count; i++) {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-          const speed = 1.6 + Math.random() * 4.4;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const speed = 0.9 + Math.random() * 2.1;
           const isClump = i % 4 === 0;
+          const baseAlpha = isClump ? 0.8 : 0.55;
           pushParticle({
             x: ev.x,
             y: ev.y,
             vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 1.1,
-            r: isClump ? 2.1 + Math.random() * 1.8 : 1.0 + Math.random() * 1.4,
-            alpha: isClump ? 0.9 : 0.72,
-            decay: 0.016 + Math.random() * 0.012,
+            vy: Math.sin(angle) * speed - 0.4,
+            r: isClump ? 1.5 + Math.random() * 1.2 : 1.0 + Math.random() * 1.2,
+            baseAlpha,
+            alpha: baseAlpha,
+            age: 0,
+            maxAge: 1700 + Math.random() * 800,
+            phase: Math.random() * Math.PI * 2,
             rot: Math.random() * Math.PI * 2,
-            vRot: (Math.random() - 0.5) * 0.2,
+            vRot: (Math.random() - 0.5) * 0.06,
             kind: isClump ? 'clump' : 'mist',
           });
         }
       } else if (ev.type === 'puff') {
-        const count = Math.min(ev.count ?? 7, 12);
+        const count = Math.min(ev.count ?? 6, 10);
         for (let i = 0; i < count; i++) {
-          const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
-          const speed = 0.8 + Math.random() * 2.1;
+          const angle = -Math.PI * 0.2 - Math.random() * Math.PI * 0.6;
+          const speed = 0.4 + Math.random() * 1.1;
+          const baseAlpha = 0.5;
           pushParticle({
             x: ev.x + (Math.random() - 0.5) * 14,
             y: ev.y + (Math.random() - 0.5) * 6,
-            vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 0.9,
+            vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 0.45,
             vy: Math.sin(angle) * speed,
-            r: 1.0 + Math.random() * 1.5,
-            alpha: 0.7,
-            decay: 0.02 + Math.random() * 0.014,
+            r: 0.9 + Math.random() * 1.2,
+            baseAlpha,
+            alpha: baseAlpha,
+            age: 0,
+            maxAge: 1600 + Math.random() * 700,
+            phase: Math.random() * Math.PI * 2,
             rot: 0,
             vRot: 0,
             kind: 'mist',
@@ -109,47 +120,59 @@ export default function SnowPhysicsLayer() {
       setActiveParticleCount(particles.length);
       if (!isRunning && particles.length > 0) {
         isRunning = true;
+        lastTime = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
     const tick = (now: number) => {
+      const dtMs = Math.min(Math.max(now - lastTime, 8), 34);
+      const dtScale = dtMs / 16.667;
+      lastTime = now;
+
       ctx.clearRect(0, 0, width, height);
-      const wind = Math.sin(now * 0.0014) * 0.045 + 0.018;
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.vx = p.vx * 0.985 + wind;
-        p.vy = p.vy * 0.988 + (p.kind === 'clump' ? 0.35 : 0.09);
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vRot;
-        p.alpha -= p.decay;
+        p.age += dtMs;
+        if (p.age >= p.maxAge || p.y > height + 24 || p.x < -30 || p.x > width + 30) {
+          particles.splice(i, 1);
+          continue;
+        }
 
-        if (p.alpha <= 0.02 || p.y > height + 24 || p.x < -30 || p.x > width + 30) {
+        const wind = Math.sin(now * 0.0007 + p.phase) * 0.028;
+        const gravity = p.kind === 'clump' ? 0.042 : 0.022;
+
+        p.vx = p.vx * Math.pow(0.972, dtScale) + wind * dtScale;
+        p.vy = p.vy * Math.pow(0.982, dtScale) + gravity * dtScale;
+        p.x += p.vx * dtScale;
+        p.y += p.vy * dtScale;
+        p.rot += p.vRot * dtScale;
+
+        const lifeRatio = p.age / p.maxAge;
+        p.alpha = p.baseAlpha * (1 - Math.pow(lifeRatio, 1.8));
+        if (p.alpha <= 0.015) {
           particles.splice(i, 1);
           continue;
         }
 
         ctx.save();
-        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.globalAlpha = p.alpha;
         if (p.kind === 'clump') {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
-          ctx.fillStyle = '#F8FAFC';
-          ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
-          ctx.shadowBlur = 4;
+          ctx.fillStyle = '#F4F6FA';
           ctx.beginPath();
-          ctx.roundRect(-p.r, -p.r * 0.72, p.r * 2, p.r * 1.44, p.r * 0.55);
+          ctx.roundRect(-p.r, -p.r * 0.68, p.r * 2, p.r * 1.36, p.r * 0.5);
           ctx.fill();
         } else {
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
-          grad.addColorStop(0, 'rgba(248, 250, 252, 0.95)');
-          grad.addColorStop(0.55, 'rgba(186, 230, 253, 0.45)');
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.4);
+          grad.addColorStop(0, 'rgba(244, 246, 250, 0.88)');
+          grad.addColorStop(0.55, 'rgba(186, 230, 253, 0.28)');
           grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();

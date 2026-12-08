@@ -379,21 +379,9 @@ html[dir="rtl"] .sp-marquee-track {
    Alpine Physics UI Kit (Snow-Capped Buttons, Frost-Melt Cards, Ski Controls)
    ========================================================================== */
 
-@keyframes sp-snowcap-jiggle-kf {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  25% { transform: translate3d(-2px, 1px, 0) rotate(-0.9deg); }
-  55% { transform: translate3d(2px, -1px, 0) rotate(0.8deg); }
-  80% { transform: translate3d(-1px, 0, 0) rotate(-0.3deg); }
-  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-}
-
-.sp-snowcap-jiggle {
-  animation: sp-snowcap-jiggle-kf 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .sp-snowcap-layer {
   transform-origin: center bottom;
-  transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 750ms cubic-bezier(0.16, 1, 0.3, 1), transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sp-frost-card {
@@ -402,25 +390,25 @@ html[dir="rtl"] .sp-marquee-track {
   --melt: 0;
   --rx: 0deg;
   --ry: 0deg;
-  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
-  box-shadow: 0 20px 44px -24px rgba(5, 8, 17, 0.9), inset 0 1px 0 rgba(248, 250, 252, 0.14);
+  transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: border-color 650ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .sp-frost-card.is-active {
-  border-color: rgba(56, 189, 248, 0.42);
-  box-shadow: 0 24px 52px -20px rgba(5, 8, 17, 0.95), 0 0 28px -10px rgba(56, 189, 248, 0.25);
+  border-color: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .sp-frost-spotlight {
   opacity: var(--melt);
   background: radial-gradient(
-    280px circle at var(--mx) var(--my),
-    rgba(56, 189, 248, 0.16),
-    rgba(56, 189, 248, 0.04) 45%,
+    300px circle at var(--mx) var(--my),
+    rgba(56, 189, 248, 0.09),
+    rgba(244, 246, 250, 0.03) 45%,
     transparent 74%
   );
-  transition: opacity 240ms ease;
+  transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sp-frost-sheen {
@@ -520,50 +508,58 @@ html[dir="rtl"] .sp-marquee-track {
 .sp-btn-sheen {
   position: absolute;
   inset: 0;
-  transform: translateX(-120%) skewX(-20deg);
+  transform: translateX(-125%) skewX(-18deg);
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(248, 250, 252, 0.16) 50%,
+    rgba(244, 246, 250, 0.14) 50%,
     transparent 100%
   );
-  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .group:hover .sp-btn-sheen {
-  transform: translateX(120%) skewX(-20deg);
+  transform: translateX(125%) skewX(-18deg);
 }
 
 .sp-frost-card--featured {
-  border-color: rgba(56, 189, 248, 0.45);
+  border-color: rgba(56, 189, 248, 0.38);
   box-shadow:
-    0 24px 54px -22px rgba(5, 8, 17, 0.95),
-    0 0 36px -12px rgba(56, 189, 248, 0.28),
-    inset 0 1px 0 rgba(248, 250, 252, 0.22);
+    0 28px 60px -26px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(244, 246, 250, 0.14);
 }
 
 .sp-pass-foil {
   background-image:
     linear-gradient(
       135deg,
-      rgba(248, 250, 252, 0.05) 0%,
-      rgba(56, 189, 248, 0.07) 42%,
-      rgba(15, 23, 42, 0.92) 100%
+      rgba(244, 246, 250, 0.04) 0%,
+      rgba(56, 189, 248, 0.04) 42%,
+      rgba(13, 17, 26, 0.96) 100%
     );
 }
 
 .sp-pass-perforation {
-  border-top: 1px dashed rgba(148, 163, 184, 0.3);
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
 }
 
 .sp-showroom-card {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(5, 8, 17, 0.96) 100%);
-  box-shadow: 0 20px 44px -24px rgba(5, 8, 17, 0.92), inset 0 1px 0 rgba(248, 250, 252, 0.12);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+  background: linear-gradient(180deg, rgba(13, 17, 26, 0.92) 0%, rgba(6, 8, 13, 0.98) 100%);
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), border-color 500ms ease, box-shadow 500ms ease;
 }
 
 .sp-showroom-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 28px 54px -22px rgba(5, 8, 17, 0.98), 0 0 28px -10px rgba(56, 189, 248, 0.24);
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: 0 32px 64px -26px rgba(0, 0, 0, 0.98), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@keyframes sp-ken-burns-kf {
+  0% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.sp-ken-burns {
+  animation: sp-ken-burns-kf 12s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

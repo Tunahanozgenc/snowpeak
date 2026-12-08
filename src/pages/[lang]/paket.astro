@@ -10,6 +10,7 @@ import { parseLang, pickLocalized, t } from '../../lib/i18n';
 import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
 import { isWithinValidityWindow } from '../../lib/pricing';
 import { getPublicEnv } from '../../lib/env';
+import { EDITORIAL_IMAGES } from '../../lib/media';
 import { getAnonClient } from '../../lib/supabase';
 
 const lang = parseLang(Astro.params.lang);
@@ -100,25 +101,28 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
   campaigns={validCampaigns}
 >
   <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10 flex flex-col gap-8">
-    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A101F]/85 backdrop-blur-xl p-6 sm:p-8 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]">
-      <svg
+    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+      <img
+        src={EDITORIAL_IMAGES.storyPowder}
+        alt=""
         aria-hidden="true"
-        viewBox="0 0 600 180"
-        preserveAspectRatio="none"
-        class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
-      >
-        <path d="M-20,145 Q150,80 310,120 T620,70" fill="none" stroke="#38BDF8" stroke-width="1.2" />
-        <path d="M-20,95 Q175,35 335,75 T620,30" fill="none" stroke="#F8FAFC" stroke-width="0.9" />
-      </svg>
+        fetchpriority="high"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-75"
+        loading="eager"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+      />
       <div class="relative z-10 flex flex-col gap-2.5 text-center sm:text-start max-w-3xl">
-        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#050811]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#38BDF8]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
+        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
           <span>3,176M · PALANDÖKEN PACKAGE CONFIGURATOR</span>
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFC]">
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA]">
           {dict.wizardTitle}
         </h1>
-        <p class="text-sm sm:text-base text-slate-400">{dict.wizardSubtitle}</p>
+        <p class="text-sm sm:text-base text-slate-300">{dict.wizardSubtitle}</p>
       </div>
     </section>
 

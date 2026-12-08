@@ -43,7 +43,7 @@ const categoryIcon =
       : 'ski';
 ---
 
-<article class="group sp-showroom-card relative overflow-hidden rounded-3xl border border-white/10 flex flex-col justify-between">
+<article class="group sp-showroom-card relative overflow-hidden rounded-3xl border border-white/[0.08] flex flex-col justify-between">
   {/* Subtle topographic contour lines */}
   <svg
     aria-hidden="true"
@@ -56,21 +56,21 @@ const categoryIcon =
   </svg>
 
   <div class="relative z-10">
-    <a href={detailHref} class="relative block aspect-[16/10] w-full overflow-hidden bg-[#050811]">
+    <a href={detailHref} class="relative block aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden bg-[#06080D]">
       {/* Studio rim spotlight behind hardware */}
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.18),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.12),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
       />
       <img
         src={primaryImage}
         alt={title}
-        class="relative z-10 h-full w-full object-cover group-hover:scale-105 sp-transition"
+        class="relative z-10 h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]"
         loading="lazy"
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0A101F] via-transparent to-transparent"
+        class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0D111A] via-transparent to-transparent"
       />
       <div class="absolute top-3 start-3 end-3 z-20 flex items-center justify-between gap-2">
         <span class="inline-flex items-center gap-1.5 rounded-full bg-[#050811]/85 border border-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] backdrop-blur-md">
