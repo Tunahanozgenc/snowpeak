@@ -134,12 +134,15 @@ export const campaignPatchSchema = z
   })
   .strict();
 
+const imagesSchema = z.array(z.string().trim().max(500)).max(6).optional();
+
 export const productPatchSchema = z
   .object({
     id: z.uuid(),
     isAvailable: z.boolean().optional(),
     priceDaily: z.number().min(0).max(100000).optional(),
     isFeatured: z.boolean().optional(),
+    images: imagesSchema,
     variantUpdates: z
       .array(
         z
@@ -170,6 +173,7 @@ export const productCreateSchema = z
     priceDaily: z.number().min(0).max(100000),
     isAvailable: z.boolean().default(true),
     isFeatured: z.boolean().default(false),
+    images: imagesSchema,
   })
   .strict();
 

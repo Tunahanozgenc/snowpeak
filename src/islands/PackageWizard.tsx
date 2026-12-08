@@ -38,6 +38,7 @@ interface PackageWizardProps {
   turnstileSiteKey: string;
   initialProductId?: string;
   initialVariantId?: string;
+  initialDays?: number;
   initialStep?: 1 | 2 | 3;
 }
 
@@ -83,6 +84,7 @@ export default function PackageWizard({
   turnstileSiteKey,
   initialProductId,
   initialVariantId,
+  initialDays = 2,
   initialStep = 1,
 }: PackageWizardProps) {
   const dict = t(lang);
@@ -127,7 +129,7 @@ export default function PackageWizard({
   const [step, setStep] = useState<1 | 2 | 3>(initialStep);
   const [primaryProductId, setPrimaryProductId] = useState<string>(defaultPrimaryId);
   const [primaryVariantId, setPrimaryVariantId] = useState<string>(defaultVariantId);
-  const [days, setDays] = useState<number>(2);
+  const [days, setDays] = useState<number>(initialDays);
   const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>(initialAddons);
   const [addonVariants, setAddonVariants] = useState<Record<string, string>>({});
   const [heightCm, setHeightCm] = useState<string>('');

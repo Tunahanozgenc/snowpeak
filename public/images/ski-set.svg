@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D131A"/>
+      <stop offset="100%" stop-color="#17222D"/>
+    </linearGradient>
+    <radialGradient id="rim" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0F1419" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skiBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2B3948"/>
+      <stop offset="50%" stop-color="#17202A"/>
+      <stop offset="100%" stop-color="#0F1419"/>
+    </linearGradient>
+    <linearGradient id="iceEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#00799E"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#rim)"/>
+  <!-- Subtle studio floor shadow -->
+  <ellipse cx="400" cy="510" rx="280" ry="34" fill="#06090D" opacity="0.75"/>
+  <!-- Left & Right Alpine Carving Skis -->
+  <g transform="rotate(-14 400 300)">
+    <!-- Ski 1 -->
+    <rect x="275" y="75" width="76" height="440" rx="38" fill="url(#skiBody)" stroke="#7DD3FC" stroke-width="2.5" stroke-opacity="0.75"/>
+    <path d="M290 120 L336 120 L336 470 L290 470 Z" fill="#111922"/>
+    <path d="M279 135 L347 185 L347 215 L279 165 Z" fill="url(#iceEdge)" opacity="0.85"/>
+    <path d="M279 385 L347 415 L347 432 L279 402 Z" fill="#F97316" opacity="0.9"/>
+    <!-- Binding 1 -->
+    <rect x="285" y="255" width="56" height="90" rx="10" fill="#0B1016" stroke="#3F484E" stroke-width="2"/>
+    <rect x="295" y="272" width="36" height="22" rx="5" fill="#7DD3FC" opacity="0.8"/>
+    <rect x="295" y="310" width="36" height="18" rx="4" fill="#252A30"/>
+    <!-- Ski 2 -->
+    <rect x="385" y="90" width="76" height="440" rx="38" fill="url(#skiBody)" stroke="#7DD3FC" stroke-width="2.5" stroke-opacity="0.65"/>
+    <path d="M400 135 L446 135 L446 485 L400 485 Z" fill="#111922"/>
+    <path d="M389 150 L457 200 L457 230 L389 180 Z" fill="url(#iceEdge)" opacity="0.85"/>
+    <path d="M389 400 L457 430 L457 447 L389 417 Z" fill="#F97316" opacity="0.9"/>
+    <!-- Binding 2 -->
+    <rect x="395" y="270" width="56" height="90" rx="10" fill="#0B1016" stroke="#3F484E" stroke-width="2"/>
+    <rect x="405" y="287" width="36" height="22" rx="5" fill="#7DD3FC" opacity="0.8"/>
+    <rect x="405" y="325" width="36" height="18" rx="4" fill="#252A30"/>
+  </g>
+  <!-- Carbon Poles -->
+  <line x1="530" y1="115" x2="625" y2="495" stroke="#8B98A5" stroke-width="5" stroke-linecap="round"/>
+  <line x1="530" y1="115" x2="625" y2="495" stroke="#7DD3FC" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+  <rect x="518" y="102" width="18" height="48" rx="6" transform="rotate(-14 518 102)" fill="#F97316"/>
+  <ellipse cx="621" cy="480" rx="22" ry="7" transform="rotate(-14 621 480)" fill="#1A222B" stroke="#7DD3FC" stroke-width="2"/>
+</svg>

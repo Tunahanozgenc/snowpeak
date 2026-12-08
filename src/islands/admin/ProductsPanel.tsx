@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { formatCurrencyTRY, pickLocalized } from '../../lib/i18n.ts';
+import { resolveProductImages } from '../../lib/media.ts';
 import type {
   ProductCategory,
   ProductRecord,
@@ -39,6 +40,13 @@ export default function ProductsPanel({
     }
     return init;
   });
+  const [imageDrafts, setImageDrafts] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = {};
+    for (const p of initialProducts) {
+      init[p.id] = p.images?.[0] ?? '';
+    }
+    return init;
+  });
   const [stockDrafts, setStockDrafts] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
     for (const v of initialVariants) {
@@ -52,6 +60,7 @@ export default function ProductsPanel({
   const [newTitleTr, setNewTitleTr] = useState('');
   const [newTitleEn, setNewTitleEn] = useState('');
   const [newPrice, setNewPrice] = useState('500');
+  const [newImageUrl, setNewImageUrl] = useState('');
   const [creating, setCreating] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -153,6 +162,10 @@ export default function ProductsPanel({
         stockCount: Math.max(0, Math.trunc(stockDrafts[v.id]!)),
       }));
 
+    const nextImage = (imageDrafts[product.id] ?? '').trim();
+    const prevImage = (product.images?.[0] ?? '').trim();
+    const imageChanged = nextImage !== prevImage;
+
     setSavingProductId(product.id);
     try {
       const res = await fetch('/api/admin/products', {
@@ -162,6 +175,7 @@ export default function ProductsPanel({
         body: JSON.stringify({
           id: product.id,
           priceDaily: parsedPrice,
+          ...(imageChanged ? { images: nextImage ? [nextImage] : [] } : {}),
           variantUpdates: variantUpdates.length > 0 ? variantUpdates : undefined,
         }),
       });
@@ -180,6 +194,7 @@ export default function ProductsPanel({
       if (data.product) {
         setProducts((prev) => prev.map((p) => (p.id === product.id ? data.product! : p)));
         setPriceDrafts((prev) => ({ ...prev, [product.id]: String(data.product!.price_daily) }));
+        setImageDrafts((prev) => ({ ...prev, [product.id]: data.product!.images?.[0] ?? '' }));
       }
       if (Array.isArray(data.variants) && data.variants.length > 0) {
         const updatedMap = new Map(data.variants.map((v) => [v.id, v]));
@@ -217,6 +232,7 @@ export default function ProductsPanel({
           priceDaily: priceNum,
           isAvailable: true,
           isFeatured: false,
+          ...(newImageUrl.trim() ? { images: [newImageUrl.trim()] } : {}),
         }),
       });
       if (res.status === 401) {
@@ -234,6 +250,7 @@ export default function ProductsPanel({
         setNewTitleTr('');
         setNewTitleEn('');
         setNewPrice('500');
+        setNewImageUrl('');
         setShowCreateForm(false);
         showToast('Yeni ürün eklendi.');
       }
@@ -348,10 +365,26 @@ export default function ProductsPanel({
             </label>
             <input
               id="new-prod-en"
+              name="titleEn"
               type="text"
               value={newTitleEn}
               onInput={(e) => setNewTitleEn((e.currentTarget as HTMLInputElement).value)}
               placeholder="e.g. Pro Carving Ski Set"
+              class="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3 py-2 text-sm text-[var(--color-text)]"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1 text-start sm:col-span-2">
+            <label for="new-prod-img" class="text-xs font-semibold text-[var(--color-text)]">
+              Ürün Görsel URL (İsteğe bağlı — https://... veya /images/...)
+            </label>
+            <input
+              id="new-prod-img"
+              name="imageUrl"
+              type="text"
+              value={newImageUrl}
+              onInput={(e) => setNewImageUrl((e.currentTarget as HTMLInputElement).value)}
+              placeholder="https://... veya boş bırakın"
               class="min-h-11 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3 py-2 text-sm text-[var(--color-text)]"
             />
           </div>
@@ -389,16 +422,23 @@ export default function ProductsPanel({
               class="flex flex-col justify-between gap-3.5 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
             >
               <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 text-start">
-                  <span class="inline-block rounded-[var(--radius-sm)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
-                    {CATEGORY_LABELS[product.category]}
-                  </span>
-                  <h3 class="font-display mt-1.5 text-base font-bold text-[var(--color-text)]">
-                    {pickLocalized(product.title, 'tr', 'Ürün')}
-                  </h3>
-                  <p class="text-xs text-[var(--color-muted)]">
-                    Güncel: {formatCurrencyTRY(Number(product.price_daily) || 0, 'tr')} / gün
-                  </p>
+                <div class="flex items-start gap-3 min-w-0">
+                  <img
+                    src={resolveProductImages(product).images[0]}
+                    alt={pickLocalized(product.title, 'tr', 'Ürün')}
+                    class="h-14 w-16 rounded-[var(--radius-md)] object-cover border border-[var(--color-border)]/70 bg-[var(--color-bg)] shrink-0"
+                  />
+                  <div class="min-w-0 text-start">
+                    <span class="inline-block rounded-[var(--radius-sm)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
+                      {CATEGORY_LABELS[product.category]}
+                    </span>
+                    <h3 class="font-display mt-1.5 text-base font-bold text-[var(--color-text)] truncate">
+                      {pickLocalized(product.title, 'tr', 'Ürün')}
+                    </h3>
+                    <p class="text-xs text-[var(--color-muted)]">
+                      Güncel: {formatCurrencyTRY(Number(product.price_daily) || 0, 'tr')} / gün
+                    </p>
+                  </div>
                 </div>
 
                 <button
@@ -447,6 +487,29 @@ export default function ProductsPanel({
                 >
                   {isBusy ? '...' : 'Kaydet'}
                 </button>
+              </div>
+
+              <div class="text-start">
+                <label
+                  for={`img-${product.id}`}
+                  class="mb-1 block text-[11px] font-medium text-[var(--color-muted)]"
+                >
+                  Ürün Fotoğraf URL (boşsa varsayılan stüdyo görseli)
+                </label>
+                <input
+                  id={`img-${product.id}`}
+                  name={`image-${product.id}`}
+                  type="text"
+                  value={imageDrafts[product.id] ?? ''}
+                  onInput={(e) =>
+                    setImageDrafts((prev) => ({
+                      ...prev,
+                      [product.id]: (e.currentTarget as HTMLInputElement).value,
+                    }))
+                  }
+                  placeholder="https://... veya /images/..."
+                  class="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3 py-2 text-xs text-[var(--color-text)]"
+                />
               </div>
 
               {prodVariants.length > 0 && (

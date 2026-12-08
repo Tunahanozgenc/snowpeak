@@ -64,6 +64,7 @@ const categories = [
   {
     href: `/${lang}/urunler?category=rental`,
     icon: 'ski' as const,
+    image: '/images/ski-set.svg',
     label: skiTitle,
     summary: skiSummary,
     fallbackCount: products.filter((p) => p.category === 'rental').length,
@@ -71,6 +72,7 @@ const categories = [
   {
     href: `/${lang}/urunler?category=rental`,
     icon: 'snowboard' as const,
+    image: '/images/snowboard-set.svg',
     label: boardTitle,
     summary: boardSummary,
     fallbackCount: products.filter((p) => p.category === 'rental').length,
@@ -78,6 +80,7 @@ const categories = [
   {
     href: `/${lang}/urunler?category=sale`,
     icon: 'tag' as const,
+    image: '/images/hero-palandoken.svg',
     label: saleTitle,
     summary: saleSummary,
     fallbackCount: products.filter((p) => p.category === 'sale').length,
@@ -85,6 +88,7 @@ const categories = [
   {
     href: `/${lang}/urunler?category=addon`,
     icon: 'helmet' as const,
+    image: '/images/helmet-goggles.svg',
     label: addonTitle,
     summary: addonSummary,
     fallbackCount: products.filter((p) => p.category === 'addon').length,
@@ -110,30 +114,35 @@ const categories = [
     {categories.map((cat) => (
       <a
         href={cat.href}
-        class="group relative overflow-hidden sp-glass-card sp-card-hover rounded-2xl border border-[var(--color-border)]/70 p-5 flex flex-col justify-between gap-4 min-h-36 sp-transition"
+        class="group relative overflow-hidden rounded-2xl border border-[var(--color-border)]/70 bg-[var(--color-surface)] p-4 sm:p-5 flex flex-col justify-between gap-4 min-h-48 sm:min-h-52 sp-card-hover sp-transition"
       >
+        <img
+          src={cat.image}
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-65 group-hover:scale-105 sp-transition"
+          loading="lazy"
+        />
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute -bottom-3 end-2 text-[var(--color-accent)]/[0.06] group-hover:text-[var(--color-accent)]/[0.12] sp-transition"
-        >
-          <Icon name={cat.icon} size={72} />
-        </div>
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/70 to-transparent"
+        />
 
         <div class="flex items-center justify-between gap-2 relative z-10">
-          <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/60 flex items-center justify-center text-[var(--color-accent)] group-hover:scale-105 sp-transition">
-            <Icon name={cat.icon} size={22} />
+          <div class="h-10 w-10 rounded-xl bg-[var(--color-bg)]/85 border border-[var(--color-border)]/70 flex items-center justify-center text-[var(--color-accent)] backdrop-blur-sm">
+            <Icon name={cat.icon} size={20} />
           </div>
-          <span class="text-[var(--color-muted)] group-hover:text-[var(--color-accent)] sp-transition">
-            <Icon name="arrow-right" size={16} />
+          <span class="h-8 w-8 rounded-full bg-[var(--color-bg)]/75 border border-[var(--color-border)]/60 flex items-center justify-center text-[var(--color-text)] group-hover:text-[var(--color-accent)] group-hover:border-[var(--color-accent)] sp-transition">
+            <Icon name="arrow-right" size={14} />
           </span>
         </div>
 
         <div class="flex flex-col gap-1 relative z-10 text-start">
-          <span class="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
+          <span class="font-display text-base sm:text-lg font-extrabold text-[var(--color-text)]">
             {cat.label}
           </span>
           {cat.summary.sizesLabel ? (
-            <span class="text-xs font-medium text-[var(--color-muted)]">
+            <span class="text-xs font-medium text-[var(--color-text)]/80">
               {cat.summary.sizesLabel}
             </span>
           ) : (
@@ -142,7 +151,7 @@ const categories = [
             </span>
           )}
           {cat.summary.priceLabel && (
-            <span class="text-xs font-bold text-[var(--color-accent)] pt-0.5">
+            <span class="text-xs sm:text-sm font-extrabold text-[var(--color-accent)] pt-0.5">
               {cat.summary.priceLabel}
             </span>
           )}

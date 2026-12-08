@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D131A"/>
+      <stop offset="100%" stop-color="#17222E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.46" r="0.5">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0F1419" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2E3B4A"/>
+      <stop offset="60%" stop-color="#18212C"/>
+      <stop offset="100%" stop-color="#0D1218"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="48%" stop-color="#00799E"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <ellipse cx="400" cy="485" rx="220" ry="26" fill="#06090D" opacity="0.78"/>
+  <!-- Aerodynamic Ski Helmet Shell -->
+  <path d="M210 345 C210 190 315 125 425 125 C535 125 605 205 605 320 C605 368 575 405 535 415 L265 415 C230 405 210 380 210 345 Z" fill="url(#shell)" stroke="#7DD3FC" stroke-width="2.5" stroke-opacity="0.65"/>
+  <!-- Vent Channels -->
+  <path d="M345 162 L445 162" stroke="#0B1016" stroke-width="10" stroke-linecap="round"/>
+  <path d="M365 190 L465 190" stroke="#0B1016" stroke-width="8" stroke-linecap="round"/>
+  <!-- Goggle Strap -->
+  <path d="M215 305 L598 295" stroke="#11171F" stroke-width="34"/>
+  <path d="M215 305 L598 295" stroke="#F97316" stroke-width="4" opacity="0.8"/>
+  <!-- Mirrored Alpine Goggles -->
+  <path d="M250 265 C250 245 275 236 390 236 C505 236 530 245 530 265 L520 340 C515 362 475 375 430 375 C405 375 398 354 390 354 C382 354 375 375 350 375 C305 375 265 362 260 340 Z" fill="url(#visor)" stroke="#E6EDF3" stroke-width="3" stroke-opacity="0.85"/>
+  <!-- Specular Lens Highlight -->
+  <path d="M285 262 Q355 248 445 264" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+</svg>

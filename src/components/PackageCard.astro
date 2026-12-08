@@ -1,6 +1,7 @@
 ---
 import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, pickLocalized, t } from '../lib/i18n';
+import { resolveProductImages } from '../lib/media';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -48,81 +49,101 @@ const targetHref = wizardEnabled
 const productVariants = featuredProduct
   ? variants.filter((v) => v.product_id === featuredProduct.id)
   : [];
+
+const imageUrl = featuredProduct
+  ? resolveProductImages(featuredProduct).images[0]
+  : '/images/ski-set.svg';
 ---
 
-<div class="sp-glass-card h-full rounded-2xl border border-[var(--color-border)]/70 p-6 sm:p-7 flex flex-col justify-between gap-6">
-  <div class="flex flex-col gap-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border)]/50 px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
-        <Icon name="package" size={14} />
-        <span>{badgeLabel}</span>
-      </span>
+<section class="sp-glass-card overflow-hidden rounded-3xl border border-[var(--color-border)]/75 grid grid-cols-1 lg:grid-cols-12">
+  <div class="relative lg:col-span-5 min-h-56 sm:min-h-72 bg-[var(--color-bg)] overflow-hidden">
+    <img
+      src={imageUrl}
+      alt={title}
+      class="h-full w-full object-cover"
+      loading="lazy"
+    />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-surface)]/80 via-transparent to-transparent lg:bg-gradient-to-l lg:from-[var(--color-surface)]/75 lg:via-transparent"
+    />
+    <span class="absolute top-4 start-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-bg)]/85 border border-[var(--color-accent)]/40 px-3 py-1 text-xs font-semibold text-[var(--color-accent)] backdrop-blur-sm">
+      <Icon name="package" size={14} />
+      <span>{badgeLabel}</span>
+    </span>
+  </div>
 
-      {showPrices && featuredProduct ? (
-        <div class="text-end">
-          <span class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-accent)]">
-            {formatCurrencyTRY(Number(featuredProduct.price_daily), lang)}
+  <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
+          {title}
+        </h3>
+
+        {showPrices && featuredProduct ? (
+          <div class="text-end">
+            <span class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-accent)]">
+              {formatCurrencyTRY(Number(featuredProduct.price_daily), lang)}
+            </span>
+            <span class="ms-1 text-xs font-medium text-[var(--color-muted)]">{dict.perDay}</span>
+          </div>
+        ) : !showPrices ? (
+          <span class="text-xs font-medium text-[var(--color-muted)]">
+            {dict.priceOnRequest}
           </span>
-          <span class="ms-1 text-xs font-medium text-[var(--color-muted)]">{dict.perDay}</span>
+        ) : null}
+      </div>
+
+      {description && (
+        <p class="text-sm sm:text-base text-[var(--color-muted)] leading-relaxed max-w-xl">
+          {description}
+        </p>
+      )}
+
+      {productVariants.length > 0 && (
+        <div class="flex flex-col gap-2 pt-1">
+          <p class="text-xs font-semibold text-[var(--color-muted)]">{pickSizeHint}</p>
+          <div class="flex flex-wrap gap-2">
+            {productVariants.map((variant) => {
+              const available = variant.stock_count > 0;
+              const variantHref = wizardEnabled && featuredProduct
+                ? `/${lang}/paket?product=${featuredProduct.id}&variant=${variant.id}`
+                : targetHref;
+              return available ? (
+                <a
+                  href={variantHref}
+                  class="sp-size-chip sp-transition hover:border-[var(--color-accent)]"
+                >
+                  <span>{variant.size_label}</span>
+                  <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                    {formatNumber(variant.stock_count, lang)}
+                  </span>
+                </a>
+              ) : (
+                <span class="sp-size-chip opacity-45 line-through cursor-not-allowed">
+                  <span>{variant.size_label}</span>
+                </span>
+              );
+            })}
+          </div>
         </div>
-      ) : !showPrices ? (
-        <span class="text-xs font-medium text-[var(--color-muted)]">
-          {dict.priceOnRequest}
-        </span>
-      ) : null}
+      )}
     </div>
 
-    <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
-      {title}
-    </h3>
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)]/45 pt-4">
+      {showPrices ? (
+        <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
+      ) : (
+        <span class="text-xs text-[var(--color-muted)]">{dict.trustNoPrepayment}</span>
+      )}
 
-    {description && (
-      <p class="text-sm text-[var(--color-muted)] leading-relaxed max-w-xl">{description}</p>
-    )}
-
-    {productVariants.length > 0 && (
-      <div class="flex flex-col gap-2 pt-1">
-        <p class="text-xs font-semibold text-[var(--color-muted)]">{pickSizeHint}</p>
-        <div class="flex flex-wrap gap-2">
-          {productVariants.map((variant) => {
-            const available = variant.stock_count > 0;
-            const variantHref = wizardEnabled && featuredProduct
-              ? `/${lang}/paket?product=${featuredProduct.id}&variant=${variant.id}`
-              : targetHref;
-            return available ? (
-              <a
-                href={variantHref}
-                class="sp-size-chip sp-transition hover:border-[var(--color-accent)]"
-              >
-                <span>{variant.size_label}</span>
-                <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
-                  {formatNumber(variant.stock_count, lang)}
-                </span>
-              </a>
-            ) : (
-              <span class="sp-size-chip opacity-45 line-through cursor-not-allowed">
-                <span>{variant.size_label}</span>
-              </span>
-            );
-          })}
-        </div>
-      </div>
-    )}
+      <a
+        href={targetHref}
+        class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-sm sm:text-base font-bold sp-transition"
+      >
+        <span>{wizardEnabled ? dict.heroCta : dict.viewDetails}</span>
+        <Icon name="arrow-right" size={17} />
+      </a>
+    </div>
   </div>
-
-  <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)]/40 pt-4">
-    {showPrices ? (
-      <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
-    ) : (
-      <span class="text-xs text-[var(--color-muted)]">{dict.trustNoPrepayment}</span>
-    )}
-
-    <a
-      href={targetHref}
-      class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-sm sm:text-base font-bold sp-transition"
-    >
-      <span>{wizardEnabled ? dict.heroCta : dict.viewDetails}</span>
-      <Icon name="arrow-right" size={17} />
-    </a>
-  </div>
-</div>
+</section>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070B10"/>
+      <stop offset="55%" stop-color="#0F1722"/>
+      <stop offset="100%" stop-color="#172433"/>
+    </linearGradient>
+    <radialGradient id="aurora" cx="0.72" cy="0.24" r="0.55">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#00799E" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0F1419" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ember" cx="0.22" cy="0.78" r="0.45">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0F1419" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="farPeak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223244"/>
+      <stop offset="100%" stop-color="#111A24"/>
+    </linearGradient>
+    <linearGradient id="midPeak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A2634"/>
+      <stop offset="100%" stop-color="#0D131A"/>
+    </linearGradient>
+    <linearGradient id="nearSlope" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141C24"/>
+      <stop offset="100%" stop-color="#0A0F14"/>
+    </linearGradient>
+    <linearGradient id="pisteGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#aurora)"/>
+  <rect width="1280" height="720" fill="url(#ember)"/>
+  <!-- Stars / Alpine snow dust -->
+  <circle cx="190" cy="110" r="1.5" fill="#E6EDF3" opacity="0.5"/>
+  <circle cx="340" cy="80" r="1.2" fill="#7DD3FC" opacity="0.6"/>
+  <circle cx="520" cy="145" r="1.4" fill="#E6EDF3" opacity="0.4"/>
+  <circle cx="880" cy="95" r="1.8" fill="#7DD3FC" opacity="0.7"/>
+  <circle cx="1040" cy="130" r="1.3" fill="#E6EDF3" opacity="0.45"/>
+  <circle cx="1150" cy="70" r="1.5" fill="#7DD3FC" opacity="0.55"/>
+  <!-- Far Palandoken Range -->
+  <path d="M0 440 L140 315 L265 370 L420 225 L560 325 L710 195 L865 290 L1020 175 L1160 275 L1280 220 L1280 720 L0 720 Z" fill="url(#farPeak)"/>
+  <path d="M420 225 L485 315 L370 335 Z" fill="#7DD3FC" opacity="0.09"/>
+  <path d="M710 195 L790 285 L650 305 Z" fill="#7DD3FC" opacity="0.11"/>
+  <path d="M1020 175 L1100 265 L955 280 Z" fill="#7DD3FC" opacity="0.13"/>
+  <!-- Mid Range -->
+  <path d="M0 510 L180 390 L350 455 L540 330 L740 430 L940 310 L1130 415 L1280 355 L1280 720 L0 720 Z" fill="url(#midPeak)"/>
+  <!-- Foreground Groomed Slope -->
+  <path d="M0 595 Q360 470 720 535 T1280 465 L1280 720 L0 720 Z" fill="url(#nearSlope)"/>
+  <!-- Illuminated Gondola & Piste Trail -->
+  <path d="M1020 175 L845 360 L660 510 L420 675" stroke="url(#pisteGlow)" stroke-width="4" stroke-dasharray="10 8"/>
+  <path d="M1020 175 L845 360 L660 510 L420 675" stroke="#7DD3FC" stroke-width="1.2" opacity="0.7"/>
+  <!-- Gondola Pylons & Warm Lights -->
+  <circle cx="845" cy="360" r="14" fill="#F97316" opacity="0.22"/>
+  <circle cx="845" cy="360" r="4.5" fill="#F97316"/>
+  <circle cx="660" cy="510" r="18" fill="#7DD3FC" opacity="0.20"/>
+  <circle cx="660" cy="510" r="5" fill="#7DD3FC"/>
+  <circle cx="1020" cy="175" r="22" fill="#7DD3FC" opacity="0.20"/>
+  <circle cx="1020" cy="175" r="5" fill="#E6EDF3"/>
+  <!-- Topographic Grooming Lines -->
+  <path d="M0 640 Q420 535 840 595 T1280 540" stroke="#7DD3FC" stroke-width="1" opacity="0.18"/>
+  <path d="M0 675 Q440 575 880 635 T1280 585" stroke="#7DD3FC" stroke-width="1" opacity="0.12"/>
+</svg>

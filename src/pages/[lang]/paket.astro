@@ -85,6 +85,8 @@ const wizardCampaigns: WizardCampaignItem[] = validCampaigns.map((c) => ({
 
 const initialProductId = Astro.url.searchParams.get('product')?.trim() || undefined;
 const initialVariantId = Astro.url.searchParams.get('variant')?.trim() || undefined;
+const rawDays = Number.parseInt(Astro.url.searchParams.get('days') ?? '2', 10);
+const initialDays = Number.isFinite(rawDays) && rawDays >= 1 && rawDays <= 60 ? rawDays : 2;
 const rawStep = Number.parseInt(Astro.url.searchParams.get('step') ?? '1', 10);
 const initialStep: 1 | 2 | 3 = rawStep === 2 ? 2 : rawStep === 3 ? 3 : 1;
 const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
@@ -117,6 +119,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       turnstileSiteKey={turnstileSiteKey}
       initialProductId={initialProductId}
       initialVariantId={initialVariantId}
+      initialDays={initialDays}
       initialStep={initialStep}
     />
   </div>

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { appendCookiesToResponse, requireAdminSession } from '../../../lib/auth.ts';
 import { sanitizeText } from '../../../lib/i18n.ts';
+import { sanitizeImageUrl } from '../../../lib/media.ts';
 import { getUserClient } from '../../../lib/supabase.ts';
 import type { LocalizedText, ProductRecord, ProductVariantRecord } from '../../../lib/types.ts';
 import { productCreateSchema, productPatchSchema } from '../../../lib/validation.ts';
@@ -99,6 +100,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   const cleanDesc = sanitizeLocalizedInput(parsed.data.description);
+  const cleanImages = (parsed.data.images ?? [])
+    .map((u) => sanitizeImageUrl(u))
+    .filter((u): u is string => Boolean(u));
 
   try {
     const userClient = getUserClient(auth.session.accessToken);
@@ -110,6 +114,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       price_daily: parsed.data.priceDaily,
       is_available: parsed.data.isAvailable,
       is_featured: parsed.data.isFeatured,
+      ...(cleanImages.length > 0 ? { images: cleanImages } : {}),
     });
 
     if (!created[0]) {
@@ -174,6 +179,11 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
     }
     if (parsed.data.isFeatured !== undefined) {
       productUpdates.is_featured = parsed.data.isFeatured;
+    }
+    if (parsed.data.images !== undefined) {
+      productUpdates.images = parsed.data.images
+        .map((u) => sanitizeImageUrl(u))
+        .filter((u): u is string => Boolean(u));
     }
 
     if (Object.keys(productUpdates).length > 0) {
