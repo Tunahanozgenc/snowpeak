@@ -70,6 +70,15 @@ const categoryLabel =
     : product.category === 'sale'
       ? dict.categorySale
       : dict.categoryAddon;
+
+const pickSizeHint =
+  lang === 'en'
+    ? 'Select a size from live stock to pre-fill the booking wizard:'
+    : lang === 'ar'
+      ? 'اختر المقاس من المخزون المباشر للبدء في الحجز:'
+      : 'Canlı stoktan beden seçin, sihirbaz seçili başlasın:';
+
+const unitWord = lang === 'en' ? 'left' : lang === 'ar' ? 'متوفر' : 'adet';
 ---
 
 <Layout
@@ -83,7 +92,7 @@ const categoryLabel =
     <div>
       <a
         href={`/${lang}/urunler`}
-        class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+        class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
       >
         <Icon name="arrow-left" size={16} />
         <span>{dict.navCatalog}</span>
@@ -91,9 +100,9 @@ const categoryLabel =
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section class="lg:col-span-7 rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 sm:p-8 flex flex-col gap-5">
+      <section class="lg:col-span-7 sp-glass-card rounded-2xl border border-[var(--color-border)]/70 p-6 sm:p-8 flex flex-col gap-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-low)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
+          <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-low)] border border-[var(--color-border)]/50 px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
             <Icon name={product.category === 'addon' ? 'helmet' : product.category === 'sale' ? 'tag' : 'ski'} size={15} />
             <span>{categoryLabel}</span>
           </span>
@@ -105,7 +114,7 @@ const categoryLabel =
           />
         </div>
 
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--color-text)]">
           {title}
         </h1>
 
@@ -116,25 +125,44 @@ const categoryLabel =
         )}
 
         {variants.length > 0 && (
-          <div class="flex flex-col gap-2.5 pt-2">
-            <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-              {lang === 'en' ? 'Available Sizes' : lang === 'ar' ? 'المقاسات المتوفرة' : 'Mevcut Bedenler'}
-            </h2>
+          <div class="flex flex-col gap-3 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)]/70 p-4">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-xs font-semibold text-[var(--color-text)]">
+                {lang === 'en' ? 'Available Sizes (Live Stock)' : lang === 'ar' ? 'المقاسات المتوفرة' : 'Mevcut Bedenler (Canlı Stok)'}
+              </h2>
+              <p class="text-xs text-[var(--color-muted)]">{pickSizeHint}</p>
+            </div>
             <div class="flex flex-wrap gap-2">
-              {variants.map((variant) => (
-                <div
-                  class={`rounded-xl border px-3.5 py-2 text-xs font-semibold flex items-center gap-2 ${
-                    variant.stock_count > 0
-                      ? 'border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)]'
-                      : 'border-[var(--color-border)]/30 bg-[var(--color-surface-low)]/40 text-[var(--color-muted)] line-through'
-                  }`}
-                >
-                  <span>{variant.size_label}</span>
-                  <span class="text-[var(--color-accent)]">
-                    ({formatNumber(variant.stock_count, lang)})
+              {variants.map((variant) => {
+                const available = variant.stock_count > 0;
+                const canSelect = shop.features.wizard && product.category !== 'sale' && available;
+                return canSelect ? (
+                  <a
+                    href={`/${lang}/paket?product=${product.id}&variant=${variant.id}`}
+                    class="sp-size-chip sp-transition"
+                  >
+                    <span>{variant.size_label}</span>
+                    <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                      {formatNumber(variant.stock_count, lang)} {unitWord}
+                    </span>
+                  </a>
+                ) : (
+                  <span
+                    class={`sp-size-chip ${
+                      available ? '' : 'opacity-45 line-through cursor-not-allowed'
+                    }`}
+                  >
+                    <span>{variant.size_label}</span>
+                    {available ? (
+                      <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                        {formatNumber(variant.stock_count, lang)}
+                      </span>
+                    ) : (
+                      <span class="text-[11px] text-[var(--color-danger)]">{dict.outOfStock}</span>
+                    )}
                   </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -157,7 +185,7 @@ const categoryLabel =
           {shop.features.wizard && product.category !== 'sale' && inStock && (
             <a
               href={`/${lang}/paket?product=${product.id}`}
-              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+              class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-base font-bold sp-transition"
             >
               <span>{dict.selectInWizard}</span>
               <Icon name="arrow-right" size={18} />
@@ -166,7 +194,7 @@ const categoryLabel =
         </div>
       </section>
 
-      <div class="lg:col-span-5">
+      <div class="lg:col-span-5 flex flex-col gap-5">
         <TrustStrip lang={lang} />
       </div>
     </div>

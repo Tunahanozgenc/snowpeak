@@ -25,12 +25,14 @@ const updatedFormatted = formatDateTime(weather.updatedAt, lang);
 
 <aside
   aria-label={dict.weatherTitle}
-  class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-sm"
+  class="sp-glass-card h-full rounded-2xl border border-[var(--color-border)]/70 p-5 sm:p-6 flex flex-col justify-between gap-5"
 >
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
-      <Icon name={weatherIcon} size={20} class="text-[var(--color-accent)]" />
-      <span>{dict.weatherTitle}</span>
+    <div class="flex items-center gap-2.5 text-sm font-semibold text-[var(--color-text)]">
+      <span class="h-9 w-9 rounded-xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/60 flex items-center justify-center text-[var(--color-accent)] shrink-0">
+        <Icon name={weatherIcon} size={18} />
+      </span>
+      <span class="font-display">{dict.weatherTitle}</span>
     </div>
     <StatusBadge
       tone={isCaution ? 'warning' : 'success'}
@@ -40,32 +42,32 @@ const updatedFormatted = formatDateTime(weather.updatedAt, lang);
     />
   </div>
 
-  <div class="grid grid-cols-2 gap-3.5">
-    <div class="rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-surface-low)] p-4 flex flex-col gap-1">
-      <span class="text-xs text-[var(--color-muted)]">{dict.weatherTempLabel}</span>
+  <div class="grid grid-cols-2 gap-3">
+    <div class="rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] p-4 flex flex-col gap-1.5">
+      <span class="text-xs font-medium text-[var(--color-muted)]">{dict.weatherTempLabel}</span>
       <div class="flex items-center gap-2">
-        <Icon name="snowflake" size={18} class="text-[var(--color-accent)]" />
-        <span class="font-display text-2xl font-extrabold text-[var(--color-text)]">
+        <Icon name="snowflake" size={18} class="text-[var(--color-accent)] shrink-0" />
+        <span class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-text)]">
           {formatNumber(weather.tempC, lang)}°C
         </span>
       </div>
     </div>
 
-    <div class="rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-surface-low)] p-4 flex flex-col gap-1">
-      <span class="text-xs text-[var(--color-muted)]">{dict.weatherWindLabel}</span>
+    <div class="rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] p-4 flex flex-col gap-1.5">
+      <span class="text-xs font-medium text-[var(--color-muted)]">{dict.weatherWindLabel}</span>
       <div class="flex items-center gap-2">
-        <Icon name="wind" size={18} class="text-[var(--color-accent)]" />
-        <span class="font-display text-xl font-bold text-[var(--color-text)]">
-          {formatNumber(weather.windKmh, lang)} km/h
+        <Icon name="wind" size={18} class="text-[var(--color-accent)] shrink-0" />
+        <span class="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text)]">
+          {formatNumber(weather.windKmh, lang)} <span class="text-xs font-medium text-[var(--color-muted)]">km/h</span>
         </span>
       </div>
     </div>
   </div>
 
-  <div class="flex flex-col gap-1 text-xs text-[var(--color-muted)]">
+  <div class="flex flex-col gap-1 border-t border-[var(--color-border)]/40 pt-3 text-xs text-[var(--color-muted)]">
     {updatedFormatted && (
       <div class="flex items-center gap-1.5">
-        <Icon name="clock" size={14} class="text-[var(--color-accent)]" />
+        <Icon name="clock" size={14} class="text-[var(--color-accent)] shrink-0" />
         <span>{dict.weatherUpdatedLabel}: {updatedFormatted}</span>
       </div>
     )}

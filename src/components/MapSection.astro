@@ -18,15 +18,15 @@ const safeMapsUrl =
 
 <section
   aria-labelledby="map-section-title"
-  class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 sm:p-6 flex flex-col md:flex-row items-stretch gap-6"
+  class="sp-glass-card rounded-2xl border border-[var(--color-border)]/70 p-5 sm:p-7 flex flex-col md:flex-row items-stretch gap-6"
 >
   <div class="flex-1 flex flex-col justify-between gap-4">
     <div class="flex flex-col gap-2">
-      <div class="flex items-center gap-2 text-sm font-semibold text-[var(--color-accent)]">
-        <Icon name="map-pin" size={18} />
+      <div class="inline-flex items-center gap-2 self-start rounded-full border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
+        <Icon name="map-pin" size={14} />
         <span>{dict.mapTitle}</span>
       </div>
-      <h2 id="map-section-title" class="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)]">
+      <h2 id="map-section-title" class="font-display text-xl sm:text-2xl font-extrabold text-[var(--color-text)]">
         {dict.mapSubtitle}
       </h2>
       <p class="text-sm text-[var(--color-muted)]">{dict.trustNearSlope}</p>
@@ -46,7 +46,7 @@ const safeMapsUrl =
         </a>
       ) : (
         <span class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] px-4 text-xs text-[var(--color-muted)]">
-          <Icon name="map-pin" size={16} />
+          <Icon name="map-pin" size={16} class="text-[var(--color-accent)]" />
           <span>{dict.mapPending}</span>
         </span>
       )}
@@ -55,17 +55,18 @@ const safeMapsUrl =
 
   <div
     aria-hidden="true"
-    class="relative w-full md:w-80 lg:w-96 min-h-[180px] rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] overflow-hidden flex items-center justify-center"
+    class="relative w-full md:w-80 lg:w-96 min-h-[190px] rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-bg)] overflow-hidden flex items-center justify-center"
   >
     <svg viewBox="0 0 360 180" class="w-full h-full" fill="none">
-      <path d="M-10 150 Q90 110 180 135 T370 105" stroke="var(--color-border)" stroke-width="1.5" opacity="0.55" />
-      <path d="M-10 115 Q110 75 210 100 T370 65" stroke="var(--color-border)" stroke-width="1.5" opacity="0.4" />
-      <path d="M-10 75 Q120 35 230 60 T370 30" stroke="var(--color-border)" stroke-width="1.5" opacity="0.25" />
+      <path d="M-10 155 Q90 112 180 135 T370 105" stroke="var(--color-border)" stroke-width="1.5" opacity="0.55" />
+      <path d="M-10 120 Q110 75 210 100 T370 65" stroke="var(--color-border)" stroke-width="1.5" opacity="0.4" />
+      <path d="M-10 80 Q120 35 230 60 T370 30" stroke="var(--color-border)" stroke-width="1.5" opacity="0.25" />
       <path d="M40 155 C110 120, 145 95, 225 78 C265 70, 300 50, 330 28" stroke="var(--color-accent)" stroke-width="2.5" stroke-dasharray="6 5" />
-      <circle cx="225" cy="78" r="16" fill="var(--color-accent)" opacity="0.16" />
+      <circle cx="225" cy="78" r="22" fill="var(--color-accent)" opacity="0.12" />
+      <circle cx="225" cy="78" r="12" fill="var(--color-accent)" opacity="0.24" />
       <circle cx="225" cy="78" r="6" fill="var(--color-cta)" />
     </svg>
-    <div class="absolute bottom-3 start-3 rounded-lg bg-[var(--color-bg)]/85 border border-[var(--color-border)]/60 px-2.5 py-1 text-xs font-medium text-[var(--color-text)]">
+    <div class="absolute bottom-3 start-3 rounded-lg bg-[var(--color-surface)]/90 border border-[var(--color-border)]/60 px-2.5 py-1 text-xs font-semibold text-[var(--color-text)]">
       Palandöken · 3125m
     </div>
   </div>

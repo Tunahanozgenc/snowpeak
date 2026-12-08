@@ -1,13 +1,16 @@
 ---
-import type { Lang } from '../lib/types';
-import { t } from '../lib/i18n';
+import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
+import { formatCurrencyTRY, formatNumber, pickLocalized, t } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
+  products?: ProductRecord[];
+  variants?: ProductVariantRecord[];
+  showPrices?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, products = [], variants = [], showPrices = true } = Astro.props;
 const dict = t(lang);
 
 const skiTitle = lang === 'en' ? 'Ski Sets' : lang === 'ar' ? 'أطقم التزلج' : 'Kayak Setleri';
@@ -15,33 +18,83 @@ const boardTitle = lang === 'en' ? 'Snowboard' : lang === 'ar' ? 'سنوبورد
 const saleTitle = dict.categorySale;
 const addonTitle = dict.categoryAddon;
 
+function summarize(filterFn: (p: ProductRecord) => boolean): {
+  priceLabel: string | null;
+  sizesLabel: string | null;
+} {
+  const matched = products.filter(filterFn);
+  if (matched.length === 0) return { priceLabel: null, sizesLabel: null };
+
+  const minPrice = Math.min(...matched.map((p) => Number(p.price_daily)));
+  const priceLabel =
+    showPrices && Number.isFinite(minPrice)
+      ? `${formatCurrencyTRY(minPrice, lang)} ${dict.perDay}`
+      : null;
+
+  const matchedIds = new Set(matched.map((p) => p.id));
+  const labels = variants
+    .filter((v) => matchedIds.has(v.product_id) && v.stock_count > 0)
+    .map((v) => v.size_label);
+  const uniqueLabels = Array.from(new Set(labels));
+  const sizesLabel =
+    uniqueLabels.length > 0 ? uniqueLabels.slice(0, 3).join(' · ') : null;
+
+  return { priceLabel, sizesLabel };
+}
+
+const skiSummary = summarize((p) => {
+  const title = pickLocalized(p.title, 'tr').toLowerCase();
+  return p.category === 'rental' && !title.includes('snowboard');
+});
+const boardSummary = summarize((p) => {
+  const title = pickLocalized(p.title, 'tr').toLowerCase();
+  return p.category === 'rental' && title.includes('snowboard');
+});
+const saleSummary = summarize((p) => p.category === 'sale');
+const addonSummary = summarize((p) => p.category === 'addon');
+
+const countLabel = (n: number) =>
+  lang === 'en'
+    ? `${formatNumber(n, lang)} options`
+    : lang === 'ar'
+      ? `${formatNumber(n, lang)} خيارات`
+      : `${formatNumber(n, lang)} seçenek`;
+
 const categories = [
   {
     href: `/${lang}/urunler?category=rental`,
     icon: 'ski' as const,
     label: skiTitle,
+    summary: skiSummary,
+    fallbackCount: products.filter((p) => p.category === 'rental').length,
   },
   {
     href: `/${lang}/urunler?category=rental`,
     icon: 'snowboard' as const,
     label: boardTitle,
+    summary: boardSummary,
+    fallbackCount: products.filter((p) => p.category === 'rental').length,
   },
   {
     href: `/${lang}/urunler?category=sale`,
     icon: 'tag' as const,
     label: saleTitle,
+    summary: saleSummary,
+    fallbackCount: products.filter((p) => p.category === 'sale').length,
   },
   {
     href: `/${lang}/urunler?category=addon`,
     icon: 'helmet' as const,
     label: addonTitle,
+    summary: addonSummary,
+    fallbackCount: products.filter((p) => p.category === 'addon').length,
   },
 ];
 ---
 
 <section class="flex flex-col gap-4" aria-labelledby="categories-heading">
   <div class="flex items-center justify-between gap-3">
-    <h2 id="categories-heading" class="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)]">
+    <h2 id="categories-heading" class="font-display text-xl sm:text-2xl font-extrabold text-[var(--color-text)]">
       {dict.categoriesTitle}
     </h2>
     <a
@@ -53,18 +106,47 @@ const categories = [
     </a>
   </div>
 
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
     {categories.map((cat) => (
       <a
         href={cat.href}
-        class="group rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col items-start gap-3.5 min-h-11 hover:border-[var(--color-accent)]/60 hover:bg-[var(--color-surface-elevated)] sp-transition"
+        class="group relative overflow-hidden sp-glass-card sp-card-hover rounded-2xl border border-[var(--color-border)]/70 p-5 flex flex-col justify-between gap-4 min-h-36 sp-transition"
       >
-        <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/50 flex items-center justify-center text-[var(--color-accent)] group-hover:scale-105 sp-transition">
-          <Icon name={cat.icon} size={22} />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -bottom-3 end-2 text-[var(--color-accent)]/[0.06] group-hover:text-[var(--color-accent)]/[0.12] sp-transition"
+        >
+          <Icon name={cat.icon} size={72} />
         </div>
-        <span class="font-display text-base font-bold text-[var(--color-text)] text-start">
-          {cat.label}
-        </span>
+
+        <div class="flex items-center justify-between gap-2 relative z-10">
+          <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/60 flex items-center justify-center text-[var(--color-accent)] group-hover:scale-105 sp-transition">
+            <Icon name={cat.icon} size={22} />
+          </div>
+          <span class="text-[var(--color-muted)] group-hover:text-[var(--color-accent)] sp-transition">
+            <Icon name="arrow-right" size={16} />
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-1 relative z-10 text-start">
+          <span class="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
+            {cat.label}
+          </span>
+          {cat.summary.sizesLabel ? (
+            <span class="text-xs font-medium text-[var(--color-muted)]">
+              {cat.summary.sizesLabel}
+            </span>
+          ) : (
+            <span class="text-xs font-medium text-[var(--color-muted)]">
+              {cat.fallbackCount > 0 ? countLabel(cat.fallbackCount) : dict.navCatalog}
+            </span>
+          )}
+          {cat.summary.priceLabel && (
+            <span class="text-xs font-bold text-[var(--color-accent)] pt-0.5">
+              {cat.summary.priceLabel}
+            </span>
+          )}
+        </div>
       </a>
     ))}
   </div>

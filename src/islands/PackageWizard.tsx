@@ -37,6 +37,7 @@ interface PackageWizardProps {
   showPrices: boolean;
   turnstileSiteKey: string;
   initialProductId?: string;
+  initialVariantId?: string;
   initialStep?: 1 | 2 | 3;
 }
 
@@ -81,6 +82,7 @@ export default function PackageWizard({
   showPrices,
   turnstileSiteKey,
   initialProductId,
+  initialVariantId,
   initialStep = 1,
 }: PackageWizardProps) {
   const dict = t(lang);
@@ -110,9 +112,21 @@ export default function PackageWizard({
     return {};
   }, [initialProductId, addonProducts]);
 
+  const defaultVariantId = useMemo(() => {
+    if (
+      initialVariantId &&
+      variants.some(
+        (v) => v.id === initialVariantId && v.productId === defaultPrimaryId && v.stockCount > 0
+      )
+    ) {
+      return initialVariantId;
+    }
+    return '';
+  }, [initialVariantId, variants, defaultPrimaryId]);
+
   const [step, setStep] = useState<1 | 2 | 3>(initialStep);
   const [primaryProductId, setPrimaryProductId] = useState<string>(defaultPrimaryId);
-  const [primaryVariantId, setPrimaryVariantId] = useState<string>('');
+  const [primaryVariantId, setPrimaryVariantId] = useState<string>(defaultVariantId);
   const [days, setDays] = useState<number>(2);
   const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>(initialAddons);
   const [addonVariants, setAddonVariants] = useState<Record<string, string>>({});
@@ -143,7 +157,7 @@ export default function PackageWizard({
         if (!initialProductId && parsed.primaryProductId && rentalProducts.some((p) => p.id === parsed.primaryProductId)) {
           setPrimaryProductId(parsed.primaryProductId);
         }
-        if (parsed.primaryVariantId) setPrimaryVariantId(parsed.primaryVariantId);
+        if (!initialVariantId && parsed.primaryVariantId) setPrimaryVariantId(parsed.primaryVariantId);
         if (typeof parsed.days === 'number' && parsed.days >= 1 && parsed.days <= 60) {
           setDays(parsed.days);
         }
@@ -559,10 +573,10 @@ export default function PackageWizard({
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setPrimaryProductId(product.id)}
-                    class={`relative text-start rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-32 sp-transition ${
+                    class={`relative text-start sp-glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-36 sp-transition ${
                       selected
-                        ? 'border-2 border-[var(--color-accent)] bg-[var(--color-surface-elevated)]'
-                        : 'border border-[var(--color-border)]/60 bg-[var(--color-surface)] hover:border-[var(--color-outline)]'
+                        ? 'border-2 border-[var(--color-accent)] shadow-md'
+                        : 'border border-[var(--color-border)]/70 hover:border-[var(--color-outline)]'
                     }`}
                   >
                     <div class="flex items-start justify-between gap-3 w-full">
@@ -612,25 +626,40 @@ export default function PackageWizard({
           )}
 
           {primaryVariants.length > 0 && (
-            <div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
-              <p class="text-sm font-semibold text-[var(--color-text)]">
-                {lang === 'en' ? 'Select Size / Length' : lang === 'ar' ? 'اختر المقاس' : 'Beden / Boy Seçimi'}
-              </p>
+            <div class="sp-glass-card rounded-2xl border border-[var(--color-border)]/70 p-5 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm font-bold text-[var(--color-text)]">
+                  {lang === 'en'
+                    ? 'Select Size / Length (Live Stock)'
+                    : lang === 'ar'
+                      ? 'اختر المقاس (المخزون المباشر)'
+                      : 'Beden / Boy Seçimi (Canlı Stok)'}
+                </p>
+                <span class="text-xs text-[var(--color-muted)]">
+                  {lang === 'en'
+                    ? 'Free size swap in shop'
+                    : lang === 'ar'
+                      ? 'تبديل المقاس مجاناً بالمتجر'
+                      : 'Dükkanda ücretsiz değişim'}
+                </span>
+              </div>
               <div class="flex flex-wrap gap-2">
                 {primaryVariants.map((variant) => {
                   const active = variant.id === primaryVariantId;
+                  const unitLabel = lang === 'en' ? 'left' : lang === 'ar' ? 'متوفر' : 'adet';
                   return (
                     <button
                       key={variant.id}
                       type="button"
+                      aria-pressed={active}
+                      data-selected={active ? 'true' : 'false'}
                       onClick={() => setPrimaryVariantId(variant.id)}
-                      class={`min-h-11 rounded-xl px-4 text-sm font-semibold sp-transition ${
-                        active
-                          ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)] border border-[var(--color-accent)]'
-                          : 'bg-[var(--color-surface-low)] text-[var(--color-text)] border border-[var(--color-border)]/60 hover:border-[var(--color-accent)]'
-                      }`}
+                      class="sp-size-chip sp-transition"
                     >
-                      {variant.sizeLabel}
+                      <span>{variant.sizeLabel}</span>
+                      <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                        {formatNumber(variant.stockCount, lang)} {unitLabel}
+                      </span>
                     </button>
                   );
                 })}
@@ -648,7 +677,7 @@ export default function PackageWizard({
               type="button"
               onClick={handleNext}
               disabled={!primaryProduct}
-              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 disabled:opacity-50 sp-transition"
+              class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-base font-bold disabled:opacity-50 sp-transition"
             >
               <span>{dict.wizardNext}</span>
               <Icon name="arrow-right" size={18} />
@@ -753,23 +782,24 @@ export default function PackageWizard({
                       </button>
 
                       {checked && addonVars.length > 0 && (
-                        <div class="flex flex-wrap gap-1.5">
+                        <div class="flex flex-wrap gap-2">
                           {addonVars.map((v) => {
                             const active = addonVariants[addon.id] === v.id;
                             return (
                               <button
                                 key={v.id}
                                 type="button"
+                                aria-pressed={active}
+                                data-selected={active ? 'true' : 'false'}
                                 onClick={() =>
                                   setAddonVariants((prev) => ({ ...prev, [addon.id]: v.id }))
                                 }
-                                class={`min-h-11 rounded-lg px-3 text-xs font-semibold sp-transition ${
-                                  active
-                                    ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)]'
-                                    : 'bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)]/60'
-                                }`}
+                                class="sp-size-chip sp-transition"
                               >
-                                {v.sizeLabel}
+                                <span>{v.sizeLabel}</span>
+                                <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                                  {formatNumber(v.stockCount, lang)}
+                                </span>
                               </button>
                             );
                           })}

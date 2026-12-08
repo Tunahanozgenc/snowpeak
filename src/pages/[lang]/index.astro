@@ -6,8 +6,13 @@ import CategoryGrid from '../../components/CategoryGrid.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
 import MapSection from '../../components/MapSection.astro';
-import type { CampaignRecord, ProductRecord, WeatherData } from '../../lib/types';
-import { parseLang, t } from '../../lib/i18n';
+import type {
+  CampaignRecord,
+  ProductRecord,
+  ProductVariantRecord,
+  WeatherData,
+} from '../../lib/types';
+import { formatNumber, parseLang, t } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
 import { getAnonClient } from '../../lib/supabase';
 import { getPalandokenWeather } from '../../lib/weather';
@@ -28,12 +33,17 @@ const dict = t(lang);
 const anon = getAnonClient();
 
 let products: ProductRecord[] = [];
+let variants: ProductVariantRecord[] = [];
 let campaigns: CampaignRecord[] = [];
 try {
-  [products, campaigns] = await Promise.all([
+  [products, variants, campaigns] = await Promise.all([
     anon.select<ProductRecord>('products', {
       eq: { shop_id: shop.id, is_available: true },
       order: 'is_featured.desc,created_at.asc',
+    }),
+    anon.select<ProductVariantRecord>('product_variants', {
+      eq: { shop_id: shop.id },
+      order: 'size_label.asc',
     }),
     anon.select<CampaignRecord>('campaigns', {
       eq: { shop_id: shop.id, is_active: true },
@@ -41,6 +51,7 @@ try {
   ]);
 } catch {
   products = [];
+  variants = [];
   campaigns = [];
 }
 
@@ -61,6 +72,30 @@ const featuredProduct =
 
 const primaryCtaHref = shop.features.wizard ? `/${lang}/paket` : `/${lang}/urunler`;
 const primaryCtaLabel = shop.features.wizard ? dict.heroCta : dict.heroSecondaryCta;
+
+const totalUnits = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
+
+const stats = [
+  {
+    value: `${formatNumber(3125, lang)}m`,
+    label: lang === 'en' ? 'Peak Elevation' : lang === 'ar' ? 'ارتفاع القمة' : 'Zirve Rakımı',
+  },
+  {
+    value: lang === 'en' ? '7 min' : lang === 'ar' ? '7 دقائق' : '7 dk',
+    label: lang === 'en' ? 'To Gondola' : lang === 'ar' ? 'إلى التلفريك' : 'Piste Mesafe',
+  },
+  {
+    value: totalUnits > 0 ? `${formatNumber(totalUnits, lang)}+` : '0 TL',
+    label:
+      totalUnits > 0
+        ? lang === 'en'
+          ? 'Ready in Stock'
+          : lang === 'ar'
+            ? 'معدات جاهزة'
+            : 'Hazır Stok'
+        : dict.trustNoPrepayment,
+  },
+];
 ---
 
 <Layout
@@ -70,56 +105,101 @@ const primaryCtaLabel = shop.features.wizard ? dict.heroCta : dict.heroSecondary
   shop={shop}
   campaigns={campaigns}
 >
-  <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8 flex flex-col gap-8 sm:gap-10">
-    <!-- Hero + Weather Bento -->
+  <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-9 flex flex-col gap-8 sm:gap-11">
+    <!-- Hero + Weather Telemetry Bento -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
       <div
         class={`${
           weather ? 'lg:col-span-8' : 'lg:col-span-12'
-        } relative overflow-hidden rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm`}
+        } sp-alpine-hero overflow-hidden rounded-2xl border border-[var(--color-border)]/70 p-6 sm:p-9 flex flex-col justify-between gap-7`}
       >
-        <div class="flex flex-col gap-4 max-w-2xl">
-          <span class="inline-flex items-center gap-2 self-start rounded-full border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-3.5 py-1 text-xs font-semibold text-[var(--color-accent)]">
+        <!-- Subtle Palandöken Alpine Ridge Contour SVG (zero stock imagery) -->
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 640 220"
+          class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-44 sm:h-56 opacity-25"
+          preserveAspectRatio="none"
+          fill="none"
+        >
+          <path
+            d="M0 190 L95 125 L175 152 L285 68 L385 135 L475 88 L565 138 L640 102 L640 220 L0 220 Z"
+            fill="url(#spRidgeGrad)"
+          />
+          <path
+            d="M0 190 L95 125 L175 152 L285 68 L385 135 L475 88 L565 138 L640 102"
+            stroke="var(--color-accent)"
+            stroke-width="1.5"
+            stroke-opacity="0.65"
+          />
+          <path
+            d="M0 205 L130 162 L235 178 L340 118 L445 162 L545 128 L640 154"
+            stroke="var(--color-border)"
+            stroke-width="1"
+            stroke-dasharray="4 4"
+          />
+          <defs>
+            <linearGradient id="spRidgeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="var(--color-bg)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="relative z-10 flex flex-col gap-4 max-w-2xl">
+          <span class="inline-flex items-center gap-2 self-start rounded-full border border-[var(--color-accent)]/30 bg-[var(--color-surface-low)]/90 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-accent)]">
             <Icon name="mountain" size={15} />
             <span>{dict.heroBadge}</span>
           </span>
 
-          <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--color-text)] leading-tight">
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-[var(--color-text)] leading-[1.08]">
             {dict.heroTitle}
           </h1>
 
-          <p class="text-base sm:text-lg text-[var(--color-muted)] leading-relaxed">
+          <p class="text-base sm:text-lg text-[var(--color-muted)] leading-relaxed max-w-xl">
             {dict.heroSubtitle}
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href={primaryCtaHref}
-            class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
-          >
-            <span>{primaryCtaLabel}</span>
-            <Icon name="arrow-right" size={18} />
-          </a>
-
-          {shop.features.wizard && (
+        <div class="relative z-10 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center gap-3">
             <a
-              href={`/${lang}/urunler`}
-              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+              href={primaryCtaHref}
+              class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-base font-bold sp-transition"
             >
-              <span>{dict.heroSecondaryCta}</span>
+              <span>{primaryCtaLabel}</span>
+              <Icon name="arrow-right" size={18} />
             </a>
-          )}
 
-          {shop.features.coupons && (
-            <a
-              href={`/${lang}/kupon`}
-              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-4 text-sm font-semibold text-[var(--color-accent)] hover:bg-[var(--color-surface-elevated)] sp-transition"
-            >
-              <Icon name="ticket" size={17} />
-              <span>{dict.navCoupons}</span>
-            </a>
-          )}
+            {shop.features.wizard && (
+              <a
+                href={`/${lang}/urunler`}
+                class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)]/90 px-5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+              >
+                <span>{dict.heroSecondaryCta}</span>
+              </a>
+            )}
+
+            {shop.features.coupons && (
+              <a
+                href={`/${lang}/kupon`}
+                class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)]/60 px-4 text-sm font-semibold text-[var(--color-accent)] hover:bg-[var(--color-surface-elevated)] sp-transition"
+              >
+                <Icon name="ticket" size={17} />
+                <span>{dict.navCoupons}</span>
+              </a>
+            )}
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 border-t border-[var(--color-border)]/45 pt-4 max-w-lg">
+            {stats.map((st) => (
+              <div class="flex flex-col gap-0.5">
+                <span class="font-display text-lg sm:text-xl font-extrabold text-[var(--color-text)]">
+                  {st.value}
+                </span>
+                <span class="text-xs text-[var(--color-muted)]">{st.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -130,13 +210,23 @@ const primaryCtaLabel = shop.features.wizard ? dict.heroCta : dict.heroSecondary
       )}
     </section>
 
-    <!-- Category Grid -->
-    <CategoryGrid lang={lang} />
+    <!-- Category Grid (Live DB Counts, Prices & Size Ranges) -->
+    <CategoryGrid
+      lang={lang}
+      products={products}
+      variants={variants}
+      showPrices={shop.features.show_prices}
+    />
 
-    <!-- Featured Package + Trust Strip -->
+    <!-- Featured Package (Interactive Live DB Size Chips) + Trust Strip -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
       <div class="lg:col-span-7 flex flex-col">
-        <PackageCard shop={shop} lang={lang} featuredProduct={featuredProduct} />
+        <PackageCard
+          shop={shop}
+          lang={lang}
+          featuredProduct={featuredProduct}
+          variants={variants}
+        />
       </div>
       <div class="lg:col-span-5 flex flex-col">
         <TrustStrip lang={lang} />

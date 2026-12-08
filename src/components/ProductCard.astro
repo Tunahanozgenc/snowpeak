@@ -1,6 +1,6 @@
 ---
 import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
-import { formatCurrencyTRY, pickLocalized, slugifyProduct, t } from '../lib/i18n';
+import { formatCurrencyTRY, formatNumber, pickLocalized, slugifyProduct, t } from '../lib/i18n';
 import Icon from './Icon.astro';
 import StatusBadge from './StatusBadge.astro';
 
@@ -40,10 +40,10 @@ const categoryIcon =
       : 'ski';
 ---
 
-<article class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--color-accent)]/50 sp-transition">
+<article class="sp-glass-card sp-card-hover rounded-2xl border border-[var(--color-border)]/70 p-5 sm:p-6 flex flex-col justify-between gap-4 sp-transition">
   <div class="flex flex-col gap-3">
     <div class="flex items-center justify-between gap-2">
-      <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-low)] px-2.5 py-1 text-xs font-medium text-[var(--color-accent)]">
+      <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-low)] border border-[var(--color-border)]/50 px-2.5 py-1 text-xs font-semibold text-[var(--color-accent)]">
         <Icon name={categoryIcon} size={14} />
         <span>{categoryLabel}</span>
       </span>
@@ -54,7 +54,7 @@ const categoryIcon =
       />
     </div>
 
-    <h3 class="font-display text-lg font-bold text-[var(--color-text)]">
+    <h3 class="font-display text-xl font-extrabold text-[var(--color-text)]">
       <a href={detailHref} class="hover:text-[var(--color-accent)] sp-transition">
         {title}
       </a>
@@ -67,18 +67,37 @@ const categoryIcon =
     )}
 
     {hasVariants && (
-      <div class="flex flex-wrap gap-1.5 pt-1">
-        {variants.slice(0, 5).map((variant) => (
-          <span
-            class={`rounded-lg border px-2 py-0.5 text-xs ${
-              variant.stock_count > 0
-                ? 'border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)]'
-                : 'border-[var(--color-border)]/30 bg-[var(--color-surface-low)]/50 text-[var(--color-muted)] line-through'
-            }`}
-          >
-            {variant.size_label}
-          </span>
-        ))}
+      <div class="flex flex-wrap gap-2 pt-1">
+        {variants.slice(0, 6).map((variant) => {
+          const available = variant.stock_count > 0;
+          const canQuickPick = wizardEnabled && product.category !== 'sale' && available;
+          return canQuickPick ? (
+            <a
+              href={`/${lang}/paket?product=${product.id}&variant=${variant.id}`}
+              class="sp-size-chip sp-transition"
+            >
+              <span>{variant.size_label}</span>
+              <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                {formatNumber(variant.stock_count, lang)}
+              </span>
+            </a>
+          ) : (
+            <span
+              class={`sp-size-chip ${
+                available
+                  ? ''
+                  : 'opacity-45 line-through'
+              }`}
+            >
+              <span>{variant.size_label}</span>
+              {available && (
+                <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                  {formatNumber(variant.stock_count, lang)}
+                </span>
+              )}
+            </span>
+          );
+        })}
       </div>
     )}
   </div>
@@ -87,7 +106,7 @@ const categoryIcon =
     <div class="flex items-baseline justify-between gap-2">
       {showPrices ? (
         <div class="flex items-baseline gap-1">
-          <span class="font-display text-xl font-extrabold text-[var(--color-accent)]">
+          <span class="font-display text-2xl font-extrabold text-[var(--color-accent)]">
             {formatCurrencyTRY(Number(product.price_daily), lang)}
           </span>
           <span class="text-xs text-[var(--color-muted)]">{dict.perDay}</span>
@@ -99,7 +118,7 @@ const categoryIcon =
       )}
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2.5">
       <a
         href={detailHref}
         class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
@@ -109,7 +128,7 @@ const categoryIcon =
       {wizardEnabled && product.category !== 'sale' && inStock && (
         <a
           href={wizardHref}
-          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl bg-[var(--color-cta)] px-3.5 text-xs font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+          class="sp-cta-glow inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl px-3.5 text-xs font-bold sp-transition"
         >
           <span>{dict.selectInWizard}</span>
           <Icon name="arrow-right" size={14} />

@@ -5,9 +5,10 @@ import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
+  layout?: 'stack' | 'row';
 }
 
-const { lang } = Astro.props;
+const { lang, layout = 'stack' } = Astro.props;
 const dict = t(lang);
 
 const items = [
@@ -17,13 +18,27 @@ const items = [
 ];
 ---
 
-<div class="rounded-2xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/50 p-5 sm:p-6 flex flex-col justify-center gap-4">
+<div
+  class={
+    layout === 'row'
+      ? 'grid grid-cols-1 sm:grid-cols-3 gap-3.5'
+      : 'sp-glass-card h-full rounded-2xl border border-[var(--color-border)]/70 p-5 sm:p-6 flex flex-col justify-center gap-4'
+  }
+>
   {items.map((item) => (
-    <div class="flex items-center gap-3.5">
-      <div class="w-11 h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]/50 flex items-center justify-center text-[var(--color-accent)] shrink-0">
+    <div
+      class={
+        layout === 'row'
+          ? 'sp-glass-card rounded-2xl border border-[var(--color-border)]/60 p-4 flex items-center gap-3.5'
+          : 'flex items-center gap-3.5 rounded-xl bg-[var(--color-surface-low)]/70 border border-[var(--color-border)]/40 p-3.5'
+      }
+    >
+      <div class="w-11 h-11 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]/60 flex items-center justify-center text-[var(--color-accent)] shrink-0">
         <Icon name={item.icon} size={20} />
       </div>
-      <span class="text-sm sm:text-base font-medium text-[var(--color-text)]">{item.label}</span>
+      <span class="text-sm sm:text-base font-semibold text-[var(--color-text)] leading-snug">
+        {item.label}
+      </span>
     </div>
   ))}
 </div>
