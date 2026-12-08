@@ -30,14 +30,16 @@ const items = activeCampaigns
   >
     <div class="sp-marquee-viewport">
       <div class="sp-marquee-track font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#F4F6FA]">
-        {[0, 1, 2, 3].map((dupIdx) => (
-          <div class="inline-flex items-center gap-8 px-4" aria-hidden={dupIdx > 0 ? 'true' : undefined}>
-            {items.map((item) => (
-              <span class="inline-flex items-center gap-2 whitespace-nowrap">
-                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>{item.text}</span>
-              </span>
-            ))}
+        {[0, 1].map((groupIdx) => (
+          <div class="sp-marquee-group" aria-hidden={groupIdx > 0 ? 'true' : undefined}>
+            {[0, 1, 2, 3].map(() =>
+              items.map((item) => (
+                <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                  <span>{item.text}</span>
+                </span>
+              ))
+            )}
           </div>
         ))}
       </div>

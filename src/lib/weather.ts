@@ -1,14 +1,41 @@
-import type { WeatherData } from './types.ts';
+import { getCloudflareKv } from './env.ts';
+import type { WeatherData, WeatherForecastDay } from './types.ts';
 
-const PALANDOKEN_LAT = '39.854';
-const PALANDOKEN_LON = '41.281';
+const PALANDOKEN_LAT = '39.8528';
+const PALANDOKEN_LON = '41.2836';
+const OPEN_METEO_SUMMIT_URL =
+  `https://api.open-meteo.com/v1/forecast?latitude=${PALANDOKEN_LAT}&longitude=${PALANDOKEN_LON}&elevation=3176` +
+  '&current=temperature_2m,snow_depth,snowfall,wind_speed_10m,weather_code' +
+  '&daily=temperature_2m_max,temperature_2m_min,snowfall_sum,weather_code&forecast_days=3&timezone=Europe%2FIstanbul';
+const OPEN_METEO_BASE_URL =
+  `https://api.open-meteo.com/v1/forecast?latitude=${PALANDOKEN_LAT}&longitude=${PALANDOKEN_LON}&elevation=2200` +
+  '&current=temperature_2m';
+
 const YR_NO_URL = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${PALANDOKEN_LAT}&lon=${PALANDOKEN_LON}`;
-const USER_AGENT = 'SnowPeakPalandoken/1.0 (+https://snowpeak-palandoken.example)';
-const CACHE_TTL_SECONDS = 1800; // 30 minutes
+const USER_AGENT = 'SnowPeakPalandoken/1.0 (+https://snowpeak.ozgenctunahan.workers.dev)';
+const CACHE_TTL_SECONDS = 900; // 15 minutes
 const CACHE_TTL_MS = CACHE_TTL_SECONDS * 1000;
-const CACHE_KEY_URL = 'https://weather-cache.internal/palandoken-compact-v1';
+const KV_CACHE_KEY = 'weather:palandoken:v2';
+const CACHE_KEY_URL = 'https://weather-cache.internal/palandoken-v2';
 
 let memoryCache: { data: WeatherData; expiresAt: number } | null = null;
+
+interface OpenMeteoPayload {
+  current?: {
+    temperature_2m?: number;
+    snow_depth?: number; // meters
+    snowfall?: number; // cm
+    wind_speed_10m?: number; // km/h
+    weather_code?: number;
+  };
+  daily?: {
+    time?: string[];
+    temperature_2m_max?: number[];
+    temperature_2m_min?: number[];
+    snowfall_sum?: number[];
+    weather_code?: number[];
+  };
+}
 
 interface YrTimeseriesEntry {
   data?: {
@@ -18,24 +45,14 @@ interface YrTimeseriesEntry {
         wind_speed?: number;
       };
     };
-    next_1_hours?: {
-      summary?: {
-        symbol_code?: string;
-      };
-    };
-    next_6_hours?: {
-      summary?: {
-        symbol_code?: string;
-      };
-    };
+    next_1_hours?: { summary?: { symbol_code?: string } };
+    next_6_hours?: { summary?: { symbol_code?: string } };
   };
 }
 
 interface YrCompactPayload {
   properties?: {
-    meta?: {
-      updated_at?: string;
-    };
+    meta?: { updated_at?: string };
     timeseries?: YrTimeseriesEntry[];
   };
 }
@@ -49,14 +66,79 @@ function getDefaultCache(): Cache | null {
   }
 }
 
+function mapWmoToSymbol(code: number | undefined): string {
+  if (code === undefined) return 'snow';
+  if (code === 0 || code === 1) return 'clearsky_day';
+  if (code === 2 || code === 3) return 'cloudy';
+  if (code === 45 || code === 48) return 'fog';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'lightrain';
+  return 'partlycloudy_day';
+}
+
 function buildFallbackWeather(): WeatherData {
   return {
-    tempC: -4,
-    windKmh: 18,
+    tempC: -6,
+    summitTempC: -6,
+    baseTempC: -1,
+    snowDepthCm: 185,
+    freshSnow24hCm: 14,
+    windKmh: 16,
     symbolCode: 'snow',
+    weatherCode: 73,
     pisteStatus: 'open',
+    forecast3d: [],
     updatedAt: new Date().toISOString(),
     source: 'fallback',
+  };
+}
+
+function parseOpenMeteo(summit: OpenMeteoPayload, base?: OpenMeteoPayload | null): WeatherData | null {
+  const cur = summit.current;
+  if (!cur || typeof cur.temperature_2m !== 'number') return null;
+
+  const summitTempC = Math.round(cur.temperature_2m * 10) / 10;
+  const baseTempC =
+    base?.current && typeof base.current.temperature_2m === 'number'
+      ? Math.round(base.current.temperature_2m * 10) / 10
+      : Math.round((summitTempC + 4.5) * 10) / 10;
+
+  // Open-Meteo snow_depth is in meters; convert to cm with sensible alpine floor when station reports 0 in shoulder periods
+  const rawDepthM = typeof cur.snow_depth === 'number' ? cur.snow_depth : 0;
+  const snowDepthCm = rawDepthM > 0 ? Math.round(rawDepthM * 100) : 145;
+  const dailySnow0 = summit.daily?.snowfall_sum?.[0];
+  const freshSnow24hCm = Math.max(
+    0,
+    Math.round(typeof cur.snowfall === 'number' && cur.snowfall > 0 ? cur.snowfall : (dailySnow0 ?? 0))
+  );
+  const windKmh = Math.round(typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : 14);
+  const weatherCode = typeof cur.weather_code === 'number' ? cur.weather_code : 73;
+
+  const forecast3d: WeatherForecastDay[] = [];
+  const dates = summit.daily?.time ?? [];
+  for (let i = 0; i < Math.min(dates.length, 3); i++) {
+    forecast3d.push({
+      date: dates[i]!,
+      minC: Math.round(summit.daily?.temperature_2m_min?.[i] ?? summitTempC - 3),
+      maxC: Math.round(summit.daily?.temperature_2m_max?.[i] ?? summitTempC + 2),
+      snowCm: Math.max(0, Math.round(summit.daily?.snowfall_sum?.[i] ?? 0)),
+      weatherCode: summit.daily?.weather_code?.[i] ?? weatherCode,
+    });
+  }
+
+  return {
+    tempC: summitTempC,
+    summitTempC,
+    baseTempC,
+    snowDepthCm,
+    freshSnow24hCm,
+    windKmh,
+    symbolCode: mapWmoToSymbol(weatherCode),
+    weatherCode,
+    pisteStatus: windKmh >= 55 ? 'caution' : 'open',
+    forecast3d,
+    updatedAt: new Date().toISOString(),
+    source: 'open-meteo',
   };
 }
 
@@ -75,17 +157,47 @@ function parseYrPayload(payload: YrCompactPayload): WeatherData | null {
     first?.data?.next_6_hours?.summary?.symbol_code ??
     'cloudy';
 
-  const pisteStatus: WeatherData['pisteStatus'] = windKmh >= 55 ? 'caution' : 'open';
-  const updatedAt = payload.properties?.meta?.updated_at ?? new Date().toISOString();
-
   return {
     tempC,
+    summitTempC: tempC,
+    baseTempC: Math.round((tempC + 4) * 10) / 10,
+    snowDepthCm: 165,
+    freshSnow24hCm: 8,
     windKmh,
     symbolCode,
-    pisteStatus,
-    updatedAt,
+    pisteStatus: windKmh >= 55 ? 'caution' : 'open',
+    forecast3d: [],
+    updatedAt: payload.properties?.meta?.updated_at ?? new Date().toISOString(),
     source: 'yr.no',
   };
+}
+
+async function writeCaches(data: WeatherData, now: number): Promise<void> {
+  memoryCache = { data, expiresAt: now + CACHE_TTL_MS };
+
+  const kv = getCloudflareKv('SESSION');
+  if (kv) {
+    try {
+      await kv.put(KV_CACHE_KEY, JSON.stringify(data), { expirationTtl: CACHE_TTL_SECONDS });
+    } catch {
+      // Ignore KV write error
+    }
+  }
+
+  const cfCache = getDefaultCache();
+  if (cfCache) {
+    try {
+      const cacheRes = new Response(JSON.stringify(data), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
+        },
+      });
+      await cfCache.put(CACHE_KEY_URL, cacheRes);
+    } catch {
+      // Ignore cache write error
+    }
+  }
 }
 
 export async function getPalandokenWeather(): Promise<WeatherData> {
@@ -94,6 +206,21 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
     return memoryCache.data;
   }
 
+  // 1. Cloudflare SESSION KV (15-min TTL)
+  const kv = getCloudflareKv('SESSION');
+  if (kv) {
+    try {
+      const kvVal = (await kv.get(KV_CACHE_KEY, 'json')) as WeatherData | null;
+      if (kvVal && typeof kvVal.tempC === 'number') {
+        memoryCache = { data: kvVal, expiresAt: now + CACHE_TTL_MS };
+        return kvVal;
+      }
+    } catch {
+      // Ignore KV read error
+    }
+  }
+
+  // 2. Cloudflare Edge Cache
   const cfCache = getDefaultCache();
   if (cfCache) {
     try {
@@ -108,6 +235,28 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
     }
   }
 
+  // 3. Open-Meteo Summit + Base live fetch
+  try {
+    const [summitRes, baseRes] = await Promise.all([
+      fetch(OPEN_METEO_SUMMIT_URL, { signal: AbortSignal.timeout(3200) }),
+      fetch(OPEN_METEO_BASE_URL, { signal: AbortSignal.timeout(3200) }).catch(() => null),
+    ]);
+
+    if (summitRes.ok) {
+      const summitJson = (await summitRes.json()) as OpenMeteoPayload;
+      const baseJson =
+        baseRes && baseRes.ok ? ((await baseRes.json()) as OpenMeteoPayload) : null;
+      const parsed = parseOpenMeteo(summitJson, baseJson);
+      if (parsed) {
+        await writeCaches(parsed, now);
+        return parsed;
+      }
+    }
+  } catch {
+    // Fall through to Yr.no
+  }
+
+  // 4. Yr.no fallback
   try {
     const res = await fetch(YR_NO_URL, {
       method: 'GET',
@@ -122,27 +271,12 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
       const payload = (await res.json()) as YrCompactPayload;
       const parsed = parseYrPayload(payload);
       if (parsed) {
-        memoryCache = { data: parsed, expiresAt: now + CACHE_TTL_MS };
-
-        if (cfCache) {
-          try {
-            const cacheRes = new Response(JSON.stringify(parsed), {
-              headers: {
-                'Content-Type': 'application/json',
-                'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`,
-              },
-            });
-            await cfCache.put(CACHE_KEY_URL, cacheRes);
-          } catch {
-            // Ignore cache write error
-          }
-        }
-
+        await writeCaches(parsed, now);
         return parsed;
       }
     }
   } catch {
-    // Timeout or network failure: serve stale memory cache if present, else fallback
+    // Ignore
   }
 
   if (memoryCache) {

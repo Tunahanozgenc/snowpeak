@@ -692,22 +692,33 @@ export default function PackageWizard({
                 <p class="text-sm font-bold text-[var(--color-text)]">
                   {lang === 'en'
                     ? 'Select Size / Length (Live Stock)'
-                    : lang === 'ar'
-                      ? 'اختر المقاس (المخزون المباشر)'
-                      : 'Beden / Boy Seçimi (Canlı Stok)'}
+                    : lang === 'ru'
+                      ? 'Выберите размер / длину (наличие)'
+                      : lang === 'ar'
+                        ? 'اختر المقاس (المخزون المباشر)'
+                        : 'Beden / Boy Seçimi (Canlı Stok)'}
                 </p>
                 <span class="text-xs text-[var(--color-muted)]">
                   {lang === 'en'
                     ? 'Free size swap in shop'
-                    : lang === 'ar'
-                      ? 'تبديل المقاس مجاناً بالمتجر'
-                      : 'Dükkanda ücretsiz değişim'}
+                    : lang === 'ru'
+                      ? 'Бесплатная замена размера в прокате'
+                      : lang === 'ar'
+                        ? 'تبديل المقاس مجاناً بالمتجر'
+                        : 'Dükkanda ücretsiz değişim'}
                 </span>
               </div>
               <div class="flex flex-wrap gap-2">
                 {primaryVariants.map((variant) => {
                   const active = variant.id === primaryVariantId;
-                  const unitLabel = lang === 'en' ? 'left' : lang === 'ar' ? 'متوفر' : 'adet';
+                  const unitLabel =
+                    lang === 'en'
+                      ? 'left'
+                      : lang === 'ru'
+                        ? 'шт.'
+                        : lang === 'ar'
+                          ? 'متوفر'
+                          : 'adet';
                   return (
                     <button
                       key={variant.id}

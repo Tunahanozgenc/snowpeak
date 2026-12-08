@@ -10,6 +10,8 @@ export interface ShopFeatures {
   show_prices: boolean;
 }
 
+export type PisteStatusCode = 'open' | 'windy' | 'maintenance' | 'night';
+
 export interface ShopThemeConfig {
   bg?: string;
   surface?: string;
@@ -27,6 +29,7 @@ export interface ShopThemeConfig {
   announcementEnabled?: boolean;
   announcementText?: string;
   outOfStockSizes?: string[];
+  pisteStatuses?: Record<string, PisteStatusCode>;
 }
 
 export interface ShopPublic {
@@ -187,11 +190,25 @@ export interface PushSubscriptionRecord {
   created_at: string;
 }
 
+export interface WeatherForecastDay {
+  date: string;
+  minC: number;
+  maxC: number;
+  snowCm: number;
+  weatherCode: number;
+}
+
 export interface WeatherData {
   tempC: number;
+  summitTempC?: number;
+  baseTempC?: number;
+  snowDepthCm?: number;
+  freshSnow24hCm?: number;
   windKmh: number;
   symbolCode: string;
+  weatherCode?: number;
   pisteStatus: 'open' | 'caution';
+  forecast3d?: WeatherForecastDay[];
   updatedAt: string;
-  source: 'yr.no' | 'fallback';
+  source: 'open-meteo' | 'yr.no' | 'fallback';
 }

@@ -69,37 +69,44 @@ const current = options.find((o) => o.code === lang) ?? options[0];
 
 <script is:inline>
   (() => {
-    const roots = document.querySelectorAll('[data-sp-lang-dropdown]');
-    for (const root of roots) {
-      if (root.getAttribute('data-bound') === '1') continue;
-      root.setAttribute('data-bound', '1');
-      const trigger = root.querySelector('[data-sp-lang-trigger]');
-      const menu = root.querySelector('[data-sp-lang-menu]');
-      if (!trigger || !menu) continue;
+    const bindLangDropdowns = () => {
+      const roots = document.querySelectorAll('[data-sp-lang-dropdown]');
+      for (const root of roots) {
+        if (root.getAttribute('data-bound') === '1') continue;
+        root.setAttribute('data-bound', '1');
+        const trigger = root.querySelector('[data-sp-lang-trigger]');
+        const menu = root.querySelector('[data-sp-lang-menu]');
+        if (!trigger || !menu) continue;
 
-      const close = () => {
-        menu.classList.add('hidden');
-        trigger.setAttribute('aria-expanded', 'false');
-      };
+        const close = () => {
+          menu.classList.add('hidden');
+          trigger.setAttribute('aria-expanded', 'false');
+        };
 
-      trigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = !menu.classList.contains('hidden');
-        if (isOpen) {
-          close();
-        } else {
-          menu.classList.remove('hidden');
-          trigger.setAttribute('aria-expanded', 'true');
-        }
-      });
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !menu.classList.contains('hidden');
+          if (isOpen) {
+            close();
+          } else {
+            menu.classList.remove('hidden');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
 
-      document.addEventListener('click', (e) => {
-        if (!root.contains(e.target)) close();
-      });
+        document.addEventListener('click', (e) => {
+          if (!root.contains(e.target)) close();
+        });
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') close();
-      });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') close();
+        });
+      }
+    };
+    bindLangDropdowns();
+    if (!window.__spLangBound) {
+      window.__spLangBound = true;
+      document.addEventListener('astro:page-load', bindLangDropdowns);
     }
   })();
 </script>

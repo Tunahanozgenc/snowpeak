@@ -7,7 +7,7 @@ export interface SnowCapButtonProps {
   onClick?: () => void;
   type?: 'button' | 'submit';
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'icon';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'pill' | 'icon';
   icon?: 'ski' | 'snowflake' | 'compass' | 'bolt';
   className?: string;
   ariaLabel?: string;
@@ -227,7 +227,11 @@ export default function SnowCapButton({
       ? 'group relative inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-[#0D111A]/95 text-[#F4F6FA] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
       : variant === 'secondary'
         ? 'group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/15 bg-[#0D111A]/85 px-6 py-3 text-xs font-semibold tracking-[0.16em] uppercase text-[#F4F6FA] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-        : 'group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/20 bg-gradient-to-b from-[#131926] to-[#06080D] px-7 py-3.5 text-xs font-bold tracking-[0.18em] uppercase text-[#F4F6FA] backdrop-blur-xl shadow-[0_18px_38px_-14px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.2)]';
+        : variant === 'ghost'
+          ? 'group relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold tracking-[0.14em] uppercase text-slate-200 backdrop-blur-md'
+          : variant === 'pill'
+            ? 'group relative inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#0D111A]/90 px-4 py-2 text-[11px] font-bold tracking-[0.14em] uppercase text-[#F4F6FA] backdrop-blur-xl'
+            : 'group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/20 bg-gradient-to-b from-[#131926] to-[#06080D] px-7 py-3.5 text-xs font-bold tracking-[0.18em] uppercase text-[#F4F6FA] backdrop-blur-xl shadow-[0_18px_38px_-14px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.2)]';
 
   const interactiveClasses = disabled
     ? 'opacity-50 cursor-not-allowed'

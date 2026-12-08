@@ -7,8 +7,12 @@ import PackageCard from '../../components/PackageCard.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
 import MapSection from '../../components/MapSection.astro';
 import FaqSection from '../../components/FaqSection.astro';
+import AltitudeRuler from '../../components/AltitudeRuler.astro';
+import PisteStatusBoard from '../../components/PisteStatusBoard.astro';
 import AlpineScrollEngine from '../../islands/AlpineScrollEngine';
 import SnowCapButton from '../../islands/ui/SnowCapButton';
+import HeroDayNightToggle from '../../islands/HeroDayNightToggle';
+import GearXRayHotspots from '../../islands/GearXRayHotspots';
 import HeroQuickConfigurator, {
   type ConfiguratorProduct,
   type ConfiguratorVariant,
@@ -134,60 +138,138 @@ const stats = [
 const scrollCueLabel =
   lang === 'en'
     ? 'Scroll to explore Palandöken'
-    : lang === 'ar'
-      ? 'مرر لاستكشاف بالاندوكن'
-      : 'Palandöken deneyimini kaydırın';
+    : lang === 'ru'
+      ? 'Прокрутите для обзора Паландёкена'
+      : lang === 'ar'
+        ? 'مرر لاستكشاف بالاندوكن'
+        : 'Palandöken deneyimini kaydırın';
 
 const descentBeats = [
   {
-    kicker: lang === 'en' ? '01 · Summit' : lang === 'ar' ? '01 · القمة' : '01 · Zirve',
-    metric: `${formatNumber(3125, lang)}M`,
+    kicker:
+      lang === 'en'
+        ? '01 · Summit'
+        : lang === 'ru'
+          ? '01 · Вершина'
+          : lang === 'ar'
+            ? '01 · القمة'
+            : '01 · Zirve',
+    metric: `${formatNumber(3176, lang)}M`,
     title:
       lang === 'en'
         ? 'High-Altitude Alpine Powder'
-        : lang === 'ar'
-          ? 'ثلوج عالية الجودة على ارتفاع شاهق'
-          : 'Yüksek Rakımlı Toz Kar Pistleri',
+        : lang === 'ru'
+          ? 'Высокогорный альпийский пухляк'
+          : lang === 'ar'
+            ? 'ثلوج عالية الجودة على ارتفاع شاهق'
+            : 'Yüksek Rakımlı Toz Kar Pistleri',
     sub:
       lang === 'en'
         ? 'Freshly tuned carving skis & freeride boards ready steps from the gondola.'
-        : lang === 'ar'
-          ? 'معدات مضبوطة وجاهزة على بعد دقائق من التلفريك.'
-          : 'Teleferik istasyonuna dakikalar mesafede, her sabah bakımlı ekipman.',
+        : lang === 'ru'
+          ? 'Свежеподготовленные карвинговые лыжи и фрирайд-борды в 7 минутах от гондолы.'
+          : lang === 'ar'
+            ? 'معدات مضبوطة وجاهزة على بعد دقائق من التلفريك.'
+            : 'Teleferik istasyonuna dakikalar mesafede, her sabah bakımlı ekipman.',
   },
   {
-    kicker: lang === 'en' ? '02 · Live Slope Weather' : lang === 'ar' ? '02 · طقس المنحدرات' : '02 · Canlı Pist Havası',
-    metric: weather ? `${formatNumber(weather.tempC, lang)}°C` : `${formatNumber(-12, lang)}°C`,
+    kicker:
+      lang === 'en'
+        ? '02 · Live Slope Weather'
+        : lang === 'ru'
+          ? '02 · Погода на склоне'
+          : lang === 'ar'
+            ? '02 · طقس المنحدرات'
+            : '02 · Canlı Pist Havası',
+    metric: weather ? `${formatNumber(weather.tempC, lang)}°C` : `${formatNumber(-6, lang)}°C`,
     title:
       lang === 'en'
         ? 'Crisp Sub-Zero Conditions'
-        : lang === 'ar'
-          ? 'أجواء مثالية للتزلج'
-          : 'Kristal Kar ve Keskin Görüş',
+        : lang === 'ru'
+          ? 'Сухой мороз и идеальный вельвет'
+          : lang === 'ar'
+            ? 'أجواء مثالية للتزلج'
+            : 'Kristal Kar ve Keskin Görüş',
     sub:
       lang === 'en'
-        ? `Live Yr.no telemetry · Wind ${weather ? formatNumber(weather.windKmh, lang) : '14'} km/h.`
-        : lang === 'ar'
-          ? `بيانات مباشرة · سرعة الرياح ${weather ? formatNumber(weather.windKmh, lang) : '14'} كم/س.`
-          : `Canlı Yr.no pist verisi · Rüzgar ${weather ? formatNumber(weather.windKmh, lang) : '14'} km/s.`,
+        ? `Live mountain telemetry · Snow depth ${formatNumber(weather?.snowDepthCm ?? 185, lang)} cm · Wind ${formatNumber(weather?.windKmh ?? 16, lang)} km/h.`
+        : lang === 'ru'
+          ? `Телеметрия склона · Снег ${formatNumber(weather?.snowDepthCm ?? 185, lang)} см · Ветер ${formatNumber(weather?.windKmh ?? 16, lang)} км/ч.`
+          : lang === 'ar'
+            ? `بيانات مباشرة · الثلج ${formatNumber(weather?.snowDepthCm ?? 185, lang)} سم · الرياح ${formatNumber(weather?.windKmh ?? 16, lang)} كم/س.`
+            : `Canlı zirve verisi · Kar ${formatNumber(weather?.snowDepthCm ?? 185, lang)} cm · Rüzgar ${formatNumber(weather?.windKmh ?? 16, lang)} km/s.`,
   },
   {
-    kicker: lang === 'en' ? '03 · Zero Waiting' : lang === 'ar' ? '03 · بدون انتظار' : '03 · Sıfır Bekleme',
-    metric: lang === 'en' ? '60 SEC' : lang === 'ar' ? '60 ثانية' : '60 SN',
+    kicker:
+      lang === 'en'
+        ? '03 · Zero Waiting'
+        : lang === 'ru'
+          ? '03 · Без очереди'
+          : lang === 'ar'
+            ? '03 · بدون انتظار'
+            : '03 · Sıfır Bekleme',
+    metric:
+      lang === 'en' ? '60 SEC' : lang === 'ru' ? '60 СЕК' : lang === 'ar' ? '60 ثانية' : '60 SN',
     title:
       lang === 'en'
         ? 'Pick Your Size, Ride Immediately'
-        : lang === 'ar'
-          ? 'اختر مقاسك وانطلق فوراً'
-          : 'Bedenini Seç, Dakikalar İçinde Piste Çık',
+        : lang === 'ru'
+          ? 'Выберите размер — выходите на склон'
+          : lang === 'ar'
+            ? 'اختر مقاسك وانطلق فوراً'
+            : 'Bedenini Seç, Dakikalar İçinde Piste Çık',
     sub:
       lang === 'en'
         ? 'No prepayment online. Free size swap at the shop anytime.'
-        : lang === 'ar'
-          ? 'بدون دفع مسبق، مع ضمان تبديل المقاس مجاناً.'
-          : 'Online ön ödeme yok. Dükkanda ücretsiz beden değişim garantisi.',
+        : lang === 'ru'
+          ? 'Без предоплаты онлайн. Бесплатная замена размера в любое время.'
+          : lang === 'ar'
+            ? 'بدون دفع مسبق، مع ضمان تبديل المقاس مجاناً.'
+            : 'Online ön ödeme yok. Dükkanda ücretsiz beden değişim garantisi.',
   },
 ];
+
+const heroDisciplines = [
+  {
+    label: lang === 'en' ? 'Alpine Ski' : lang === 'ru' ? 'Горные лыжи' : lang === 'ar' ? 'تزلج' : 'Kayak',
+    href: `/${lang}/paket?discipline=ski`,
+  },
+  {
+    label: lang === 'en' ? 'Snowboard' : lang === 'ru' ? 'Сноуборд' : lang === 'ar' ? 'سنوبورد' : 'Snowboard',
+    href: `/${lang}/paket?discipline=snowboard`,
+  },
+  {
+    label: lang === 'en' ? 'Kids Set' : lang === 'ru' ? 'Детский сет' : lang === 'ar' ? 'أطفال' : 'Çocuk Seti',
+    href: `/${lang}/paket?discipline=kids`,
+  },
+];
+
+const studioLabels = {
+  tr: {
+    kicker: 'ALPİN FİTTİNG STÜDYOSU',
+    title: 'Boyuna Göre Anlık Kurulum & Boyut Önerisi',
+    sub: 'Boyunu ve süreyi seç; sana en uygun kayak/board uzunluğunu ve tahmini bütçeni anında görelim.',
+    guideCta: 'Detaylı Beden & Kask Hesaplayıcı →',
+  },
+  en: {
+    kicker: 'ALPINE FITTING STUDIO',
+    title: 'Instant Height-Matched Setup & Sizing',
+    sub: 'Select your height and duration to preview recommended ski/board length and estimated total.',
+    guideCta: 'Open Full Sizing & Helmet Guide →',
+  },
+  ru: {
+    kicker: 'СТУДИЯ ПОДБОРА СНАРЯЖЕНИЯ',
+    title: 'Мгновенный расчёт ростовки и бюджета',
+    sub: 'Выберите ваш рост и количество дней, чтобы увидеть идеальную ростовку лыж или борда.',
+    guideCta: 'Подробный калькулятор шлема и ботинок →',
+  },
+  ar: {
+    kicker: 'استوديو القياس الألبي',
+    title: 'إعداد فوري متطابق مع طولك',
+    sub: 'اختر طولك وعدد الأيام لمعاينة مقاس الزلاجات الأنسب والتكلفة التقديرية.',
+    guideCta: 'افتح دليل المقاسات الكامل →',
+  },
+}[lang];
 ---
 
 <Layout
@@ -199,12 +281,13 @@ const descentBeats = [
   jsonLd={faqJsonLd}
 >
   <AlpineScrollEngine client:only="preact" />
+  <AltitudeRuler lang={lang} />
 
   <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-4 sm:py-6 flex flex-col gap-10 sm:gap-14">
-    <!-- 1. Full-Bleed Architectural Swiss Alpine Hero -->
+    <!-- 1. Full-Bleed Apple × Salomon Architectural Hero -->
     <section
       data-sp-hero
-      class="relative min-h-[calc(100svh-5.5rem)] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-between"
+      class="relative min-h-[calc(100svh-5.75rem)] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-between p-5 sm:p-8 lg:p-11"
     >
       <img
         data-sp-hero-bg
@@ -215,123 +298,132 @@ const descentBeats = [
         height="900"
         decoding="async"
         fetchpriority="high"
-        class="sp-ken-burns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
+        class="sp-ken-burns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-82 transition-opacity duration-300"
         loading="eager"
       />
       <div
+        data-sp-hero-night-glow
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/60 to-[#06080D]/40"
+        style="opacity: 0;"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.22),transparent_60%)] transition-opacity duration-500"
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06080D]/85 via-[#06080D]/30 to-transparent"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/55 to-[#06080D]/35"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06080D]/80 via-[#06080D]/25 to-transparent"
       />
 
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-6 sm:p-10 lg:p-12 my-auto items-end">
-        <!-- Left: Headline & Depth Dissolve Target -->
-        <div
-          data-sp-hero-headline
-          class={`${
-            configuratorProducts.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
-          } flex flex-col justify-between gap-6`}
-        >
-          <div class="flex flex-col gap-4">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#F4F6FA] backdrop-blur-md">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-                <span>{dict.heroBadge}</span>
+      <!-- Top Bar: Badge + Live Summit Telemetry + Day/Night Switch -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.18em] uppercase text-[#F4F6FA] backdrop-blur-md">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+            <span>{dict.heroBadge}</span>
+          </span>
+
+          {weather && (
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold tabular-nums text-slate-200 backdrop-blur-md">
+              <span>{formatNumber(weather.tempC, lang)}°C</span>
+              <span class="text-slate-600">·</span>
+              <span>{formatNumber(weather.snowDepthCm ?? 185, lang)} cm</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-[#38BDF8]">
+                {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
               </span>
+            </span>
+          )}
+        </div>
 
-              {weather && (
-                <span class="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold tabular-nums text-slate-300 backdrop-blur-md">
-                  <span>{formatNumber(weather.tempC, lang)}°C</span>
-                  <span class="text-slate-600">·</span>
-                  <span class="text-[#38BDF8]">
-                    {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
-                  </span>
-                </span>
-              )}
+        <HeroDayNightToggle
+          client:load
+          lang={lang}
+          dayImageUrl={heroImg}
+          nightImageUrl={EDITORIAL_IMAGES.nightSkiing}
+        />
+      </div>
+
+      <!-- Center: Uncluttered Editorial Headline & Stats -->
+      <div
+        data-sp-hero-headline
+        class="relative z-10 my-auto py-8 sm:py-10 flex flex-col gap-5 max-w-3xl"
+      >
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-[4.5rem] font-extrabold tracking-tighter text-[#F4F6FA] leading-[0.96]">
+          {dict.heroTitle}
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+          {dict.heroSubtitle}
+        </p>
+
+        <div class="grid grid-cols-3 gap-4 border-t border-white/[0.1] pt-4 max-w-lg">
+          {stats.map((st) => (
+            <div class="flex flex-col gap-0.5">
+              <span class="font-display text-lg sm:text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
+                {st.value}
+              </span>
+              <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400">
+                {st.label}
+              </span>
             </div>
+          ))}
+        </div>
+      </div>
 
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-7xl font-extrabold tracking-tighter text-[#F4F6FA] leading-[0.98]">
-              {dict.heroTitle}
-            </h1>
-
-            <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-              {dict.heroSubtitle}
-            </p>
+      <!-- Bottom: Floating Obsidian Alpine Mission Bar -->
+      <div class="relative z-10 flex flex-col gap-3">
+        <div class="rounded-2xl border border-white/15 bg-[#0D111A]/88 p-3 sm:p-3.5 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            {heroDisciplines.map((d) => (
+              <a
+                href={d.href}
+                data-sp-frost-btn
+                class="sp-snow-btn inline-flex items-center min-h-10 rounded-xl border border-white/12 bg-[#06080D]/80 px-3.5 text-xs font-bold tracking-wider text-slate-200 hover:border-[#38BDF8]/55 hover:text-[#F4F6FA]"
+              >
+                {d.label}
+              </a>
+            ))}
+            {shop.features.coupons && (
+              <a
+                href={`/${lang}/kupon`}
+                data-sp-frost-btn
+                class="sp-snow-btn inline-flex items-center gap-1.5 min-h-10 rounded-xl border border-white/10 bg-[#06080D]/70 px-3.5 text-xs font-semibold text-slate-300 hover:text-[#F4F6FA]"
+              >
+                <Icon name="ticket" size={14} class="text-[#38BDF8]" />
+                <span>{dict.navCoupons}</span>
+              </a>
+            )}
           </div>
 
-          <div class="flex flex-col gap-5">
-            <div class="flex flex-wrap items-center gap-3">
-              <SnowCapButton
-                client:only="preact"
-                label={primaryCtaLabel}
-                href={primaryCtaHref}
-                variant="primary"
-                icon="ski"
-              />
-
-              {shop.features.wizard && (
-                <a
-                  href={`/${lang}/urunler`}
-                  data-sp-frost-btn
-                  class="sp-frost-btn inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#06080D]/75 px-6 text-xs font-semibold tracking-[0.16em] uppercase text-[#F4F6FA] backdrop-blur-md hover:border-[#38BDF8]/55 sp-transition"
-                >
-                  <span>{dict.heroSecondaryCta}</span>
-                </a>
-              )}
-
-              {shop.features.coupons && (
-                <a
-                  href={`/${lang}/kupon`}
-                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/[0.08] bg-[#06080D]/65 px-5 text-xs font-semibold tracking-[0.14em] uppercase text-slate-300 backdrop-blur-md hover:border-white/25 hover:text-[#F4F6FA] sp-transition"
-                >
-                  <Icon name="ticket" size={16} class="text-[#38BDF8]" />
-                  <span>{dict.navCoupons}</span>
-                </a>
-              )}
-            </div>
-
-            <div class="grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-4 max-w-lg">
-              {stats.map((st) => (
-                <div class="flex flex-col gap-0.5">
-                  <span class="font-display text-lg sm:text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
-                    {st.value}
-                  </span>
-                  <span class="font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400">
-                    {st.label}
-                  </span>
-                </div>
-              ))}
-            </div>
+          <div class="flex flex-wrap items-center gap-2.5 ms-auto">
+            <a
+              href={`/${lang}/urunler`}
+              data-sp-frost-btn
+              class="sp-snow-btn hidden sm:inline-flex items-center justify-center min-h-11 rounded-full border border-white/15 bg-[#06080D]/85 px-5 text-xs font-semibold tracking-[0.14em] uppercase text-[#F4F6FA]"
+            >
+              {dict.heroSecondaryCta}
+            </a>
+            <SnowCapButton
+              client:only="preact"
+              label={primaryCtaLabel}
+              href={primaryCtaHref}
+              variant="primary"
+              icon="ski"
+            />
           </div>
         </div>
 
-        <!-- Right: Interactive Live Quick-Configurator -->
-        {configuratorProducts.length > 0 && (
-          <div class="lg:col-span-5">
-            <HeroQuickConfigurator
-              client:load
-              lang={lang}
-              products={configuratorProducts}
-              variants={configuratorVariants}
-              showPrices={shop.features.show_prices}
-              wizardEnabled={shop.features.wizard}
-            />
-          </div>
-        )}
-      </div>
-
-      <!-- Minimalist Glassmorphic Scroll Indicator Pill -->
-      <div
-        data-sp-scroll-cue
-        class="relative z-10 pb-5 flex justify-center pointer-events-none"
-      >
-        <span class="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#06080D]/75 px-4 py-1.5 font-mono text-[11px] tracking-[0.14em] uppercase text-slate-400 backdrop-blur-md">
-          <Icon name="chevron-down" size={13} class="text-[#38BDF8]" />
-          <span>{scrollCueLabel}</span>
-        </span>
+        <div
+          data-sp-scroll-cue
+          class="flex justify-center pointer-events-none"
+        >
+          <span class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] uppercase text-slate-400">
+            <Icon name="chevron-down" size={12} class="text-[#38BDF8]" />
+            <span>{scrollCueLabel}</span>
+          </span>
+        </div>
       </div>
     </section>
 
@@ -348,16 +440,16 @@ const descentBeats = [
       <div class="p-6 flex flex-col gap-1.5">
         <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">LIVE CONDITION</span>
         <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#38BDF8]">
-          {weather ? `${formatNumber(weather.tempC, lang)}°C` : '-14°C'}
+          {weather ? `${formatNumber(weather.tempC, lang)}°C` : '-6°C'}
         </span>
         <span class="text-xs text-slate-500">
-          {weather?.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+          {formatNumber(weather?.snowDepthCm ?? 185, lang)} cm · {weather?.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
         </span>
       </div>
       <div class="p-6 flex flex-col gap-1.5">
         <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">FAST FITTING</span>
         <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#F4F6FA]">
-          {lang === 'en' ? '2 MIN' : lang === 'ar' ? '2 د' : '2 DK'}
+          {lang === 'en' ? '2 MIN' : lang === 'ru' ? '2 МИН' : lang === 'ar' ? '2 د' : '2 DK'}
         </span>
         <span class="text-xs text-slate-500">{dict.trustNoPrepayment}</span>
       </div>
@@ -368,6 +460,56 @@ const descentBeats = [
       </div>
     </section>
 
+    <!-- Alpine Fitting Studio (Moved cleanly below the fold) -->
+    {configuratorProducts.length > 0 && (
+      <section
+        id="fitting-studio"
+        data-sp-reveal
+        class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center rounded-3xl border border-white/[0.08] bg-[#0D111A]/80 p-6 sm:p-8"
+      >
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-[#38BDF8]">
+            {studioLabels.kicker}
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
+            {studioLabels.title}
+          </h2>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            {studioLabels.sub}
+          </p>
+          <div>
+            <a
+              href={`/${lang}/paket#sizing`}
+              data-sp-frost-btn
+              class="sp-snow-btn inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D] px-4 py-2.5 text-xs font-bold text-[#F4F6FA]"
+            >
+              {studioLabels.guideCta}
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-7">
+          <HeroQuickConfigurator
+            client:load
+            lang={lang}
+            products={configuratorProducts}
+            variants={configuratorVariants}
+            showPrices={shop.features.show_prices}
+            wizardEnabled={shop.features.wizard}
+          />
+        </div>
+      </section>
+    )}
+
+    <!-- Signature Interactive Equipment X-Ray Hotspots -->
+    <GearXRayHotspots client:visible lang={lang} imageUrl={EDITORIAL_IMAGES.gearSkis} />
+
+    <!-- Alps / Airport-Style Live Piste & Lift Status Board -->
+    <PisteStatusBoard
+      lang={lang}
+      weather={weather}
+      pisteStatuses={shop.theme_config.pisteStatuses}
+    />
+
     <!-- Editorial Chapter 1: Asymmetric Atelier & Powder Split -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
       <div class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-5 py-2">
@@ -377,16 +519,20 @@ const descentBeats = [
         <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA] leading-[1.08]">
           {lang === 'en'
             ? 'Precision Hardware. Zero Queue.'
-            : lang === 'ar'
-              ? 'معدات دقيقة، بدون انتظار.'
-              : 'Hassas Ekipman, Sıfır Bekleme.'}
+            : lang === 'ru'
+              ? 'Точная подготовка. Без очередей.'
+              : lang === 'ar'
+                ? 'معدات دقيقة، بدون انتظار.'
+                : 'Hassas Ekipman, Sıfır Bekleme.'}
         </h2>
         <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
           {lang === 'en'
             ? 'Every ski edge is ceramic-tuned and hot-waxed for sub-zero dry Palandöken powder before you step into the fitting studio.'
-            : lang === 'ar'
-              ? 'يتم ضبط كل حافة وتشميعها حرارياً لثلوج بالاندوكين الجافة قبل وصولك إلى صالة القياس.'
-              : 'Her kayak ve snowboard seti, Palandöken’in sıfırın altındaki kuru toz karına göre seramik kenar bileme ve sıcak wax bakımıyla hazır bekler.'}
+            : lang === 'ru'
+              ? 'Каждая пара лыж и сноуборд проходят лазерную заточку кантов и обработку горячим парафином под сухой снег Паландёкена ещё до вашего прихода.'
+              : lang === 'ar'
+                ? 'يتم ضبط كل حافة وتشميعها حرارياً لثلوج بالاندوكين الجافة قبل وصولك إلى صالة القياس.'
+                : 'Her kayak ve snowboard seti, Palandöken’in sıfırın altındaki kuru toz karına göre seramik kenar bileme ve sıcak wax bakımıyla hazır bekler.'}
         </p>
         <div class="pt-1">
           <a
@@ -442,14 +588,28 @@ const descentBeats = [
           {
             img: EDITORIAL_IMAGES.gearSkis,
             tag: 'ALPINE CARVING',
-            title: lang === 'en' ? 'Matte Titanium Ski Sets' : lang === 'ar' ? 'أطقم تزلج تيتانيوم' : 'Mat Titanyum Kayak Setleri',
+            title:
+              lang === 'en'
+                ? 'Matte Titanium Ski Sets'
+                : lang === 'ru'
+                  ? 'Титановые карвинг-комплекты'
+                  : lang === 'ar'
+                    ? 'أطقم تزلج تيتانيوم'
+                    : 'Mat Titanyum Kayak Setleri',
             spec: 'FLEX 110 · 155–180 CM',
             href: `/${lang}/urunler?category=rental`,
           },
           {
             img: EDITORIAL_IMAGES.gearSnowboard,
             tag: 'CARBON FREERIDE',
-            title: lang === 'en' ? 'Carbon All-Mountain Boards' : lang === 'ar' ? 'ألواح كربون حرة' : 'Karbon Freeride Snowboard',
+            title:
+              lang === 'en'
+                ? 'Carbon All-Mountain Boards'
+                : lang === 'ru'
+                  ? 'Карбоновые сноуборды'
+                  : lang === 'ar'
+                    ? 'ألواح كربون حرة'
+                    : 'Karbon Freeride Snowboard',
             spec: 'DIRECTIONAL CAMBER · 148–162W',
             href: `/${lang}/urunler?category=rental`,
           },

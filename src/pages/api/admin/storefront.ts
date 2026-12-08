@@ -18,6 +18,9 @@ const storefrontPatchSchema = z.object({
   announcementEnabled: z.boolean().optional(),
   announcementText: z.string().max(180).optional(),
   outOfStockSizes: z.array(z.string().max(40)).max(40).optional(),
+  pisteStatuses: z
+    .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night']))
+    .optional(),
 });
 
 function json(data: unknown, status: number, cookies: string[] = []): Response {
@@ -92,6 +95,9 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
   }
   if (d.outOfStockSizes !== undefined) {
     nextTheme.outOfStockSizes = d.outOfStockSizes.map((s) => sanitizeText(s)).filter(Boolean);
+  }
+  if (d.pisteStatuses !== undefined) {
+    nextTheme.pisteStatuses = d.pisteStatuses;
   }
 
   const patchRow: Record<string, unknown> = {

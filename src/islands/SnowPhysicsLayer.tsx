@@ -6,7 +6,38 @@ import {
   type SnowPhysicsEvent,
 } from '../lib/snowPhysics';
 
-const MAX_PARTICLES = 180;
+const MAX_INTERACTIVE_PARTICLES = 180;
+
+interface AmbientFlake {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  alpha: number;
+  phase: number;
+  layer: 0 | 1 | 2; // 0 = background mist, 1 = midground crisp crystal, 2 = foreground bokeh
+}
+
+function buildFlakeSprite(radius: number, innerAlpha: number, midAlpha: number): HTMLCanvasElement {
+  const dim = Math.ceil(radius * 2 + 2);
+  const off = document.createElement('canvas');
+  off.width = dim;
+  off.height = dim;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const c = dim / 2;
+    const grad = octx.createRadialGradient(c, c, 0, c, c, radius);
+    grad.addColorStop(0, `rgba(248, 251, 255, ${innerAlpha})`);
+    grad.addColorStop(0.45, `rgba(224, 242, 254, ${midAlpha})`);
+    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.arc(c, c, radius, 0, Math.PI * 2);
+    octx.fill();
+  }
+  return off;
+}
 
 export default function SnowPhysicsLayer() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -19,15 +50,70 @@ export default function SnowPhysicsLayer() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const particles: SnowParticle[] = [];
+    // Pre-render 3 offscreen sprites once for locked 60fps drawImage() rendering
+    const sprites: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] = [
+      buildFlakeSprite(3.5, 0.85, 0.25), // Layer 0: powder mist
+      buildFlakeSprite(6, 0.95, 0.45),   // Layer 1: crisp crystal
+      buildFlakeSprite(12, 0.55, 0.18),  // Layer 2: foreground bokeh
+    ];
+
+    const interactive: SnowParticle[] = [];
+    const ambient: AmbientFlake[] = [];
     let width = window.innerWidth;
     let height = window.innerHeight;
     let rafId = 0;
-    let isRunning = false;
-    let lastTime = 0;
+    let lastTime = performance.now();
+    let lastScrollY = window.scrollY;
+    let scrollBoost = 0;
+
+    const populateAmbient = () => {
+      ambient.length = 0;
+      const isMobile = width < 768;
+      const mistCount = isMobile ? 22 : 46;
+      const crystalCount = isMobile ? 24 : 48;
+      const bokehCount = isMobile ? 7 : 14;
+
+      for (let i = 0; i < mistCount; i++) {
+        ambient.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: -0.15 + Math.random() * 0.3,
+          vy: 0.25 + Math.random() * 0.35,
+          size: 3 + Math.random() * 2.5,
+          alpha: 0.25 + Math.random() * 0.3,
+          phase: Math.random() * Math.PI * 2,
+          layer: 0,
+        });
+      }
+      for (let i = 0; i < crystalCount; i++) {
+        ambient.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: -0.25 + Math.random() * 0.5,
+          vy: 0.48 + Math.random() * 0.65,
+          size: 4.5 + Math.random() * 4.5,
+          alpha: 0.55 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          layer: 1,
+        });
+      }
+      for (let i = 0; i < bokehCount; i++) {
+        ambient.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: -0.35 + Math.random() * 0.7,
+          vy: 0.72 + Math.random() * 0.75,
+          size: 13 + Math.random() * 11,
+          alpha: 0.16 + Math.random() * 0.2,
+          phase: Math.random() * Math.PI * 2,
+          layer: 2,
+        });
+      }
+    };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const prevMobile = width < 768;
       width = window.innerWidth;
       height = window.innerHeight;
       canvas.width = Math.floor(width * dpr);
@@ -35,31 +121,34 @@ export default function SnowPhysicsLayer() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (ambient.length === 0 || prevMobile !== (width < 768)) {
+        populateAmbient();
+      }
     };
 
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    const pushParticle = (p: SnowParticle) => {
-      if (particles.length >= MAX_PARTICLES) {
-        particles.shift();
+    const pushInteractive = (p: SnowParticle) => {
+      if (interactive.length >= MAX_INTERACTIVE_PARTICLES) {
+        interactive.shift();
       }
-      particles.push(p);
+      interactive.push(p);
     };
 
     const spawnEvent = (ev: SnowPhysicsEvent) => {
       if (ev.type === 'drop') {
-        const count = Math.min(Math.max(ev.count ?? 18, 12), 24);
+        const count = Math.min(Math.max(ev.count ?? 18, 10), 24);
         const swipe = Math.max(-4.5, Math.min(4.5, ev.swipeVx ?? 0));
         for (let i = 0; i < count; i++) {
           const isClump = i % 3 === 0;
-          const baseAlpha = isClump ? 0.78 : 0.48;
-          pushParticle({
+          const baseAlpha = isClump ? 0.85 : 0.55;
+          pushInteractive({
             x: ev.x + Math.random() * Math.max(ev.width, 24),
             y: ev.y + (Math.random() - 0.5) * 4,
             vx: swipe * (0.28 + Math.random() * 0.35) + (Math.random() - 0.5) * 0.9,
             vy: isClump ? -(0.15 + Math.random() * 0.45) : -(0.08 + Math.random() * 0.35),
-            r: isClump ? 1.4 + Math.random() * 1.4 : 1.0 + Math.random() * 1.3,
+            r: isClump ? 1.5 + Math.random() * 1.4 : 1.0 + Math.random() * 1.3,
             baseAlpha,
             alpha: baseAlpha,
             age: 0,
@@ -76,8 +165,8 @@ export default function SnowPhysicsLayer() {
           const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
           const speed = 0.9 + Math.random() * 2.1;
           const isClump = i % 4 === 0;
-          const baseAlpha = isClump ? 0.8 : 0.55;
-          pushParticle({
+          const baseAlpha = isClump ? 0.86 : 0.58;
+          pushInteractive({
             x: ev.x,
             y: ev.y,
             vx: Math.cos(angle) * speed,
@@ -98,8 +187,8 @@ export default function SnowPhysicsLayer() {
         for (let i = 0; i < count; i++) {
           const angle = -Math.PI * 0.2 - Math.random() * Math.PI * 0.6;
           const speed = 0.4 + Math.random() * 1.1;
-          const baseAlpha = 0.5;
-          pushParticle({
+          const baseAlpha = 0.55;
+          pushInteractive({
             x: ev.x + (Math.random() - 0.5) * 14,
             y: ev.y + (Math.random() - 0.5) * 6,
             vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 0.45,
@@ -116,27 +205,54 @@ export default function SnowPhysicsLayer() {
           });
         }
       }
-
-      setActiveParticleCount(particles.length);
-      if (!isRunning && particles.length > 0) {
-        isRunning = true;
-        lastTime = performance.now();
-        rafId = window.requestAnimationFrame(tick);
-      }
+      setActiveParticleCount(interactive.length + ambient.length);
     };
 
     const tick = (now: number) => {
+      if (document.hidden) {
+        lastTime = now;
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
       const dtMs = Math.min(Math.max(now - lastTime, 8), 34);
       const dtScale = dtMs / 16.667;
       lastTime = now;
 
+      const curScrollY = window.scrollY;
+      const dScroll = Math.abs(curScrollY - lastScrollY);
+      lastScrollY = curScrollY;
+      scrollBoost = scrollBoost * 0.88 + Math.min(dScroll * 0.08, 3.8) * 0.12;
+
       ctx.clearRect(0, 0, width, height);
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
+      // 1. 3-Layer Vivid Ambient Snowfall
+      const windWave = Math.sin(now * 0.00045) * 0.22;
+      for (let i = 0; i < ambient.length; i++) {
+        const f = ambient[i]!;
+        const layerSpeed = f.layer === 2 ? 1.35 : f.layer === 1 ? 1.0 : 0.7;
+        f.x += (f.vx + Math.sin(now * 0.0008 + f.phase) * 0.26 + windWave) * dtScale;
+        f.y += (f.vy + scrollBoost * layerSpeed * 0.45) * dtScale;
+
+        if (f.y > height + f.size) {
+          f.y = -f.size;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + f.size) f.x = -f.size;
+        else if (f.x < -f.size) f.x = width + f.size;
+
+        ctx.globalAlpha = f.alpha;
+        const sprite = sprites[f.layer];
+        const half = f.size / 2;
+        ctx.drawImage(sprite, f.x - half, f.y - half, f.size, f.size);
+      }
+
+      // 2. Interactive Snow-Shedding Clusters & Powder Bursts
+      for (let i = interactive.length - 1; i >= 0; i--) {
+        const p = interactive[i]!;
         p.age += dtMs;
         if (p.age >= p.maxAge || p.y > height + 24 || p.x < -30 || p.x > width + 30) {
-          particles.splice(i, 1);
+          interactive.splice(i, 1);
           continue;
         }
 
@@ -152,7 +268,7 @@ export default function SnowPhysicsLayer() {
         const lifeRatio = p.age / p.maxAge;
         p.alpha = p.baseAlpha * (1 - Math.pow(lifeRatio, 1.8));
         if (p.alpha <= 0.015) {
-          particles.splice(i, 1);
+          interactive.splice(i, 1);
           continue;
         }
 
@@ -166,59 +282,57 @@ export default function SnowPhysicsLayer() {
           ctx.roundRect(-p.r, -p.r * 0.68, p.r * 2, p.r * 1.36, p.r * 0.5);
           ctx.fill();
         } else {
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.4);
-          grad.addColorStop(0, 'rgba(244, 246, 250, 0.88)');
-          grad.addColorStop(0.55, 'rgba(186, 230, 253, 0.28)');
-          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
-          ctx.fill();
+          const d = p.r * 4.8;
+          ctx.drawImage(sprites[1], p.x - d / 2, p.y - d / 2, d, d);
         }
         ctx.restore();
       }
 
-      setActiveParticleCount(particles.length);
-
-      if (particles.length > 0) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        isRunning = false;
-        rafId = 0;
-        ctx.clearRect(0, 0, width, height);
-      }
+      ctx.globalAlpha = 1;
+      setActiveParticleCount(interactive.length + ambient.length);
+      rafId = window.requestAnimationFrame(tick);
     };
 
+    rafId = window.requestAnimationFrame(tick);
     const unsubscribe = subscribeSnowPhysics(spawnEvent);
 
-    // Delegated frost-rim micro-powder shedding for [data-sp-frost-btn] across all public pages
+    // Universal delegated frost-rim snow shedding for buttons across all public pages
+    const BTN_SELECTOR = '[data-sp-frost-btn], .sp-snow-btn, button[type="submit"], a.sp-cta-glow';
     let lastDelegatedAt = 0;
     const handleDelegated = (e: Event) => {
       const target = e.target as HTMLElement | null;
-      const btn = target?.closest<HTMLElement>('[data-sp-frost-btn]');
+      const btn = target?.closest<HTMLElement>(BTN_SELECTOR);
       if (!btn) return;
       const now = performance.now();
-      if (now - lastDelegatedAt < 180) return;
+      if (now - lastDelegatedAt < 160) return;
       lastDelegatedAt = now;
       const rect = btn.getBoundingClientRect();
       const pe = e as PointerEvent;
-      spawnEvent({
-        type: 'drop',
-        x: rect.left + 8,
-        y: rect.top + 1,
-        width: Math.max(rect.width - 16, 20),
-        swipeVx: pe.movementX ? pe.movementX * 0.25 : 0.2,
-        count: 8,
-      });
+      if (e.type === 'click' || e.type === 'pointerdown') {
+        const cx = pe.clientX || rect.left + rect.width / 2;
+        const cy = pe.clientY || rect.top + rect.height / 2;
+        spawnEvent({ type: 'burst', x: cx, y: cy, count: 14 });
+      } else {
+        spawnEvent({
+          type: 'drop',
+          x: rect.left + 8,
+          y: rect.top + 1,
+          width: Math.max(rect.width - 16, 20),
+          swipeVx: pe.movementX ? pe.movementX * 0.25 : 0.25,
+          count: 10,
+        });
+      }
     };
 
     document.addEventListener('pointerenter', handleDelegated, true);
-    document.addEventListener('pointerdown', handleDelegated, { passive: true });
+    document.addEventListener('touchstart', handleDelegated, { passive: true });
+    document.addEventListener('click', handleDelegated, { passive: true });
 
     return () => {
       unsubscribe();
       document.removeEventListener('pointerenter', handleDelegated, true);
-      document.removeEventListener('pointerdown', handleDelegated);
+      document.removeEventListener('touchstart', handleDelegated);
+      document.removeEventListener('click', handleDelegated);
       window.removeEventListener('resize', resize);
       if (rafId) window.cancelAnimationFrame(rafId);
       setActiveParticleCount(0);

@@ -1,5 +1,6 @@
 ---
 import '../styles/base.css';
+import { ClientRouter } from 'astro:transitions';
 import type { CampaignRecord, Lang, ShopPublic } from '../lib/types';
 import { getDir, getHreflangLinks, sanitizeText } from '../lib/i18n';
 import { buildThemeCssVars } from '../lib/tenant';
@@ -89,6 +90,7 @@ const localBusinessLd = !noindex && shop
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
+    {!noindex && <ClientRouter />}
     {description && <meta name="description" content={description} />}
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
@@ -126,19 +128,21 @@ const localBusinessLd = !noindex && shop
   </head>
   <body class="min-h-dvh flex flex-col bg-[#06080D] text-[#F4F6FA] antialiased">
     {!noindex && <div class="sp-scroll-progress" data-sp-scroll-progress aria-hidden="true" />}
-    {!noindex && <SnowPhysicsLayer client:only="preact" />}
+    {!noindex && <SnowPhysicsLayer client:only="preact" transition:persist="snow-physics" />}
     {!noindex && tc?.announcementEnabled && tc?.announcementText && (
       <div class="w-full border-b border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-md py-2">
         <div class="sp-marquee-viewport">
-          <div class="sp-marquee-track font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#F4F6FA] sm:animate-none sm:w-full sm:justify-center">
-            <div class="inline-flex items-center justify-center gap-2.5 px-4 whitespace-nowrap">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse shrink-0" />
-              <span>{sanitizeText(tc.announcementText)}</span>
-            </div>
-            <div class="inline-flex sm:hidden items-center justify-center gap-2.5 px-4 whitespace-nowrap" aria-hidden="true">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse shrink-0" />
-              <span>{sanitizeText(tc.announcementText)}</span>
-            </div>
+          <div class="sp-marquee-track font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#F4F6FA]">
+            {[0, 1].map((groupIdx) => (
+              <div class="sp-marquee-group" aria-hidden={groupIdx > 0 ? 'true' : undefined}>
+                {[0, 1, 2, 3].map(() => (
+                  <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse shrink-0" />
+                    <span>{sanitizeText(tc.announcementText)}</span>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </div>

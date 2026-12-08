@@ -112,32 +112,47 @@ export default function HeroQuickConfigurator({
   const labelConfig =
     lang === 'en'
       ? 'Quick Setup'
-      : lang === 'ar'
-        ? 'إعداد سريع'
-        : 'Hızlı Kurulum';
+      : lang === 'ru'
+        ? 'Быстрый подбор'
+        : lang === 'ar'
+          ? 'إعداد سريع'
+          : 'Hızlı Kurulum';
 
   const labelHeight =
     lang === 'en'
       ? 'Your Height'
-      : lang === 'ar'
-        ? 'طولك'
-        : 'Boyunuz';
+      : lang === 'ru'
+        ? 'Ваш рост'
+        : lang === 'ar'
+          ? 'طولك'
+          : 'Boyunuz';
 
   const labelRecommended =
     lang === 'en'
       ? 'Fit match'
-      : lang === 'ar'
-        ? 'المقاس الأنسب'
-        : 'Önerilen';
+      : lang === 'ru'
+        ? 'Рекомендуем'
+        : lang === 'ar'
+          ? 'المقاس الأنسب'
+          : 'Önerilen';
 
   const labelTotal =
     lang === 'en'
       ? 'Estimated'
-      : lang === 'ar'
-        ? 'التقدير'
-        : 'Tahmini';
+      : lang === 'ru'
+        ? 'Итого'
+        : lang === 'ar'
+          ? 'التقدير'
+          : 'Tahmini';
 
-  const unitWord = lang === 'en' ? 'left' : lang === 'ar' ? 'متوفر' : 'adet';
+  const unitWord =
+    lang === 'en'
+      ? 'left'
+      : lang === 'ru'
+        ? 'шт.'
+        : lang === 'ar'
+          ? 'متوفر'
+          : 'adet';
 
   return (
     <div class="sp-glass-card rounded-2xl border border-[var(--color-border)]/80 p-5 sm:p-6 flex flex-col gap-4 shadow-lg">
@@ -266,7 +281,7 @@ export default function HeroQuickConfigurator({
             −
           </button>
           <span class="min-w-12 text-center font-display text-sm font-bold text-[var(--color-text)]">
-            {formatNumber(days, lang)} {lang === 'en' ? 'd' : lang === 'ar' ? 'ي' : 'gün'}
+            {formatNumber(days, lang)} {lang === 'en' ? 'd' : lang === 'ru' ? 'дн.' : lang === 'ar' ? 'ي' : 'gün'}
           </span>
           <button
             type="button"

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
-import type { ShopPublic, ShopRole } from '../../lib/types.ts';
+import type { PisteStatusCode, ShopPublic, ShopRole } from '../../lib/types.ts';
 import { EDITORIAL_IMAGES } from '../../lib/media.ts';
+import { PALANDOKEN_PISTES, PISTE_STATUS_LABELS } from '../../lib/pistes.ts';
 
 export interface StorefrontPanelProps {
   shop: ShopPublic;
@@ -29,6 +30,13 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
     tc.announcementText ?? 'Palandöken Ejder Pisti Açık • Online Ön Kayıtta %10 İndirim'
   );
   const [outOfStockText, setOutOfStockText] = useState<string>((tc.outOfStockSizes ?? []).join(', '));
+  const [pisteStatuses, setPisteStatuses] = useState<Record<string, PisteStatusCode>>(() => {
+    const initial: Record<string, PisteStatusCode> = {};
+    for (const p of PALANDOKEN_PISTES) {
+      initial[p.id] = tc.pisteStatuses?.[p.id] ?? p.defaultStatus;
+    }
+    return initial;
+  });
 
   const [saving, setSaving] = useState(false);
   const [uploadingSlot, setUploadingSlot] = useState<'hero' | 'atelier' | null>(null);
@@ -105,6 +113,7 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean),
+          pisteStatuses,
         }),
       });
       if (!res.ok) {
@@ -350,6 +359,53 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
         </label>
       </section>
 
+      {/* 5. Live Palandoken Piste & Lift Status Control */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div>
+          <h2 class="font-display text-base font-bold text-[#F4F6FA]">Palandöken Pist &amp; Lift Durumu</h2>
+          <p class="text-xs text-slate-400">
+            Vitrin ana sayfasındaki canlı havalimanı tarzı pist panosunu tek tıkla güncelleyin.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          {PALANDOKEN_PISTES.map((piste) => {
+            const current = pisteStatuses[piste.id] ?? piste.defaultStatus;
+            const opts: PisteStatusCode[] = ['open', 'windy', 'maintenance', 'night'];
+            return (
+              <div
+                key={piste.id}
+                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#06080D]/80 p-3"
+              >
+                <div>
+                  <p class="text-xs font-bold text-[#F4F6FA]">{piste.name.tr}</p>
+                  <p class="text-[11px] font-mono text-slate-400">
+                    {piste.elevation} · {piste.hours}
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {opts.map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      disabled={!isOwner}
+                      onClick={() => setPisteStatuses((prev) => ({ ...prev, [piste.id]: st }))}
+                      class={`min-h-8 rounded-lg border px-2.5 text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-colors duration-150 ${
+                        current === st
+                          ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-[#F4F6FA]'
+                          : 'border-white/10 bg-[#0D111A] text-slate-400 hover:border-white/25'
+                      }`}
+                    >
+                      {PISTE_STATUS_LABELS[st].tr}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {isOwner && (
               <label class="inline-flex items-center justify-center min-h-10 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer">
                 <span>
@@ -407,6 +463,53 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
             class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
           />
         </label>
+      </section>
+
+      {/* 5. Live Palandoken Piste & Lift Status Control */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div>
+          <h2 class="font-display text-base font-bold text-[#F4F6FA]">Palandöken Pist &amp; Lift Durumu</h2>
+          <p class="text-xs text-slate-400">
+            Vitrin ana sayfasındaki canlı havalimanı tarzı pist panosunu tek tıkla güncelleyin.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          {PALANDOKEN_PISTES.map((piste) => {
+            const current = pisteStatuses[piste.id] ?? piste.defaultStatus;
+            const opts: PisteStatusCode[] = ['open', 'windy', 'maintenance', 'night'];
+            return (
+              <div
+                key={piste.id}
+                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#06080D]/80 p-3"
+              >
+                <div>
+                  <p class="text-xs font-bold text-[#F4F6FA]">{piste.name.tr}</p>
+                  <p class="text-[11px] font-mono text-slate-400">
+                    {piste.elevation} · {piste.hours}
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {opts.map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      disabled={!isOwner}
+                      onClick={() => setPisteStatuses((prev) => ({ ...prev, [piste.id]: st }))}
+                      class={`min-h-8 rounded-lg border px-2.5 text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-colors duration-150 ${
+                        current === st
+                          ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-[#F4F6FA]'
+                          : 'border-white/10 bg-[#0D111A] text-slate-400 hover:border-white/25'
+                      }`}
+                    >
+                      {PISTE_STATUS_LABELS[st].tr}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {isOwner && (

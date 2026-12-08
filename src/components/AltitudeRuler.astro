@@ -1,0 +1,43 @@
+---
+import type { Lang } from '../lib/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const labels = {
+  tr: { top: '3,176M Ejder', mid: '2,650M Gondol', bot: '2,200M Başlangıç' },
+  en: { top: '3,176M Ejder', mid: '2,650M Gondola', bot: '2,200M Base' },
+  ru: { top: '3176м Эдждер', mid: '2650м Гондола', bot: '2200м База' },
+  ar: { top: '3,176م إيجدر', mid: '2,650م التلفريك', bot: '2,200م القاعدة' },
+}[lang];
+---
+
+<aside
+  aria-hidden="true"
+  class="hidden xl:flex fixed end-4 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2 pointer-events-none select-none"
+>
+  <span
+    data-sp-altitude-elev
+    class="rounded-full border border-[#38BDF8]/30 bg-[#0D111A]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#38BDF8] backdrop-blur-md"
+  >
+    3176M
+  </span>
+
+  <div class="flex items-stretch gap-2">
+    <div class="flex flex-col justify-between py-0.5 text-end font-mono text-[9px] tracking-[0.14em] uppercase text-slate-500">
+      <span>{labels.top}</span>
+      <span>{labels.mid}</span>
+      <span>{labels.bot}</span>
+    </div>
+    <div class="relative w-[2px] h-36 rounded-full bg-white/10 overflow-hidden">
+      <div
+        data-sp-altitude-fill
+        class="w-full h-full bg-gradient-to-b from-[#38BDF8] to-[#F4F6FA] origin-top"
+        style="transform: scaleY(0);"
+      />
+    </div>
+  </div>
+</aside>

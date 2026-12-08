@@ -20,9 +20,11 @@ const title = featuredProduct
   ? pickLocalized(featuredProduct.title, lang)
   : lang === 'en'
     ? 'Full Slope Rental Set'
-    : lang === 'ar'
-      ? 'طقم تزلج متكامل'
-      : 'Tam Takım Kayak / Snowboard Seti';
+    : lang === 'ru'
+      ? 'Полный горнолыжный комплект'
+      : lang === 'ar'
+        ? 'طقم تزلج متكامل'
+        : 'Tam Takım Kayak / Snowboard Seti';
 
 const description = featuredProduct
   ? pickLocalized(featuredProduct.description, lang)
@@ -30,15 +32,19 @@ const description = featuredProduct
 
 const badgeLabel = lang === 'en'
   ? 'Recommended Set'
-  : lang === 'ar'
-    ? 'الباقة المقترحة'
-    : 'Önerilen Paket';
+  : lang === 'ru'
+    ? 'Рекомендуем'
+    : lang === 'ar'
+      ? 'الباقة المقترحة'
+      : 'Önerilen Paket';
 
 const pickSizeHint = lang === 'en'
   ? 'Choose size directly from live stock:'
-  : lang === 'ar'
-    ? 'اختر المقاس مباشرة من المخزون:'
-    : 'Canlı stoktan beden seçip hemen başla:';
+  : lang === 'ru'
+    ? 'Выберите размер из наличия:'
+    : lang === 'ar'
+      ? 'اختر المقاس مباشرة من المخزون:'
+      : 'Canlı stoktan beden seçip hemen başla:';
 
 const targetHref = wizardEnabled
   ? featuredProduct

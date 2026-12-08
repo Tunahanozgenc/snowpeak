@@ -76,7 +76,14 @@ export default function ProductDetailInteractive({
     [heightCm, variants]
   );
 
-  const unitWord = lang === 'en' ? 'left' : lang === 'ar' ? 'متوفر' : 'adet';
+  const unitWord =
+    lang === 'en'
+      ? 'left'
+      : lang === 'ru'
+        ? 'шт.'
+        : lang === 'ar'
+          ? 'متوفر'
+          : 'adet';
   const ctaHref = `/${lang}/paket?product=${productId}${
     selectedVariantId ? `&variant=${selectedVariantId}` : ''
   }`;
@@ -96,14 +103,18 @@ export default function ProductDetailInteractive({
             {isCustomPhoto
               ? lang === 'en'
                 ? 'Shop Photo'
-                : lang === 'ar'
-                  ? 'صورة المتجر'
-                  : 'Dükkan Fotoğrafı'
+                : lang === 'ru'
+                  ? 'Фото проката'
+                  : lang === 'ar'
+                    ? 'صورة المتجر'
+                    : 'Dükkan Fotoğrafı'
               : lang === 'en'
                 ? 'Studio Showcase'
-                : lang === 'ar'
-                  ? 'عرض استوديو'
-                  : 'Stüdyo Görseli'}
+                : lang === 'ru'
+                  ? 'Студийный вид'
+                  : lang === 'ar'
+                    ? 'عرض استوديو'
+                    : 'Stüdyo Görseli'}
           </span>
         </div>
 
@@ -136,9 +147,11 @@ export default function ProductDetailInteractive({
               <span>
                 {lang === 'en'
                   ? `Height Fit Helper: ${formatNumber(heightCm, lang)} cm`
-                  : lang === 'ar'
-                    ? `مساعد المقاس حسب الطول: ${formatNumber(heightCm, lang)} سم`
-                    : `Boyuna Göre Öner: ${formatNumber(heightCm, lang)} cm`}
+                  : lang === 'ru'
+                    ? `Подбор по росту: ${formatNumber(heightCm, lang)} см`
+                    : lang === 'ar'
+                      ? `مساعد المقاس حسب الطول: ${formatNumber(heightCm, lang)} سم`
+                      : `Boyuna Göre Öner: ${formatNumber(heightCm, lang)} cm`}
               </span>
             </label>
             {recommended && (
@@ -149,9 +162,11 @@ export default function ProductDetailInteractive({
               >
                 {lang === 'en'
                   ? `Apply ${recommended.sizeLabel}`
-                  : lang === 'ar'
-                    ? `تطبيق ${recommended.sizeLabel}`
-                    : `Önerilen: ${recommended.sizeLabel}`}
+                  : lang === 'ru'
+                    ? `Выбрать: ${recommended.sizeLabel}`
+                    : lang === 'ar'
+                      ? `تطبيق ${recommended.sizeLabel}`
+                      : `Önerilen: ${recommended.sizeLabel}`}
               </button>
             )}
           </div>

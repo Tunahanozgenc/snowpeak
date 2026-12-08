@@ -13,8 +13,22 @@ interface Props {
 const { lang, products = [], variants = [], showPrices = true } = Astro.props;
 const dict = t(lang);
 
-const skiTitle = lang === 'en' ? 'Ski Sets' : lang === 'ar' ? 'أطقم التزلج' : 'Kayak Setleri';
-const boardTitle = lang === 'en' ? 'Snowboard' : lang === 'ar' ? 'سنوبورد' : 'Snowboard';
+const skiTitle =
+  lang === 'en'
+    ? 'Ski Sets'
+    : lang === 'ru'
+      ? 'Горные лыжи'
+      : lang === 'ar'
+        ? 'أطقم التزلج'
+        : 'Kayak Setleri';
+const boardTitle =
+  lang === 'en'
+    ? 'Snowboard'
+    : lang === 'ru'
+      ? 'Сноуборд'
+      : lang === 'ar'
+        ? 'سنوبورد'
+        : 'Snowboard';
 const saleTitle = dict.categorySale;
 const addonTitle = dict.categoryAddon;
 
@@ -56,9 +70,11 @@ const addonSummary = summarize((p) => p.category === 'addon');
 const countLabel = (n: number) =>
   lang === 'en'
     ? `${formatNumber(n, lang)} options`
-    : lang === 'ar'
-      ? `${formatNumber(n, lang)} خيارات`
-      : `${formatNumber(n, lang)} seçenek`;
+    : lang === 'ru'
+      ? `${formatNumber(n, lang)} вар.`
+      : lang === 'ar'
+        ? `${formatNumber(n, lang)} خيارات`
+        : `${formatNumber(n, lang)} seçenek`;
 
 const categories = [
   {

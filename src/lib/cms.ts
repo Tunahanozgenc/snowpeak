@@ -368,8 +368,22 @@ export function localizePriceMatrix(
         .replace('Güneş', 'Солнце')
         .replace('Nefes Alabilir Membran', 'Дышащая мембрана')
         .replace('dk atölye işlemi', 'мин сервис')
+        .replace('Tek seferlik atölye işlemi (20 dk)', 'Разовый сервис в мастерской (20 мин)')
         .replace('Derin çizik onarım + race wax', 'Ремонт базы + гоночный парафин')
         .replace('Boa Bot', 'Ботинки Boa');
+    }
+    if (lang === 'ar') {
+      return spec
+        .replace('Titanyum', 'تيتانيوم')
+        .replace('Kask & Gözlük Dahil', 'تشمل الخوذة والنظارة')
+        .replace('Kask Dahil', 'تشمل الخوذة')
+        .replace('Sis &', 'ضباب و')
+        .replace('Güneş', 'شمس')
+        .replace('Nefes Alabilir Membran', 'غشاء مسامي')
+        .replace('dk atölye işlemi', 'دقيقة صيانة')
+        .replace('Tek seferlik atölye işlemi (20 dk)', 'خدمة صيانة لمرة واحدة (20 دقيقة)')
+        .replace('Derin çizik onarım + race wax', 'إصلاح الخدوش + تشميع السباق')
+        .replace('Boa Bot', 'أحذية Boa');
     }
     return spec;
   };

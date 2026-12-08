@@ -25,16 +25,28 @@ test('i18n parity: tr, en, ru, and ar dictionaries share identical keys and non-
   }
 });
 
-test('i18n leakage guard: ru dictionary and price matrix contain zero Turkish UI leakage', async () => {
-  const forbiddenTr = ['Başlangıç', 'Kiralık', 'Fiyat Listesi', 'Ücretsiz', 'Kask', 'Çocuk', 'Yetişkin'];
-  const ruAllText = JSON.stringify(t('ru'));
-  for (const word of forbiddenTr) {
-    assert.equal(ruAllText.includes(word), false, `Found leaked Turkish word "${word}" in ru dictionary`);
-  }
+test('i18n leakage guard: ru/en/ar dictionaries and price matrix contain zero Turkish UI leakage', async () => {
+  const forbiddenTr = [
+    'Başlangıç',
+    'Kiralık',
+    'Satılık',
+    'Fiyat Listesi',
+    'Ücretsiz',
+    'Kask',
+    'Çocuk',
+    'Yetişkin',
+    'Hızlı Kurulum',
+  ];
+  for (const lang of ['en', 'ru', 'ar'] as const) {
+    const allText = JSON.stringify(t(lang));
+    for (const word of forbiddenTr) {
+      assert.equal(allText.includes(word), false, `Found leaked Turkish word "${word}" in ${lang} dictionary`);
+    }
 
-  const ruMatrix = await getShopPriceMatrix('demo', 'ru');
-  const ruMatrixText = JSON.stringify(ruMatrix);
-  for (const word of ['1 Gün', '3 Gün', 'Kayak & Snowboard Setleri', 'Kıyafet & Koruma Ekipmanları', 'Atölye Wax']) {
-    assert.equal(ruMatrixText.includes(word), false, `Found leaked Turkish matrix phrase "${word}" in ru price matrix`);
+    const matrix = await getShopPriceMatrix('demo', lang);
+    const matrixText = JSON.stringify(matrix);
+    for (const word of ['1 Gün', '3 Gün', 'Kayak & Snowboard Setleri', 'Kıyafet & Koruma Ekipmanları', 'Atölye Wax']) {
+      assert.equal(matrixText.includes(word), false, `Found leaked Turkish matrix phrase "${word}" in ${lang} price matrix`);
+    }
   }
 });

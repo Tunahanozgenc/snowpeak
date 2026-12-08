@@ -72,6 +72,25 @@ export function getPublicEnv(
   return getServerEnv(key, overrides);
 }
 
+export interface CloudflareKvLike {
+  get(key: string, type?: 'text' | 'json'): Promise<unknown>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
+export function getCloudflareKv(bindingName = 'SESSION'): CloudflareKvLike | null {
+  if (!cfRuntimeEnv) return null;
+  const candidate = cfRuntimeEnv[bindingName];
+  if (
+    candidate &&
+    typeof candidate === 'object' &&
+    typeof (candidate as CloudflareKvLike).get === 'function' &&
+    typeof (candidate as CloudflareKvLike).put === 'function'
+  ) {
+    return candidate as CloudflareKvLike;
+  }
+  return null;
+}
+
 export function isProductionRuntime(
   overrides?: Record<string, string | undefined>
 ): boolean {
