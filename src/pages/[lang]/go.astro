@@ -2,9 +2,10 @@
 import Layout from '../../components/Layout.astro';
 import BrandLogo from '../../components/BrandLogo.astro';
 import Icon from '../../components/Icon.astro';
+import PisteStatusBoard from '../../components/PisteStatusBoard.astro';
 import { formatNumber, parseLang, t } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
-import { getPalandokenWeather } from '../../lib/weather';
+import { applyShopWeatherOverrides, getPalandokenWeather } from '../../lib/weather';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
 
 const lang = parseLang(Astro.params.lang);
@@ -20,7 +21,8 @@ if (lang === 'ar') {
 }
 
 const dict = t(lang);
-const weather = shop.features.weather ? await getPalandokenWeather().catch(() => null) : null;
+const rawWeather = shop.features.weather ? await getPalandokenWeather().catch(() => null) : null;
+const weather = rawWeather ? applyShopWeatherOverrides(rawWeather, shop) : null;
 const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
 const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
 const tc = shop.theme_config;
@@ -30,82 +32,360 @@ const mapsUrl =
   shop.google_maps_url && shop.google_maps_url.startsWith('https://')
     ? shop.google_maps_url
     : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+const passClientConfig = {
+  lang,
+  showPrices: shop.features.show_prices,
+  wizardEnabled: shop.features.wizard,
+  labels: {
+    savedBadge: dict.offlinePassSavedBadge,
+    refLabel: dict.leadReferenceLabel,
+    daysLabel: dict.leadDaysLabel,
+    ridersLabel: dict.wizardRidersLabel,
+    ridersUnit: dict.wizardRidersUnit,
+    totalLabel: dict.leadTotalLabel,
+    itemsLabel: dict.leadItemsLabel,
+    hotelLabel: dict.offlinePassHotelLabel,
+    protectionBadge: dict.offlinePassProtectionBadge,
+    clearLabel: dict.offlinePassClearLabel,
+    morning: dict.wizardHotelWindowMorning,
+    evening: dict.wizardHotelWindowEvening,
+    priceOnRequest: dict.priceOnRequest,
+  },
+};
 ---
 
 <Layout
-  title={`${shop.name} — Express Hub`}
-  description={dict.brandTagline}
+  title={`${shop.name} — ${dict.offlinePassTitle}`}
+  description={dict.offlinePassSubtitle}
   lang={lang}
   shop={shop}
 >
-  <div class="mx-auto w-full max-w-md px-4 py-10 flex flex-col gap-5">
-    <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 text-center flex flex-col items-center gap-3">
-      <div class="h-14 w-14 rounded-2xl border border-[#38BDF8]/40 bg-[#06080D] flex items-center justify-center">
-        <BrandLogo size={28} />
-      </div>
-      <h1 class="font-display text-2xl font-extrabold text-[#F4F6FA]">{shop.name}</h1>
-      <p class="text-xs text-slate-400">{dict.brandTagline}</p>
+  <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10 flex flex-col gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Express Hub Card + Quick Links -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 text-center flex flex-col items-center gap-3">
+          <div class="h-14 w-14 rounded-2xl border border-[#38BDF8]/40 bg-[#06080D] flex items-center justify-center">
+            <BrandLogo size={28} />
+          </div>
+          <h1 class="font-display text-2xl font-extrabold text-[#F4F6FA]">{shop.name}</h1>
+          <p class="text-xs text-slate-400">{dict.brandTagline}</p>
 
-      {weather && (
-        <div class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#06080D] px-3.5 py-1.5 font-mono text-xs text-[#F4F6FA]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-          <span>{formatNumber(weather.tempC, lang)}°C</span>
-          <span class="text-slate-600">·</span>
-          <span class="text-[#38BDF8]">
-            {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
-          </span>
+          {weather && (
+            <div class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#06080D] px-3.5 py-1.5 font-mono text-xs text-[#F4F6FA]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+              <span>{formatNumber(weather.tempC, lang)}°C</span>
+              <span class="text-slate-600">·</span>
+              <span class="text-[#38BDF8]">
+                {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+              </span>
+            </div>
+          )}
         </div>
-      )}
+
+        <div class="flex flex-col gap-2.5">
+          {shop.features.wizard && (
+            <a
+              href={`/${lang}/paket`}
+              class="flex items-center justify-between rounded-2xl border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 py-4 font-display text-sm font-extrabold text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+            >
+              <span>{dict.heroCta}</span>
+              <Icon name="arrow-right" size={18} class="text-[#38BDF8]" />
+            </a>
+          )}
+
+          <a
+            href={`/${lang}/fiyatlar`}
+            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+          >
+            <span>{dict.navPriceList}</span>
+            <Icon name="arrow-right" size={18} class="text-slate-400" />
+          </a>
+
+          <a
+            href={`/${lang}/urunler`}
+            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+          >
+            <span>{dict.navCatalog}</span>
+            <Icon name="arrow-right" size={18} class="text-slate-400" />
+          </a>
+
+          <a
+            href={mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+          >
+            <span>{dict.mapDirections}</span>
+            <Icon name="map-pin" size={18} class="text-[#38BDF8]" />
+          </a>
+
+          {waHref && (
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-2xl border border-emerald-400/40 bg-emerald-950/30 px-5 py-4 font-display text-sm font-bold text-emerald-200 hover:bg-emerald-950/50 sp-transition"
+            >
+              <span>WhatsApp</span>
+              <Icon name="message" size={18} class="text-emerald-400" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Offline Saved Mountain QR Pass Section -->
+      <section class="lg:col-span-7 rounded-3xl border border-[#38BDF8]/30 bg-[#0D111A] p-6 sm:p-7 flex flex-col gap-5">
+        <div class="flex flex-col gap-1 border-b border-white/[0.08] pb-4">
+          <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+            {dict.offlinePassSavedBadge}
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#F4F6FA]">
+            {dict.offlinePassTitle}
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            {dict.offlinePassSubtitle}
+          </p>
+        </div>
+
+        {/* Empty State (hidden when a saved pass exists in localStorage) */}
+        <div
+          id="sp-offline-pass-empty"
+          class="rounded-2xl border border-dashed border-white/15 bg-[#06080D]/70 p-6 text-center flex flex-col items-center gap-3"
+        >
+          <p class="font-display text-base font-bold text-[#F4F6FA]">{dict.offlinePassEmptyTitle}</p>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-md">{dict.offlinePassEmptyBody}</p>
+          {shop.features.wizard && (
+            <a
+              href={`/${lang}/paket`}
+              class="mt-1 inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+            >
+              <span>{dict.offlinePassEmptyCta}</span>
+              <Icon name="arrow-right" size={14} class="text-[#38BDF8]" />
+            </a>
+          )}
+        </div>
+
+        {/* Active Offline Pass Card (populated from localStorage sp_saved_passes_v1) */}
+        <div id="sp-offline-pass-card" class="hidden flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center rounded-2xl border border-white/[0.08] bg-[#06080D] p-4 sm:p-5">
+            <div class="sm:col-span-7 flex flex-col gap-3">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                  {dict.leadReferenceLabel}
+                </span>
+                <p id="sp-pass-code" class="font-mono text-2xl font-extrabold tracking-widest text-[#38BDF8] tabular-nums" />
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div>
+                  <span class="text-slate-400">{dict.leadDaysLabel}</span>
+                  <p id="sp-pass-days" class="font-mono text-sm font-bold text-[#F4F6FA] tabular-nums" />
+                </div>
+                <div>
+                  <span class="text-slate-400">{dict.wizardRidersLabel}</span>
+                  <p id="sp-pass-riders" class="font-mono text-sm font-bold text-[#F4F6FA] tabular-nums" />
+                </div>
+                <div>
+                  <span class="text-slate-400">{dict.leadTotalLabel}</span>
+                  <p id="sp-pass-total" class="font-mono text-sm font-bold text-[#F4F6FA] tabular-nums" />
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-5 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F4F6FA] p-3">
+              <div id="sp-pass-qr" class="flex items-center justify-center" />
+              <span id="sp-pass-qr-code" class="font-mono text-[10px] font-bold tracking-widest text-[#06080D]" />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              {dict.leadItemsLabel}
+            </span>
+            <ul
+              id="sp-pass-items"
+              class="space-y-1.5 rounded-2xl border border-white/[0.08] bg-[#06080D] p-4 text-sm text-[#F4F6FA]"
+            />
+          </div>
+
+          <div id="sp-pass-badges" class="flex flex-wrap gap-2" />
+
+          <div class="flex justify-end">
+            <button
+              id="sp-pass-clear"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#06080D] px-4 py-2 text-xs font-semibold text-slate-300 hover:border-rose-400/50 hover:text-rose-300 sp-transition cursor-pointer"
+            >
+              <Icon name="trash" size={14} />
+              <span>{dict.offlinePassClearLabel}</span>
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <div class="flex flex-col gap-3">
-      {shop.features.wizard && (
-        <a
-          href={`/${lang}/paket`}
-          class="flex items-center justify-between rounded-2xl border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 py-4 font-display text-sm font-extrabold text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
-        >
-          <span>{dict.heroCta}</span>
-          <Icon name="arrow-right" size={18} class="text-[#38BDF8]" />
-        </a>
-      )}
-
-      <a
-        href={`/${lang}/fiyatlar`}
-        class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
-      >
-        <span>{dict.navPriceList}</span>
-        <Icon name="arrow-right" size={18} class="text-slate-400" />
-      </a>
-
-      <a
-        href={`/${lang}/urunler`}
-        class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
-      >
-        <span>{dict.navCatalog}</span>
-        <Icon name="arrow-right" size={18} class="text-slate-400" />
-      </a>
-
-      <a
-        href={mapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
-      >
-        <span>{dict.mapDirections}</span>
-        <Icon name="map-pin" size={18} class="text-[#38BDF8]" />
-      </a>
-
-      {waHref && (
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center justify-between rounded-2xl border border-emerald-400/40 bg-emerald-950/30 px-5 py-4 font-display text-sm font-bold text-emerald-200 hover:bg-emerald-950/50 sp-transition"
-        >
-          <span>WhatsApp</span>
-          <Icon name="message" size={18} class="text-emerald-400" />
-        </a>
-      )}
-    </div>
+    <!-- 7-Lift Live Piste Status Board & 5-Day Forecast on /go -->
+    <PisteStatusBoard
+      lang={lang}
+      weather={weather}
+      pisteStatuses={shop.theme_config.pisteStatuses}
+    />
   </div>
+
+  <script
+    type="application/json"
+    id="sp-pass-config"
+    set:html={JSON.stringify(passClientConfig)}
+  />
+
+  <script>
+    import { renderQrSvg } from '../../lib/qr';
+    import { formatCurrencyTRY, formatNumber } from '../../lib/i18n';
+    import type { Lang } from '../../lib/types';
+
+    interface StoredPass {
+      id: string;
+      token?: string;
+      reservationCode: string;
+      days: number;
+      riderCount?: number;
+      estimatedTotal: number | null;
+      items?: Array<{ title: string; size?: string | null; quantity: number }>;
+      hotelDelivery?: {
+        enabled?: boolean;
+        hotelName?: string;
+        roomOrNote?: string;
+        window?: 'morning' | 'evening';
+      } | null;
+      damageProtection?: boolean;
+    }
+
+    function hydrateOfflinePass() {
+      const cfgEl = document.getElementById('sp-pass-config');
+      const emptyEl = document.getElementById('sp-offline-pass-empty');
+      const cardEl = document.getElementById('sp-offline-pass-card');
+      if (!cfgEl || !emptyEl || !cardEl) return;
+
+      let cfg: {
+        lang: Lang;
+        showPrices: boolean;
+        labels: Record<string, string>;
+      };
+      try {
+        cfg = JSON.parse(cfgEl.textContent || '{}');
+      } catch {
+        return;
+      }
+
+      const KEY = 'sp_saved_passes_v1';
+      let passes: StoredPass[] = [];
+      try {
+        const raw = localStorage.getItem(KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) passes = parsed;
+      } catch {
+        passes = [];
+      }
+
+      const active = passes.find((p) => p && typeof p.reservationCode === 'string' && p.reservationCode);
+      if (!active) {
+        emptyEl.classList.remove('hidden');
+        cardEl.classList.add('hidden');
+        cardEl.classList.remove('flex');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+      cardEl.classList.add('flex');
+
+      const codeEl = document.getElementById('sp-pass-code');
+      const qrCodeEl = document.getElementById('sp-pass-qr-code');
+      const daysEl = document.getElementById('sp-pass-days');
+      const ridersEl = document.getElementById('sp-pass-riders');
+      const totalEl = document.getElementById('sp-pass-total');
+      const qrWrap = document.getElementById('sp-pass-qr');
+      const itemsEl = document.getElementById('sp-pass-items');
+      const badgesEl = document.getElementById('sp-pass-badges');
+      const clearBtn = document.getElementById('sp-pass-clear');
+
+      if (codeEl) codeEl.textContent = `#${active.reservationCode}`;
+      if (qrCodeEl) qrCodeEl.textContent = active.reservationCode;
+      if (daysEl) daysEl.textContent = formatNumber(active.days || 1, cfg.lang);
+      if (ridersEl) ridersEl.textContent = formatNumber(active.riderCount || 1, cfg.lang);
+      if (totalEl) {
+        totalEl.textContent =
+          cfg.showPrices && typeof active.estimatedTotal === 'number'
+            ? formatCurrencyTRY(active.estimatedTotal, cfg.lang)
+            : cfg.labels.priceOnRequest;
+      }
+
+      if (qrWrap) {
+        try {
+          const svgText = renderQrSvg(active.reservationCode, { size: 136 });
+          const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+          const svgNode = doc.documentElement;
+          qrWrap.replaceChildren(document.importNode(svgNode, true));
+        } catch {
+          qrWrap.textContent = active.reservationCode;
+        }
+      }
+
+      if (itemsEl) {
+        itemsEl.replaceChildren();
+        for (const it of active.items || []) {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = `${it.title}${it.size ? ` (${it.size})` : ''}`;
+          const qtySpan = document.createElement('span');
+          qtySpan.className = 'font-mono text-xs text-[#38BDF8]';
+          qtySpan.textContent = `×${formatNumber(it.quantity || 1, cfg.lang)}`;
+          li.append(nameSpan, qtySpan);
+          itemsEl.appendChild(li);
+        }
+      }
+
+      if (badgesEl) {
+        badgesEl.replaceChildren();
+        if (active.damageProtection) {
+          const badge = document.createElement('span');
+          badge.className =
+            'inline-flex items-center rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-300';
+          badge.textContent = cfg.labels.protectionBadge;
+          badgesEl.appendChild(badge);
+        }
+        if (active.hotelDelivery?.hotelName) {
+          const win =
+            active.hotelDelivery.window === 'evening'
+              ? cfg.labels.evening
+              : active.hotelDelivery.window === 'morning'
+                ? cfg.labels.morning
+                : '';
+          const badge = document.createElement('span');
+          badge.className =
+            'inline-flex items-center rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/12 px-3 py-1 text-xs font-semibold text-[#38BDF8]';
+          badge.textContent = `${cfg.labels.hotelLabel}: ${active.hotelDelivery.hotelName}${win ? ` · ${win}` : ''}`;
+          badgesEl.appendChild(badge);
+        }
+      }
+
+      if (clearBtn && !clearBtn.dataset.bound) {
+        clearBtn.dataset.bound = '1';
+        clearBtn.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(KEY);
+          } catch {
+            // Ignore
+          }
+          hydrateOfflinePass();
+        });
+      }
+    }
+
+    hydrateOfflinePass();
+    document.addEventListener('astro:page-load', hydrateOfflinePass);
+  </script>
 </Layout>

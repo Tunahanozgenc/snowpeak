@@ -188,7 +188,18 @@ export default function SnowCapButton({
     }
   };
 
+  const triggerHaptic = () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(8);
+      } catch {
+        // Ignore haptic errors on unsupported browsers
+      }
+    }
+  };
+
   const handleTouchStart = (e: TouchEvent) => {
+    triggerHaptic();
     const t = e.touches[0];
     if (!t) return;
     lastPointerRef.current = { x: t.clientX, t: performance.now() };
@@ -207,6 +218,7 @@ export default function SnowCapButton({
 
   const handleClick = (e: MouseEvent) => {
     if (disabled) return;
+    triggerHaptic();
     const el = elRef.current;
     const rect = el?.getBoundingClientRect();
     const cx = e.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);

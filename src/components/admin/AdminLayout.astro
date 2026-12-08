@@ -96,7 +96,7 @@ const logoutIcon = ICON_PATHS.logout;
     <main
       class:list={[
         'mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4',
-        showNav ? 'pb-24 md:pb-10' : 'pb-10',
+        showNav ? 'pb-32 md:pb-10' : 'pb-10',
       ]}
     >
       <slot />
@@ -112,7 +112,7 @@ const logoutIcon = ICON_PATHS.logout;
 
     <script is:inline>
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js', { scope: '/admin' }).catch(function () {});
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
       }
       var logoutBtn = document.getElementById('sp-admin-logout');
       if (logoutBtn) {

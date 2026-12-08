@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildAdminQuickTemplates,
   buildAdminReplyWhatsAppUrl,
   buildWhatsAppBookingUrl,
   normalizeWhatsAppPhone,
@@ -134,4 +135,144 @@ test('buildAdminReplyWhatsAppUrl: normalizes customer phone and produces valid w
     }),
     null
   );
+});
+
+test('buildWhatsAppBookingUrl: renders group, discount, damage protection, and hotel delivery across tr/en/ru/ar with Western digits', () => {
+  const cases = [
+    {
+      lang: 'tr' as const,
+      window: 'morning' as const,
+      expectedTokens: [
+        '4 gün',
+        '3 kişi',
+        'Hasar Koruması',
+        'Sway Hotels',
+        'Sabah otele teslim',
+        'Oda 304',
+        '%20',
+      ],
+    },
+    {
+      lang: 'en' as const,
+      window: 'evening' as const,
+      expectedTokens: [
+        '4 day(s)',
+        '3 riders',
+        'Damage Protection',
+        'Sway Hotels',
+        'Evening pickup',
+        'Oda 304',
+        '20%',
+        'TRY',
+      ],
+    },
+    {
+      lang: 'ru' as const,
+      window: 'morning' as const,
+      expectedTokens: [
+        '4 дн.',
+        '3 чел.',
+        'Защита от повреждений',
+        'Sway Hotels',
+        'Утренняя доставка',
+        'Oda 304',
+        '20%',
+        'TRY',
+      ],
+    },
+    {
+      lang: 'ar' as const,
+      window: 'evening' as const,
+      expectedTokens: [
+        '4 يوم',
+        'عدد الأشخاص: 3',
+        'حماية من الأضرار',
+        'Sway Hotels',
+        'استلام مسائي',
+        'Oda 304',
+        '20%',
+      ],
+    },
+  ];
+
+  for (const tc of cases) {
+    const url = buildWhatsAppBookingUrl({
+      shopWhatsapp: '0532 123 45 67',
+      shopName: 'SnowPeak Palandöken',
+      lang: tc.lang,
+      leadId: 'a1b2c3d4-1111-4111-8111-111111111111',
+      customerName: 'Guest Rider',
+      items: [{ title: 'Salomon S/Max 10', size: '170 cm', quantity: 3 }],
+      days: 4,
+      riderCount: 3,
+      discountPercent: 20,
+      discountAmount: 1200,
+      damageProtection: true,
+      hotelDelivery: {
+        hotelName: 'Sway Hotels',
+        roomOrNote: 'Oda 304',
+        window: tc.window,
+      },
+      estimatedTotal: 5250,
+    });
+
+    assert.ok(url !== null, `Expected non-null URL for ${tc.lang}`);
+    const text = new URL(url).searchParams.get('text') ?? '';
+    for (const token of tc.expectedTokens) {
+      assert.ok(text.includes(token), `Missing "${token}" in ${tc.lang} WhatsApp message:\n${text}`);
+    }
+    if (tc.lang === 'ar') {
+      assert.equal(/[\u0660-\u0669\u06F0-\u06F9]/.test(text), false, 'Arabic message must use Western digits');
+    }
+  }
+});
+
+test('buildAdminQuickTemplates: returns all 5 quick-reply templates with dynamic googleReviewUrl and sanitization', () => {
+  const reviewUrl = 'https://g.page/r/snowpeak-palandoken-review/review';
+  const mapsUrl = 'https://maps.google.com/?q=SnowPeak+Palandoken';
+
+  const templates = buildAdminQuickTemplates({
+    customerName: '<script>x</script>Ayşe Demir',
+    shopName: 'SnowPeak Palandöken',
+    leadId: 'deadbeef-1111-4111-8111-111111111111',
+    reservationCode: 'SP-DEADB1',
+    googleMapsUrl: mapsUrl,
+    googleReviewUrl: reviewUrl,
+  });
+
+  assert.equal(templates.length, 5);
+  assert.deepEqual(
+    templates.map((tpl) => tpl.key),
+    ['ready', 'availability', 'location', 'return_reminder', 'google_review']
+  );
+
+  const byKey = new Map(templates.map((tpl) => [tpl.key, tpl]));
+  assert.equal(byKey.get('ready')?.label, 'Ekipman Hazır ✅');
+  assert.ok(byKey.get('ready')?.message.includes('#SP-DEADB1'));
+  assert.equal(byKey.get('ready')?.message.includes('<script>'), false);
+
+  assert.equal(byKey.get('availability')?.label, 'Müsaitlik Onayı 🎿');
+  assert.ok(byKey.get('availability')?.message.includes('#SP-DEADB1'));
+
+  assert.equal(byKey.get('location')?.label, 'Konum 📍');
+  assert.ok(byKey.get('location')?.message.includes(mapsUrl));
+
+  assert.equal(byKey.get('return_reminder')?.label, 'İade Saati Hatırlatma ⏰');
+  assert.ok(byKey.get('return_reminder')?.message.includes('#SP-DEADB1'));
+
+  assert.equal(byKey.get('google_review')?.label, 'Google Yorum İsteme ⭐');
+  assert.ok(byKey.get('google_review')?.message.includes(reviewUrl));
+
+  // Fallback when googleReviewUrl is omitted or non-https
+  const fallbackTemplates = buildAdminQuickTemplates({
+    customerName: 'Can',
+    shopName: 'SnowPeak',
+    leadId: 'a1b2c3d4-0000-0000-0000-000000000000',
+    googleMapsUrl: mapsUrl,
+    googleReviewUrl: 'javascript:alert(1)',
+  });
+  const fallbackReview = fallbackTemplates.find((tpl) => tpl.key === 'google_review');
+  assert.ok(fallbackReview?.message.includes('#SP-A1B2C3') || fallbackTemplates[0]!.message.includes('#SP-A1B2C3'));
+  assert.ok(fallbackReview?.message.includes(mapsUrl));
+  assert.equal(fallbackReview?.message.includes('javascript:'), false);
 });

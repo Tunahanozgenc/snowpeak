@@ -7,6 +7,7 @@ import { getShopPriceMatrix } from '../../lib/cms';
 import { formatCurrencyTRY, parseLang, t } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
 import { EDITORIAL_IMAGES } from '../../lib/media';
+import { buildPriceMatrixOfferCatalogLd } from '../../lib/seo';
 import { getAnonClient } from '../../lib/supabase';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
 
@@ -35,6 +36,12 @@ try {
 
 const matrix = await getShopPriceMatrix(shop.id, lang);
 const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
+const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
+  matrix,
+  lang,
+  origin: Astro.url.origin,
+  showPrices: shop.features.show_prices,
+});
 ---
 
 <Layout
@@ -43,6 +50,7 @@ const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
   lang={lang}
   shop={shop}
   campaigns={campaigns}
+  jsonLd={priceCatalogJsonLd}
 >
   <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-10">
     <!-- Photographic Sub-Hero -->

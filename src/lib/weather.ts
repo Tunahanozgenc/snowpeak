@@ -1,12 +1,14 @@
 import { getCloudflareKv } from './env.ts';
-import type { WeatherData, WeatherForecastDay } from './types.ts';
+import type { ShopPublic, WeatherData, WeatherForecastDay } from './types.ts';
+
+export const EJDER_3200_LIVE_URL = 'https://www.ejder3200.com/';
 
 const PALANDOKEN_LAT = '39.8528';
 const PALANDOKEN_LON = '41.2836';
 const OPEN_METEO_SUMMIT_URL =
   `https://api.open-meteo.com/v1/forecast?latitude=${PALANDOKEN_LAT}&longitude=${PALANDOKEN_LON}&elevation=3176` +
-  '&current=temperature_2m,snow_depth,snowfall,wind_speed_10m,weather_code' +
-  '&daily=temperature_2m_max,temperature_2m_min,snowfall_sum,weather_code&forecast_days=3&timezone=Europe%2FIstanbul';
+  '&current=temperature_2m,snow_depth,snowfall,wind_speed_10m,weather_code,visibility' +
+  '&daily=temperature_2m_max,temperature_2m_min,snowfall_sum,weather_code&forecast_days=5&timezone=Europe%2FIstanbul';
 const OPEN_METEO_BASE_URL =
   `https://api.open-meteo.com/v1/forecast?latitude=${PALANDOKEN_LAT}&longitude=${PALANDOKEN_LON}&elevation=2200` +
   '&current=temperature_2m';
@@ -15,8 +17,8 @@ const YR_NO_URL = `https://api.met.no/weatherapi/locationforecast/2.0/compact?la
 const USER_AGENT = 'SnowPeakPalandoken/1.0 (+https://snowpeak.ozgenctunahan.workers.dev)';
 const CACHE_TTL_SECONDS = 900; // 15 minutes
 const CACHE_TTL_MS = CACHE_TTL_SECONDS * 1000;
-const KV_CACHE_KEY = 'weather:palandoken:v2';
-const CACHE_KEY_URL = 'https://weather-cache.internal/palandoken-v2';
+const KV_CACHE_KEY = 'weather:palandoken:v3';
+const CACHE_KEY_URL = 'https://weather-cache.internal/palandoken-v3';
 
 let memoryCache: { data: WeatherData; expiresAt: number } | null = null;
 
@@ -27,6 +29,7 @@ interface OpenMeteoPayload {
     snowfall?: number; // cm
     wind_speed_10m?: number; // km/h
     weather_code?: number;
+    visibility?: number; // meters
   };
   daily?: {
     time?: string[];
@@ -84,10 +87,13 @@ function buildFallbackWeather(): WeatherData {
     snowDepthCm: 185,
     freshSnow24hCm: 14,
     windKmh: 16,
+    visibilityKm: 12,
     symbolCode: 'snow',
     weatherCode: 73,
     pisteStatus: 'open',
     forecast3d: [],
+    forecast5d: [],
+    ejderLiveUrl: EJDER_3200_LIVE_URL,
     updatedAt: new Date().toISOString(),
     source: 'fallback',
   };
@@ -113,11 +119,15 @@ function parseOpenMeteo(summit: OpenMeteoPayload, base?: OpenMeteoPayload | null
   );
   const windKmh = Math.round(typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : 14);
   const weatherCode = typeof cur.weather_code === 'number' ? cur.weather_code : 73;
+  const visibilityKm =
+    typeof cur.visibility === 'number' && Number.isFinite(cur.visibility) && cur.visibility >= 0
+      ? Math.round((cur.visibility / 1000) * 10) / 10
+      : 12;
 
-  const forecast3d: WeatherForecastDay[] = [];
+  const forecast5d: WeatherForecastDay[] = [];
   const dates = summit.daily?.time ?? [];
-  for (let i = 0; i < Math.min(dates.length, 3); i++) {
-    forecast3d.push({
+  for (let i = 0; i < Math.min(dates.length, 5); i++) {
+    forecast5d.push({
       date: dates[i]!,
       minC: Math.round(summit.daily?.temperature_2m_min?.[i] ?? summitTempC - 3),
       maxC: Math.round(summit.daily?.temperature_2m_max?.[i] ?? summitTempC + 2),
@@ -133,10 +143,13 @@ function parseOpenMeteo(summit: OpenMeteoPayload, base?: OpenMeteoPayload | null
     snowDepthCm,
     freshSnow24hCm,
     windKmh,
+    visibilityKm,
     symbolCode: mapWmoToSymbol(weatherCode),
     weatherCode,
     pisteStatus: windKmh >= 55 ? 'caution' : 'open',
-    forecast3d,
+    forecast3d: forecast5d.slice(0, 3),
+    forecast5d,
+    ejderLiveUrl: EJDER_3200_LIVE_URL,
     updatedAt: new Date().toISOString(),
     source: 'open-meteo',
   };
@@ -164,11 +177,28 @@ function parseYrPayload(payload: YrCompactPayload): WeatherData | null {
     snowDepthCm: 165,
     freshSnow24hCm: 8,
     windKmh,
+    visibilityKm: 12,
     symbolCode,
     pisteStatus: windKmh >= 55 ? 'caution' : 'open',
     forecast3d: [],
+    forecast5d: [],
+    ejderLiveUrl: EJDER_3200_LIVE_URL,
     updatedAt: payload.properties?.meta?.updated_at ?? new Date().toISOString(),
     source: 'yr.no',
+  };
+}
+
+export function applyShopWeatherOverrides(
+  weather: WeatherData,
+  shop?: Pick<ShopPublic, 'manual_snow_depth_cm'> | null
+): WeatherData {
+  const override = shop?.manual_snow_depth_cm;
+  const hasOverride = typeof override === 'number' && Number.isFinite(override) && override >= 0;
+  return {
+    ...weather,
+    snowDepthCm: hasOverride ? Math.round(override) : weather.snowDepthCm,
+    manualSnowDepthCm: hasOverride ? Math.round(override) : null,
+    ejderLiveUrl: weather.ejderLiveUrl ?? EJDER_3200_LIVE_URL,
   };
 }
 

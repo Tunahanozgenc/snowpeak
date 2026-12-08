@@ -18,6 +18,7 @@ import {
 } from '../../../lib/i18n';
 import { maskPriceForShop, requirePageFeature } from '../../../lib/flags';
 import { verifyLeadToken } from '../../../lib/auth';
+import { buildQrCells, renderQrSvg } from '../../../lib/qr';
 import { getServiceClient } from '../../../lib/supabase';
 import { calculateAlpineSizing } from '../../../lib/sizing';
 import { buildWhatsAppBookingUrl } from '../../../lib/whatsapp';
@@ -61,10 +62,14 @@ const dict = t(lang);
 const showPrices = shop.features.show_prices;
 const maskedTotal = maskPriceForShop(shop, Number(lead.estimated_total));
 
+const payloadObj = !Array.isArray(lead.selected_items)
+  ? (lead.selected_items as LeadSelectedItemsPayload | undefined)
+  : undefined;
+
 const rawItems: LeadSelectedItem[] = Array.isArray(lead.selected_items)
   ? lead.selected_items
-  : Array.isArray((lead.selected_items as LeadSelectedItemsPayload | undefined)?.items)
-    ? (lead.selected_items as LeadSelectedItemsPayload).items
+  : Array.isArray(payloadObj?.items)
+    ? payloadObj.items
     : [];
 
 const normalizedItems = rawItems.map((item) => ({
@@ -72,6 +77,10 @@ const normalizedItems = rawItems.map((item) => ({
   size: item.size ? sanitizeText(item.size) : undefined,
   quantity: Math.max(1, Number(item.quantity) || 1),
 }));
+
+const riderCount = Math.max(1, Number(lead.rider_count ?? payloadObj?.riderCount ?? 1) || 1);
+const damageProtection = Boolean(lead.damage_protection);
+const hotelDelivery = lead.hotel_delivery?.enabled ? lead.hotel_delivery : null;
 
 const whatsappUrl = buildWhatsAppBookingUrl({
   shopWhatsapp: shop.whatsapp_number,
@@ -82,11 +91,24 @@ const whatsappUrl = buildWhatsAppBookingUrl({
   items: normalizedItems,
   days: lead.days,
   estimatedTotal: maskedTotal,
+  riderCount,
+  discountPercent: payloadObj?.discountPercent,
+  damageProtection,
+  hotelDelivery: hotelDelivery
+    ? {
+        hotelName: hotelDelivery.hotelName,
+        roomOrNote: hotelDelivery.roomOrNote,
+        window: hotelDelivery.window,
+      }
+    : null,
   measurements: lead.measurements,
   refSource: lead.ref_source,
 });
 
-const shortRef = `SP-${lead.id.slice(0, 6).toUpperCase()}`;
+const shortRef =
+  lead.reservation_code && lead.reservation_code.trim()
+    ? sanitizeText(lead.reservation_code.trim())
+    : `SP-${lead.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
 const statusLabel = dict.leadStatusLabels[lead.status] ?? lead.status;
 
 const recSetup = lead.measurements
@@ -99,18 +121,38 @@ const recSetup = lead.measurements
     })
   : null;
 
-// Deterministic 11x11 SVG QR matrix derived from shortRef
-const qrCells: Array<{ x: number; y: number }> = [];
-let seed = 0;
-for (let i = 0; i < shortRef.length; i++) seed = (seed * 31 + shortRef.charCodeAt(i)) >>> 0;
-for (let y = 0; y < 11; y++) {
-  for (let x = 0; x < 11; x++) {
-    const isCorner =
-      (x < 3 && y < 3) || (x > 7 && y < 3) || (x < 3 && y > 7);
-    const bit = isCorner || (((seed ^ (x * 17 + y * 31)) >>> ((x + y) % 8)) & 1) === 1;
-    if (bit) qrCells.push({ x, y });
-  }
-}
+// Genuine scannable ISO/IEC 18004 QR Code
+const qrData = buildQrCells(shortRef);
+const qrSvgString = renderQrSvg(shortRef, { size: 160 });
+
+const passRecord = {
+  id: lead.id,
+  token: token ?? '',
+  reservationCode: shortRef,
+  createdAt: lead.created_at,
+  shopName: shop.name,
+  days: lead.days,
+  riderCount,
+  estimatedTotal: maskedTotal,
+  items: normalizedItems.map((it) => ({
+    title: it.title,
+    size: it.size ?? null,
+    quantity: it.quantity,
+  })),
+  hotelDelivery: hotelDelivery
+    ? {
+        enabled: true,
+        hotelName: sanitizeText(hotelDelivery.hotelName),
+        roomOrNote: hotelDelivery.roomOrNote ? sanitizeText(hotelDelivery.roomOrNote) : undefined,
+        window: hotelDelivery.window,
+        fee: hotelDelivery.fee ?? 0,
+      }
+    : null,
+  damageProtection,
+  qrSvg: qrSvgString,
+  lang,
+};
+const passRecordJson = JSON.stringify(passRecord);
 ---
 
 <Layout
@@ -129,7 +171,7 @@ for (let y = 0; y < 11; y++) {
           </span>
           <div>
             <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#38BDF8]">
-              DIGITAL PRE-FITTING PASS
+              {dict.offlinePassSavedBadge}
             </span>
             <h1 class="font-display text-2xl font-extrabold text-[#F4F6FA]">
               {dict.leadConfirmTitle}
@@ -149,11 +191,17 @@ for (let y = 0; y < 11; y++) {
               #{shortRef}
             </p>
           </div>
-          <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
             <div>
               <span class="text-slate-400">{dict.leadDaysLabel}</span>
               <p class="font-mono text-base font-bold text-[#F4F6FA] tabular-nums">
                 {formatNumber(lead.days, lang)}
+              </p>
+            </div>
+            <div>
+              <span class="text-slate-400">{dict.wizardRidersLabel}</span>
+              <p class="font-mono text-base font-bold text-[#F4F6FA] tabular-nums">
+                {formatNumber(riderCount, lang)}
               </p>
             </div>
             {showPrices && maskedTotal !== null && (
@@ -167,14 +215,21 @@ for (let y = 0; y < 11; y++) {
           </div>
         </div>
 
-        {/* Inline SVG QR Code */}
+        {/* Genuine Scannable Inline SVG QR Code */}
         <div class="sm:col-span-4 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F4F6FA] p-3">
-          <svg viewBox="0 0 11 11" class="h-24 w-24" aria-label={`QR ${shortRef}`}>
-            {qrCells.map((c) => (
-              <rect x={c.x} y={c.y} width="0.92" height="0.92" fill="#06080D" />
+          <svg
+            viewBox={`0 0 ${qrData.size} ${qrData.size}`}
+            class="h-28 w-28"
+            role="img"
+            shape-rendering="crispEdges"
+            aria-label={`QR ${shortRef}`}
+          >
+            <rect width={qrData.size} height={qrData.size} fill="#F4F6FA" />
+            {qrData.rects.map((c) => (
+              <rect x={c.x} y={c.y} width="1" height="1" fill="#06080D" />
             ))}
           </svg>
-          <span class="font-mono text-[9px] font-bold tracking-widest text-[#06080D]">{shortRef}</span>
+          <span class="font-mono text-[10px] font-bold tracking-widest text-[#06080D]">{shortRef}</span>
         </div>
       </div>
 
@@ -186,11 +241,31 @@ for (let y = 0; y < 11; y++) {
           {normalizedItems.map((it) => (
             <li class="flex items-center justify-between gap-2">
               <span>{it.title}{it.size ? ` (${it.size})` : ''}</span>
-              <span class="font-mono text-xs text-[#38BDF8]">×{it.quantity}</span>
+              <span class="font-mono text-xs text-[#38BDF8]">×{formatNumber(it.quantity, lang)}</span>
             </li>
           ))}
         </ul>
       </div>
+
+      {(hotelDelivery || damageProtection) && (
+        <div class="flex flex-wrap gap-2">
+          {damageProtection && (
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-300">
+              <Icon name="shield" size={14} />
+              <span>{dict.offlinePassProtectionBadge}</span>
+            </span>
+          )}
+          {hotelDelivery && (
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/12 px-3 py-1 text-xs font-semibold text-[#38BDF8]">
+              <Icon name="map-pin" size={14} />
+              <span>
+                {dict.offlinePassHotelLabel}: {sanitizeText(hotelDelivery.hotelName)}
+                {hotelDelivery.roomOrNote ? ` (${sanitizeText(hotelDelivery.roomOrNote)})` : ''}
+              </span>
+            </span>
+          )}
+        </div>
+      )}
 
       {recSetup && (
         <div class="rounded-2xl border border-[#38BDF8]/25 bg-[#06080D] p-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
@@ -203,19 +278,50 @@ for (let y = 0; y < 11; y++) {
         </div>
       )}
 
-      {whatsappUrl ? (
+      <div class="flex flex-col sm:flex-row gap-3">
+        {whatsappUrl ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#38BDF8]/60 bg-[#38BDF8]/20 px-6 font-display text-sm font-extrabold uppercase tracking-wider text-[#F4F6FA] hover:bg-[#38BDF8]/30 sp-transition"
+          >
+            <Icon name="message" size={18} class="text-[#38BDF8]" />
+            <span>{dict.whatsappButton}</span>
+          </a>
+        ) : (
+          <p class="text-xs text-slate-400 text-center flex-1">{dict.whatsappPending}</p>
+        )}
+
         <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#38BDF8]/60 bg-[#38BDF8]/20 px-6 font-display text-sm font-extrabold uppercase tracking-wider text-[#F4F6FA] hover:bg-[#38BDF8]/30 sp-transition"
+          href={`/${lang}/go`}
+          class="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#06080D] px-5 font-display text-xs font-bold uppercase tracking-wider text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
         >
-          <Icon name="message" size={18} class="text-[#38BDF8]" />
-          <span>{dict.whatsappButton}</span>
+          <span>{dict.offlinePassTitle}</span>
+          <Icon name="arrow-right" size={15} class="text-[#38BDF8]" />
         </a>
-      ) : (
-        <p class="text-xs text-slate-400 text-center">{dict.whatsappPending}</p>
-      )}
+      </div>
     </section>
   </div>
+
+  <script
+    is:inline
+    define:vars={{ passRecordJson }}
+  >
+    (() => {
+      try {
+        var record = JSON.parse(passRecordJson);
+        var key = 'sp_saved_passes_v1';
+        var raw = localStorage.getItem(key);
+        var list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) list = [];
+        var filtered = list.filter(function (entry) {
+          return entry && entry.id !== record.id;
+        });
+        localStorage.setItem(key, JSON.stringify([record].concat(filtered).slice(0, 5)));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    })();
+  </script>
 </Layout>

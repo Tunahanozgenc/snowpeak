@@ -296,6 +296,57 @@ export interface UiDictionary {
   heroStatsStock: string;
   closingHeadline: string;
   closingSub: string;
+  weatherVisibilityLabel: string;
+  weatherForecast5dTitle: string;
+  weatherEjderCamCta: string;
+  weatherManualOverrideBadge: string;
+  weatherSnowDepthLabel: string;
+  techStiffnessLabel: string;
+  techSpeedLabel: string;
+  techPowderLabel: string;
+  pisteMatcherBadge: string;
+  pisteMatcherTitle: string;
+  pisteMatcherSubtitle: string;
+  pisteMatcherFlexLabel: string;
+  pisteMatcherRecommendedLabel: string;
+  pisteMatcherCta: string;
+  wizardRidersLabel: string;
+  wizardRidersUnit: string;
+  wizardSavingsBadgePrefix: string;
+  wizardGroupDiscountNote: string;
+  wizardMultiDayDiscountNote: string;
+  wizardTieredBadge: string;
+  wizardProtectionLabel: string;
+  wizardProtectionSub: string;
+  wizardProtectionPerRider: string;
+  wizardHotelToggleLabel: string;
+  wizardHotelToggleSub: string;
+  wizardHotelSelectLabel: string;
+  wizardHotelCustomLabel: string;
+  wizardHotelCustomPlaceholder: string;
+  wizardHotelRoomLabel: string;
+  wizardHotelRoomPlaceholder: string;
+  wizardHotelWindowLabel: string;
+  wizardHotelWindowMorning: string;
+  wizardHotelWindowEvening: string;
+  wizardHotelFreeBadge: string;
+  wizardInstantWhatsapp: string;
+  wizardDraftRestoredNote: string;
+  peakModeDefaultBadge: string;
+  reviewsBadge: string;
+  reviewsTitle: string;
+  reviewsCountSuffix: string;
+  reviewsGoogleCta: string;
+  reviewsItems: ReadonlyArray<{ name: string; origin: string; quote: string; rating: number }>;
+  offlinePassTitle: string;
+  offlinePassSubtitle: string;
+  offlinePassEmptyTitle: string;
+  offlinePassEmptyBody: string;
+  offlinePassEmptyCta: string;
+  offlinePassSavedBadge: string;
+  offlinePassHotelLabel: string;
+  offlinePassProtectionBadge: string;
+  offlinePassClearLabel: string;
 }
 
 const TR_DICT: UiDictionary = {
@@ -432,6 +483,82 @@ const TR_DICT: UiDictionary = {
   heroStatsStock: 'Hazır Stok',
   closingHeadline: 'İlk Teleferiğe Hazır mısın?',
   closingSub: 'Bedenini 30 saniyede ayırt, dükkanda beklemeden pistlere çık.',
+  weatherVisibilityLabel: 'Görüş Mesafesi',
+  weatherForecast5dTitle: '5 Günlük Zirve Tahmini',
+  weatherEjderCamCta: 'Ejder 3200 Canlı Kameralar',
+  weatherManualOverrideBadge: 'Saha Ölçümü',
+  weatherSnowDepthLabel: 'Kar Kalınlığı',
+  techStiffnessLabel: 'Sertlik',
+  techSpeedLabel: 'Hız',
+  techPowderLabel: 'Toz Kar',
+  pisteMatcherBadge: 'PİST-EKİPMAN EŞLEŞTİRİCİ',
+  pisteMatcherTitle: 'Hangi Pistte Kayacaksın?',
+  pisteMatcherSubtitle: 'Palandöken pistini seç, sana en uygun sertlik ve set sınıfını hemen eşleştirelim.',
+  pisteMatcherFlexLabel: 'Önerilen Flex',
+  pisteMatcherRecommendedLabel: 'Önerilen Sınıf',
+  pisteMatcherCta: 'Bu Piste Uygun Paketi Seç',
+  wizardRidersLabel: 'Kişi Sayısı',
+  wizardRidersUnit: 'kişi',
+  wizardSavingsBadgePrefix: 'Toplam Kazanç',
+  wizardGroupDiscountNote: '3+ kişi %10, 5+ kişi %15 grup indirimi',
+  wizardMultiDayDiscountNote: '3+ gün %10, 5+ gün %15 uzun kiralama indirimi',
+  wizardTieredBadge: 'Otomatik Grup / Çoklu Gün İndirimi',
+  wizardProtectionLabel: 'Hasar Güvencesi & Sınırsız Beden Değişimi',
+  wizardProtectionSub: 'Çizik/bağlama güvencesi + gün içinde sınırsız kayak/bot değişimi.',
+  wizardProtectionPerRider: '/ kişi',
+  wizardHotelToggleLabel: 'Otel Konsiyerj Teslimat & Alım',
+  wizardHotelToggleSub: 'Palandöken otelinize sabah teslim veya akşam iade alımı.',
+  wizardHotelSelectLabel: 'Palandöken Oteli Seçin',
+  wizardHotelCustomLabel: 'Diğer Otel Adı',
+  wizardHotelCustomPlaceholder: 'Otel adını yazın',
+  wizardHotelRoomLabel: 'Oda No / Saat Notu (İsteğe Bağlı)',
+  wizardHotelRoomPlaceholder: 'Örn. Oda 304 · 08:15 lobi',
+  wizardHotelWindowLabel: 'Teslimat Penceresi',
+  wizardHotelWindowMorning: 'Sabah Teslim (08:00–09:30)',
+  wizardHotelWindowEvening: 'Akşam İade Alımı (17:00–19:00)',
+  wizardHotelFreeBadge: 'Ücretsiz Konsiyerj',
+  wizardInstantWhatsapp: 'WhatsApp ile Anında Gönder',
+  wizardDraftRestoredNote: 'Önceki seçimleriniz cihazınızdan geri yüklendi.',
+  peakModeDefaultBadge: 'Yoğun Dönem · Sınırlı Stok',
+  reviewsBadge: 'DOĞRULANMIŞ MİSAFİR DENEYİMİ',
+  reviewsTitle: 'Palandöken Misafirleri Ne Diyor?',
+  reviewsCountSuffix: 'Google Yorumu',
+  reviewsGoogleCta: 'Google Yorumlarını Gör',
+  reviewsItems: [
+    {
+      name: 'Emre K.',
+      origin: 'İstanbul',
+      quote: 'Gondola yürüyerek 7 dakika. Ön rezervasyonla girdiğimiz gibi botlar ozonlanmış ve hazır bekliyordu.',
+      rating: 5,
+    },
+    {
+      name: 'Elena V.',
+      origin: 'Moskova',
+      quote: 'Burton Wide seçeneği ve sıcak wax hazırlığı Ejder 3200 inişinde muazzam fark yarattı.',
+      rating: 5,
+    },
+    {
+      name: 'Tariq A.',
+      origin: 'Riyad',
+      quote: 'Arapça destek ve otele teslim hizmeti ailemiz için çok rahattı. Tertemiz ve yeni ekipmanlar.',
+      rating: 5,
+    },
+    {
+      name: 'Daniel M.',
+      origin: 'Londra',
+      quote: 'Çelikler jilet gibiydi, kask ve gözlük dahil sıfır bekleme ile 2 dakikada piste çıktık.',
+      rating: 5,
+    },
+  ],
+  offlinePassTitle: 'Çevrimdışı Dağ QR Kartı',
+  offlinePassSubtitle: 'Gondol altında internet çekmese bile kayıtlı rezervasyon QR kodunuzu buradan gösterebilirsiniz.',
+  offlinePassEmptyTitle: 'Kayıtlı Dağ Kartı Bulunamadı',
+  offlinePassEmptyBody: 'Paket sihirbazından rezervasyon oluşturduğunuzda çevrimdışı QR kartınız bu cihaza otomatik kaydedilir.',
+  offlinePassEmptyCta: 'Paketini Oluştur',
+  offlinePassSavedBadge: 'ÇEVRİMDIŞI HAZIR',
+  offlinePassHotelLabel: 'Otel Teslimat',
+  offlinePassProtectionBadge: 'Hasar Güvencesi Dahil',
+  offlinePassClearLabel: 'Kartı Temizle',
 };
 
 const EN_DICT: UiDictionary = {
@@ -568,6 +695,82 @@ const EN_DICT: UiDictionary = {
   heroStatsStock: 'Ready in Stock',
   closingHeadline: 'Ready for First Chair?',
   closingSub: 'Reserve your exact size in 30 seconds and pick up straight at Palandöken.',
+  weatherVisibilityLabel: 'Visibility',
+  weatherForecast5dTitle: '5-Day Summit Forecast',
+  weatherEjderCamCta: 'Ejder 3200 Live Cams',
+  weatherManualOverrideBadge: 'Field Verified',
+  weatherSnowDepthLabel: 'Snow Depth',
+  techStiffnessLabel: 'Stiffness',
+  techSpeedLabel: 'Speed',
+  techPowderLabel: 'Powder',
+  pisteMatcherBadge: 'PISTE-TO-GEAR MATCHER',
+  pisteMatcherTitle: 'Which Run Are You Riding?',
+  pisteMatcherSubtitle: 'Pick your Palandöken slope to match the ideal flex range and ski class in one click.',
+  pisteMatcherFlexLabel: 'Target Flex',
+  pisteMatcherRecommendedLabel: 'Matched Class',
+  pisteMatcherCta: 'Select Matched Package',
+  wizardRidersLabel: 'Number of Riders',
+  wizardRidersUnit: 'riders',
+  wizardSavingsBadgePrefix: 'You Save',
+  wizardGroupDiscountNote: '3+ riders: 10% off · 5+ riders: 15% off',
+  wizardMultiDayDiscountNote: '3+ days: 10% off · 5+ days: 15% off',
+  wizardTieredBadge: 'Automatic Group / Multi-Day Savings',
+  wizardProtectionLabel: 'Damage Protection & Unlimited Size Swap',
+  wizardProtectionSub: 'Covers base/binding wear plus unlimited same-day size swaps at the shop.',
+  wizardProtectionPerRider: '/ rider',
+  wizardHotelToggleLabel: 'Hotel Concierge Delivery & Pickup',
+  wizardHotelToggleSub: 'Morning drop-off or evening pickup at your Palandöken hotel.',
+  wizardHotelSelectLabel: 'Select Palandöken Hotel',
+  wizardHotelCustomLabel: 'Other Hotel Name',
+  wizardHotelCustomPlaceholder: 'Enter hotel name',
+  wizardHotelRoomLabel: 'Room No / Time Note (Optional)',
+  wizardHotelRoomPlaceholder: 'e.g. Room 304 · 08:15 lobby',
+  wizardHotelWindowLabel: 'Delivery Window',
+  wizardHotelWindowMorning: 'Morning Drop-Off (08:00–09:30)',
+  wizardHotelWindowEvening: 'Evening Pickup (17:00–19:00)',
+  wizardHotelFreeBadge: 'Complimentary',
+  wizardInstantWhatsapp: 'Send Instantly via WhatsApp',
+  wizardDraftRestoredNote: 'Your previous selections were restored from this device.',
+  peakModeDefaultBadge: 'Peak Season · Limited Stock',
+  reviewsBadge: 'VERIFIED GUEST RATING',
+  reviewsTitle: 'Trusted by Palandöken Skiers',
+  reviewsCountSuffix: 'Google Reviews',
+  reviewsGoogleCta: 'Read Google Reviews',
+  reviewsItems: [
+    {
+      name: 'Emre K.',
+      origin: 'Istanbul',
+      quote: '7-minute walk to the Gondola. Our pre-booked boots were ozone-warmed and waiting when we arrived.',
+      rating: 5,
+    },
+    {
+      name: 'Elena V.',
+      origin: 'Moscow',
+      quote: 'Having Burton Wide decks and fresh hot wax made a huge difference down the Ejder 3200 summit.',
+      rating: 5,
+    },
+    {
+      name: 'Tariq A.',
+      origin: 'Riyadh',
+      quote: 'Hotel delivery and Arabic-friendly team made our family trip effortless. Spotless, modern gear.',
+      rating: 5,
+    },
+    {
+      name: 'Daniel M.',
+      origin: 'London',
+      quote: 'Razor-sharp edges, zero queue, and out on the lift within 2 minutes of stepping inside.',
+      rating: 5,
+    },
+  ],
+  offlinePassTitle: 'Offline Mountain QR Pass',
+  offlinePassSubtitle: 'Access your saved reservation QR pass anytime, even with zero signal under the gondola.',
+  offlinePassEmptyTitle: 'No Saved Mountain Pass Yet',
+  offlinePassEmptyBody: 'Once you submit a reservation in the package wizard, your offline QR pass is saved automatically on this device.',
+  offlinePassEmptyCta: 'Build Your Package',
+  offlinePassSavedBadge: 'OFFLINE READY',
+  offlinePassHotelLabel: 'Hotel Delivery',
+  offlinePassProtectionBadge: 'Damage Protection Included',
+  offlinePassClearLabel: 'Clear Pass',
 };
 
 const AR_DICT: UiDictionary = {
@@ -704,6 +907,82 @@ const AR_DICT: UiDictionary = {
   heroStatsStock: 'معدات جاهزة',
   closingHeadline: 'هل أنت مستعد لأول جولة؟',
   closingSub: 'احجز مقاسك الدقيق خلال 30 ثانية واستلم معداتك مباشرة.',
+  weatherVisibilityLabel: 'مدى الرؤية',
+  weatherForecast5dTitle: 'توقعات القمة لـ 5 أيام',
+  weatherEjderCamCta: 'كاميرات إيجدر 3200 المباشرة',
+  weatherManualOverrideBadge: 'قياس ميداني',
+  weatherSnowDepthLabel: 'عمق الثلج',
+  techStiffnessLabel: 'الصلابة',
+  techSpeedLabel: 'السرعة',
+  techPowderLabel: 'الثلج الطازج',
+  pisteMatcherBadge: 'مطابق المسار والمعدات',
+  pisteMatcherTitle: 'أي مسار ستتزلج عليه؟',
+  pisteMatcherSubtitle: 'اختر مسار بالاندوكن لنطابق لك درجة المرونة والفئة المثالية بضغطة واحدة.',
+  pisteMatcherFlexLabel: 'المرونة المقترحة',
+  pisteMatcherRecommendedLabel: 'الفئة المناسبة',
+  pisteMatcherCta: 'اختر الباقة المناسبة',
+  wizardRidersLabel: 'عدد المتزلجين',
+  wizardRidersUnit: 'أشخاص',
+  wizardSavingsBadgePrefix: 'توفيرك',
+  wizardGroupDiscountNote: '3+ أشخاص خصم 10% · 5+ أشخاص خصم 15%',
+  wizardMultiDayDiscountNote: '3+ أيام خصم 10% · 5+ أيام خصم 15%',
+  wizardTieredBadge: 'خصم المجموعات والأيام المتعددة التلقائي',
+  wizardProtectionLabel: 'حماية من الأضرار وتبديل مقاس غير محدود',
+  wizardProtectionSub: 'يغطي الخدوش والروابط مع تبديل فوري غير محدود للمقاس في نفس اليوم.',
+  wizardProtectionPerRider: '/ شخص',
+  wizardHotelToggleLabel: 'خدمة التوصيل والاستلام من الفندق',
+  wizardHotelToggleSub: 'توصيل صباحي أو استلام مسائي من فندقك في بالاندوكن.',
+  wizardHotelSelectLabel: 'اختر فندق بالاندوكن',
+  wizardHotelCustomLabel: 'اسم فندق آخر',
+  wizardHotelCustomPlaceholder: 'اكتب اسم الفندق',
+  wizardHotelRoomLabel: 'رقم الغرفة أو ملاحظة الوقت (اختياري)',
+  wizardHotelRoomPlaceholder: 'مثال: غرفة 304 · 08:15 اللوبي',
+  wizardHotelWindowLabel: 'فترة التوصيل',
+  wizardHotelWindowMorning: 'توصيل صباحي (08:00–09:30)',
+  wizardHotelWindowEvening: 'استلام مسائي (17:00–19:00)',
+  wizardHotelFreeBadge: 'خدمة مجانية',
+  wizardInstantWhatsapp: 'أرسل فوراً عبر واتساب',
+  wizardDraftRestoredNote: 'تمت استعادة اختياراتك السابقة من هذا الجهاز.',
+  peakModeDefaultBadge: 'موسم الذروة · مخزون محدود',
+  reviewsBadge: 'تقييم موثق من الضيوف',
+  reviewsTitle: 'آراء متزلجي بالاندوكن',
+  reviewsCountSuffix: 'تقييم على Google',
+  reviewsGoogleCta: 'عرض تقييمات Google',
+  reviewsItems: [
+    {
+      name: 'Emre K.',
+      origin: 'إسطنبول',
+      quote: '7 دقائق سيراً إلى التلفريك. كانت الأحذية معقمة بالأوزون وجاهزة فور وصولنا دون أي انتظار.',
+      rating: 5,
+    },
+    {
+      name: 'Elena V.',
+      origin: 'موسكو',
+      quote: 'توفر ألواح Burton Wide والتشميع الحراري أحدث فرقاً كبيراً على قمة إيجدر 3200.',
+      rating: 5,
+    },
+    {
+      name: 'Tariq A.',
+      origin: 'الرياض',
+      quote: 'التوصيل للفندق والدعم بالعربية جعلا رحلة عائلتنا مريحة للغاية. معدات نظيفة وحديثة.',
+      rating: 5,
+    },
+    {
+      name: 'Daniel M.',
+      origin: 'لندن',
+      quote: 'حواف حادة للغاية واستلام خلال دقيقتين فقط للانطلاق مباشرة نحو المصعد.',
+      rating: 5,
+    },
+  ],
+  offlinePassTitle: 'بطاقة QR الجبلية دون إنترنت',
+  offlinePassSubtitle: 'اعرض رمز QR المحفوظ لحجزك في أي وقت حتى عند انقطاع الشبكة تحت التلفريك.',
+  offlinePassEmptyTitle: 'لا توجد بطاقة محفوظة بعد',
+  offlinePassEmptyBody: 'عند إنشاء حجز من معالج الباقات سيتم حفظ بطاقة QR تلقائياً على جهازك للعمل دون اتصال.',
+  offlinePassEmptyCta: 'صمم باقتك الآن',
+  offlinePassSavedBadge: 'جاهز دون اتصال',
+  offlinePassHotelLabel: 'التوصيل للفندق',
+  offlinePassProtectionBadge: 'شامل حماية الأضرار',
+  offlinePassClearLabel: 'مسح البطاقة',
 };
 
 const RU_DICT: UiDictionary = {
@@ -840,6 +1119,82 @@ const RU_DICT: UiDictionary = {
   heroStatsStock: 'В наличии',
   closingHeadline: 'Готовы к первому подъёму?',
   closingSub: 'Забронируйте точный размер за 30 секунд и заберите комплект без очереди.',
+  weatherVisibilityLabel: 'Видимость',
+  weatherForecast5dTitle: 'Прогноз на 5 дней (пик)',
+  weatherEjderCamCta: 'Камеры Эдждер 3200 онлайн',
+  weatherManualOverrideBadge: 'Замер на трассе',
+  weatherSnowDepthLabel: 'Снежный покров',
+  techStiffnessLabel: 'Жёсткость',
+  techSpeedLabel: 'Скорость',
+  techPowderLabel: 'Пухляк',
+  pisteMatcherBadge: 'ПОДБОР ПОД ТРАССУ',
+  pisteMatcherTitle: 'Где вы планируете кататься?',
+  pisteMatcherSubtitle: 'Выберите трассу Паландокена, чтобы подобрать оптимальную жёсткость и класс снаряжения.',
+  pisteMatcherFlexLabel: 'Рекомендуемый Flex',
+  pisteMatcherRecommendedLabel: 'Класс комплекта',
+  pisteMatcherCta: 'Выбрать этот комплект',
+  wizardRidersLabel: 'Количество человек',
+  wizardRidersUnit: 'чел.',
+  wizardSavingsBadgePrefix: 'Ваша экономия',
+  wizardGroupDiscountNote: '3+ чел.: скидка 10% · 5+ чел.: скидка 15%',
+  wizardMultiDayDiscountNote: '3+ дней: скидка 10% · 5+ дней: скидка 15%',
+  wizardTieredBadge: 'Авто-скидка за группу и длительность',
+  wizardProtectionLabel: 'Защита от повреждений и безлимитная замена',
+  wizardProtectionSub: 'Покрытие скользяка и креплений + неограниченная смена размера в течение дня.',
+  wizardProtectionPerRider: '/ чел.',
+  wizardHotelToggleLabel: 'Доставка и забор из отеля',
+  wizardHotelToggleSub: 'Утренняя доставка или вечерний забор в вашем отеле в Паландокене.',
+  wizardHotelSelectLabel: 'Выберите отель в Паландокене',
+  wizardHotelCustomLabel: 'Другой отель',
+  wizardHotelCustomPlaceholder: 'Введите название отеля',
+  wizardHotelRoomLabel: 'Номер комнаты / время (по желанию)',
+  wizardHotelRoomPlaceholder: 'Напр. номер 304 · 08:15 лобби',
+  wizardHotelWindowLabel: 'Окно доставки',
+  wizardHotelWindowMorning: 'Утром в отель (08:00–09:30)',
+  wizardHotelWindowEvening: 'Вечерний забор (17:00–19:00)',
+  wizardHotelFreeBadge: 'Бесплатно',
+  wizardInstantWhatsapp: 'Отправить сразу в WhatsApp',
+  wizardDraftRestoredNote: 'Ваши предыдущие настройки восстановлены с этого устройства.',
+  peakModeDefaultBadge: 'Высокий сезон · Ограниченный остаток',
+  reviewsBadge: 'ПРОВЕРЕННЫЕ ОТЗЫВЫ',
+  reviewsTitle: 'Отзывы гостей Паландокена',
+  reviewsCountSuffix: 'отзывов в Google',
+  reviewsGoogleCta: 'Читать отзывы в Google',
+  reviewsItems: [
+    {
+      name: 'Emre K.',
+      origin: 'Стамбул',
+      quote: '7 минут пешком до гондолы. По предзаказу ботинки после озоновой сушки уже ждали нас готовыми.',
+      rating: 5,
+    },
+    {
+      name: 'Elena V.',
+      origin: 'Москва',
+      quote: 'Наличие досок Burton Wide и свежий горячий парафин дали отличный накат на спуске с Эдждер 3200.',
+      rating: 5,
+    },
+    {
+      name: 'Tariq A.',
+      origin: 'Эр-Рияд',
+      quote: 'Доставка в отель и внимательный сервис сделали семейный отдых максимально комфортным. Снаряжение как новое.',
+      rating: 5,
+    },
+    {
+      name: 'Daniel M.',
+      origin: 'Лондон',
+      quote: 'Идеально заточенные канты, никакой очереди — уже через 2 минуты вышли к подъёмнику.',
+      rating: 5,
+    },
+  ],
+  offlinePassTitle: 'Офлайн QR-пропуск на гору',
+  offlinePassSubtitle: 'Показывайте сохранённый QR-код брони даже при отсутствии мобильной связи под гондолой.',
+  offlinePassEmptyTitle: 'Нет сохранённого пропуска',
+  offlinePassEmptyBody: 'После оформления заявки в конструкторе ваш QR-пропуск автоматически сохранится на этом устройстве.',
+  offlinePassEmptyCta: 'Собрать пакет',
+  offlinePassSavedBadge: 'ДОСТУПЕН ОФЛАЙН',
+  offlinePassHotelLabel: 'Доставка в отель',
+  offlinePassProtectionBadge: 'Защита от повреждений включена',
+  offlinePassClearLabel: 'Очистить пропуск',
 };
 
 export const UI_DICT: Record<Lang, UiDictionary> = {

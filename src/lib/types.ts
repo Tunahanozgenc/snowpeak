@@ -32,6 +32,14 @@ export interface ShopThemeConfig {
   pisteStatuses?: Record<string, PisteStatusCode>;
 }
 
+export interface HotelDeliveryInfo {
+  enabled: boolean;
+  hotelName: string;
+  roomOrNote?: string;
+  window?: 'morning' | 'evening';
+  fee: number;
+}
+
 export interface ShopPublic {
   id: string;
   slug: string;
@@ -41,6 +49,16 @@ export interface ShopPublic {
   features: ShopFeatures;
   whatsapp_number: string | null;
   google_maps_url: string | null;
+  google_review_url?: string | null;
+  manual_snow_depth_cm?: number | null;
+  peak_mode_enabled?: boolean;
+  peak_multiplier_percent?: number;
+  peak_mode_note?: string | null;
+  hotel_delivery_enabled?: boolean;
+  hotel_delivery_fee?: number;
+  damage_protection_fee?: number;
+  google_rating?: number;
+  google_review_count?: number;
 }
 
 export interface ShopPrivate extends ShopPublic {
@@ -124,8 +142,14 @@ export interface LeadSelectedItem {
 export interface LeadSelectedItemsPayload {
   items: LeadSelectedItem[];
   discountPercent?: number;
-  appliedDiscountSource?: 'coupon' | 'campaign' | 'none';
+  appliedDiscountSource?: 'coupon' | 'campaign' | 'tiered' | 'none';
   couponCode?: string | null;
+  riderCount?: number;
+  tieredDiscountPercent?: number;
+  tieredDiscountType?: 'group' | 'multiday' | 'combined' | 'none';
+  damageProtectionFee?: number;
+  hotelDeliveryFee?: number;
+  peakAdjustmentAmount?: number;
 }
 
 export interface LeadMeasurements {
@@ -147,6 +171,12 @@ export interface LeadRentalRecord {
   ref_source: string | null;
   status: LeadStatus;
   contacted_at: string | null;
+  equipment_serial_no?: string | null;
+  deposit_note?: string | null;
+  hotel_delivery?: HotelDeliveryInfo | null;
+  damage_protection?: boolean;
+  rider_count?: number;
+  reservation_code?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -203,12 +233,16 @@ export interface WeatherData {
   summitTempC?: number;
   baseTempC?: number;
   snowDepthCm?: number;
+  manualSnowDepthCm?: number | null;
   freshSnow24hCm?: number;
   windKmh: number;
+  visibilityKm?: number;
   symbolCode: string;
   weatherCode?: number;
   pisteStatus: 'open' | 'caution';
   forecast3d?: WeatherForecastDay[];
+  forecast5d?: WeatherForecastDay[];
+  ejderLiveUrl?: string;
   updatedAt: string;
   source: 'open-meteo' | 'yr.no' | 'fallback';
 }

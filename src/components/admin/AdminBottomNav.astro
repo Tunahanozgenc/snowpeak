@@ -1,7 +1,16 @@
 ---
 import { ICON_PATHS, type IconName } from '../../lib/icons.ts';
 
-export type AdminTabKey = 'leads' | 'products' | 'packages' | 'prices' | 'campaigns' | 'coupons' | 'push' | 'settings';
+export type AdminTabKey =
+  | 'leads'
+  | 'products'
+  | 'packages'
+  | 'prices'
+  | 'campaigns'
+  | 'coupons'
+  | 'push'
+  | 'referrals'
+  | 'settings';
 
 interface Props {
   activeTab?: AdminTabKey;
@@ -22,6 +31,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { key: 'campaigns', href: '/admin/kampanya', label: 'Kampanya', icon: 'megaphone' },
   { key: 'coupons', href: '/admin/kuponlar', label: 'Kuponlar', icon: 'ticket' },
   { key: 'push', href: '/admin/bildirim', label: 'Bildirim', icon: 'bell' },
+  { key: 'referrals', href: '/admin/referanslar', label: 'Referanslar', icon: 'globe' },
   { key: 'settings', href: '/admin/ayarlar', label: 'Ayarlar', icon: 'map-pin' },
 ];
 
@@ -32,7 +42,7 @@ const { activeTab } = Astro.props;
   aria-label="Yönetim Gezinmesi"
   class="fixed bottom-0 start-0 z-50 w-full border-t border-white/[0.08] bg-[#0D111A]/95 backdrop-blur-md md:static md:border-t-0 md:border-b md:bg-[#06080D]"
 >
-  <div class="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-2 py-1.5 md:flex md:items-center md:gap-2 md:px-4 md:py-2">
+  <div class="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-2 py-1.5 md:flex-wrap md:gap-1.5 md:overflow-visible md:px-4 md:py-2">
     {
       NAV_ITEMS.map((item) => {
         const isActive = activeTab === item.key;
@@ -42,7 +52,7 @@ const { activeTab } = Astro.props;
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
             class:list={[
-              'transition-colors duration-150 flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-center md:flex-row md:gap-2 md:px-3.5 md:py-2',
+              'transition-colors duration-150 flex min-h-11 min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-center md:min-w-0 md:flex-row md:gap-2 md:px-3 md:py-2',
               isActive
                 ? 'border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8] font-semibold'
                 : 'text-slate-400 hover:bg-white/[0.04] hover:text-[#F4F6FA] font-medium',

@@ -1,4 +1,4 @@
-import type { ShopFeatures, ShopPublic, ShopThemeConfig } from './types.ts';
+import type { PisteStatusCode, ShopFeatures, ShopPublic, ShopThemeConfig } from './types.ts';
 import { getPublicEnv, isProductionRuntime } from './env.ts';
 import { getAnonClient, getServiceClient, hasServiceRoleKey } from './supabase.ts';
 
@@ -32,6 +32,16 @@ interface RawShopRow {
   features: Record<string, unknown> | null;
   whatsapp_number: string | null;
   google_maps_url: string | null;
+  google_review_url?: string | null;
+  manual_snow_depth_cm?: number | null;
+  peak_mode_enabled?: boolean | null;
+  peak_multiplier_percent?: number | null;
+  peak_mode_note?: string | null;
+  hotel_delivery_enabled?: boolean | null;
+  hotel_delivery_fee?: number | string | null;
+  damage_protection_fee?: number | string | null;
+  google_rating?: number | string | null;
+  google_review_count?: number | null;
 }
 
 export function normalizeHostname(hostHeader: string | null): string {
@@ -116,7 +126,39 @@ function sanitizeThemeConfig(raw: Record<string, unknown> | null | undefined): S
       .map((s) => s.trim().slice(0, 40))
       .slice(0, 40);
   }
+  if (raw.pisteStatuses && typeof raw.pisteStatuses === 'object' && !Array.isArray(raw.pisteStatuses)) {
+    const validCodes = new Set<PisteStatusCode>(['open', 'windy', 'maintenance', 'night']);
+    const cleaned: Record<string, PisteStatusCode> = {};
+    for (const [k, v] of Object.entries(raw.pisteStatuses as Record<string, unknown>)) {
+      if (typeof k === 'string' && k.trim() && typeof v === 'string' && validCodes.has(v as PisteStatusCode)) {
+        cleaned[k.trim().slice(0, 40)] = v as PisteStatusCode;
+      }
+    }
+    result.pisteStatuses = cleaned;
+  }
   return result;
+}
+
+function sanitizeHttpsUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function toFiniteNumber(raw: unknown): number | null {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+  if (typeof raw === 'string' && raw.trim() !== '') {
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : null;
+  }
+  return null;
 }
 
 function sanitizeFeatures(raw: Record<string, unknown> | null | undefined): ShopFeatures {
@@ -133,6 +175,13 @@ function sanitizeFeatures(raw: Record<string, unknown> | null | undefined): Shop
 }
 
 function toShopPublic(row: RawShopRow): ShopPublic {
+  const manualDepth = toFiniteNumber(row.manual_snow_depth_cm);
+  const peakMultiplier = toFiniteNumber(row.peak_multiplier_percent);
+  const hotelFee = toFiniteNumber(row.hotel_delivery_fee);
+  const damageFee = toFiniteNumber(row.damage_protection_fee);
+  const googleRating = toFiniteNumber(row.google_rating);
+  const googleReviewCount = toFiniteNumber(row.google_review_count);
+
   return {
     id: row.id,
     slug: row.slug,
@@ -142,11 +191,33 @@ function toShopPublic(row: RawShopRow): ShopPublic {
     features: sanitizeFeatures(row.features),
     whatsapp_number: row.whatsapp_number ?? null,
     google_maps_url: row.google_maps_url ?? null,
+    google_review_url: sanitizeHttpsUrl(row.google_review_url),
+    manual_snow_depth_cm:
+      manualDepth !== null && manualDepth >= 0 && manualDepth <= 1000 ? Math.round(manualDepth) : null,
+    peak_mode_enabled: Boolean(row.peak_mode_enabled),
+    peak_multiplier_percent:
+      peakMultiplier !== null && peakMultiplier >= 0 && peakMultiplier <= 100
+        ? Math.round(peakMultiplier)
+        : 15,
+    peak_mode_note:
+      typeof row.peak_mode_note === 'string' && row.peak_mode_note.trim()
+        ? row.peak_mode_note.trim().slice(0, 180)
+        : null,
+    hotel_delivery_enabled:
+      typeof row.hotel_delivery_enabled === 'boolean' ? row.hotel_delivery_enabled : true,
+    hotel_delivery_fee: hotelFee !== null && hotelFee >= 0 ? hotelFee : 0,
+    damage_protection_fee: damageFee !== null && damageFee >= 0 ? damageFee : 150,
+    google_rating:
+      googleRating !== null && googleRating >= 1 && googleRating <= 5
+        ? Math.round(googleRating * 10) / 10
+        : 4.9,
+    google_review_count:
+      googleReviewCount !== null && googleReviewCount >= 0 ? Math.trunc(googleReviewCount) : 128,
   };
 }
 
 const PUBLIC_COLUMNS =
-  'id,slug,name,logo_url,theme_config,features,whatsapp_number,google_maps_url';
+  'id,slug,name,logo_url,theme_config,features,whatsapp_number,google_maps_url,google_review_url,manual_snow_depth_cm,peak_mode_enabled,peak_multiplier_percent,peak_mode_note,hotel_delivery_enabled,hotel_delivery_fee,damage_protection_fee,google_rating,google_review_count';
 
 function extractRequestHostname(
   request: Request,

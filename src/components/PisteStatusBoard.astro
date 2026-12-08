@@ -1,7 +1,9 @@
 ---
 import type { Lang, PisteStatusCode, WeatherData } from '../lib/types';
-import { formatNumber } from '../lib/i18n';
+import { formatNumber, t } from '../lib/i18n';
 import { PISTE_STATUS_LABELS, resolvePisteStatuses } from '../lib/pistes';
+import { EJDER_3200_LIVE_URL } from '../lib/weather';
+import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
@@ -10,6 +12,7 @@ interface Props {
 }
 
 const { lang, weather, pisteStatuses } = Astro.props;
+const dict = t(lang);
 const rows = resolvePisteStatuses(pisteStatuses);
 
 const labels = {
@@ -18,9 +21,10 @@ const labels = {
     title: 'Anlık Kar Kalınlığı & Lift Durumu',
     summit: 'Zirve 3.176m',
     base: 'Taban 2.200m',
-    depth: 'Kar Kalınlığı',
+    depth: dict.weatherSnowDepthLabel,
     fresh: '24s Taze Kar',
     wind: 'Zirve Rüzgarı',
+    visibility: dict.weatherVisibilityLabel,
     source: weather?.source === 'open-meteo' ? 'Canlı Open-Meteo' : 'Canlı Pist Verisi',
   },
   en: {
@@ -28,9 +32,10 @@ const labels = {
     title: 'Live Snow Depth & Lift Status',
     summit: 'Summit 3,176m',
     base: 'Base 2,200m',
-    depth: 'Snow Depth',
+    depth: dict.weatherSnowDepthLabel,
     fresh: '24h Fresh Snow',
     wind: 'Summit Wind',
+    visibility: dict.weatherVisibilityLabel,
     source: weather?.source === 'open-meteo' ? 'Live Open-Meteo' : 'Live Slope Feed',
   },
   ru: {
@@ -38,9 +43,10 @@ const labels = {
     title: 'Глубина снега и работа подъёмников',
     summit: 'Пик 3176 м',
     base: 'База 2200 м',
-    depth: 'Снежный покров',
+    depth: dict.weatherSnowDepthLabel,
     fresh: 'Свежий снег (24ч)',
     wind: 'Ветер на пике',
+    visibility: dict.weatherVisibilityLabel,
     source: weather?.source === 'open-meteo' ? 'Данные Open-Meteo' : 'Сводка склона',
   },
   ar: {
@@ -48,9 +54,10 @@ const labels = {
     title: 'عمق الثلوج وحالة المصاعد',
     summit: 'القمة 3176م',
     base: 'القاعدة 2200م',
-    depth: 'عمق الثلج',
+    depth: dict.weatherSnowDepthLabel,
     fresh: 'ثلج جديد 24س',
     wind: 'رياح القمة',
+    visibility: dict.weatherVisibilityLabel,
     source: weather?.source === 'open-meteo' ? 'Open-Meteo مباشر' : 'بيانات حية',
   },
 }[lang];
@@ -58,8 +65,32 @@ const labels = {
 const summitTemp = weather?.summitTempC ?? weather?.tempC ?? -6;
 const baseTemp = weather?.baseTempC ?? Math.round((summitTemp + 4.5) * 10) / 10;
 const snowDepth = weather?.snowDepthCm ?? 185;
+const isManualSnowDepth =
+  typeof weather?.manualSnowDepthCm === 'number' && weather.manualSnowDepthCm >= 0;
 const freshSnow = weather?.freshSnow24hCm ?? 14;
 const windKmh = weather?.windKmh ?? 16;
+const visibilityKm = weather?.visibilityKm ?? 12;
+const forecast5d = weather?.forecast5d ?? [];
+const ejderLiveUrl = weather?.ejderLiveUrl ?? EJDER_3200_LIVE_URL;
+
+const dateLocale =
+  lang === 'ar'
+    ? 'ar-u-nu-latn'
+    : lang === 'ru'
+      ? 'ru-RU'
+      : lang === 'en'
+        ? 'en-GB'
+        : 'tr-TR';
+
+function formatForecastDay(isoDate: string): string {
+  const dt = new Date(`${isoDate}T12:00:00Z`);
+  if (Number.isNaN(dt.getTime())) return isoDate;
+  return new Intl.DateTimeFormat(dateLocale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(dt);
+}
 
 function badgeClass(status: PisteStatusCode): string {
   if (status === 'open') {
@@ -95,14 +126,25 @@ function dotClass(status: PisteStatusCode): string {
         {labels.title}
       </h2>
     </div>
-    <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-slate-300">
-      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-      <span>{labels.source}</span>
-    </span>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-slate-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+        <span>{labels.source}</span>
+      </span>
+      <a
+        href={ejderLiveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/45 bg-[#38BDF8]/12 px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/22 sp-transition"
+      >
+        <span>{dict.weatherEjderCamCta}</span>
+        <Icon name="external-link" size={13} class="text-[#38BDF8]" />
+      </a>
+    </div>
   </div>
 
-  <!-- Live Telemetry Strip -->
-  <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+  <!-- Live Telemetry Strip (6 metrics including Visibility & Manual Snow-Depth Badge) -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
     <div class="rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-3.5">
       <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">{labels.summit}</p>
       <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#F4F6FA]">
@@ -115,9 +157,16 @@ function dotClass(status: PisteStatusCode): string {
         {formatNumber(baseTemp, lang)}°C
       </p>
     </div>
-    <div class="rounded-2xl border border-[#38BDF8]/30 bg-[#38BDF8]/[0.07] p-3.5">
-      <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38BDF8]">{labels.depth}</p>
-      <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#F4F6FA]">
+    <div class="rounded-2xl border border-[#38BDF8]/30 bg-[#38BDF8]/[0.07] p-3.5 flex flex-col justify-between gap-1">
+      <div class="flex items-center justify-between gap-1.5">
+        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#38BDF8]">{labels.depth}</p>
+        {isManualSnowDepth && (
+          <span class="rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#38BDF8]">
+            {dict.weatherManualOverrideBadge}
+          </span>
+        )}
+      </div>
+      <p class="font-display text-2xl font-bold tabular-nums text-[#F4F6FA]">
         {formatNumber(snowDepth, lang)} cm
       </p>
     </div>
@@ -127,15 +176,49 @@ function dotClass(status: PisteStatusCode): string {
         +{formatNumber(freshSnow, lang)} cm
       </p>
     </div>
-    <div class="col-span-2 sm:col-span-1 rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-3.5">
+    <div class="rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-3.5">
       <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">{labels.wind}</p>
       <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#F4F6FA]">
         {formatNumber(windKmh, lang)} <span class="text-xs font-normal text-slate-400">km/h</span>
       </p>
     </div>
+    <div class="rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-3.5">
+      <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">{labels.visibility}</p>
+      <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#F4F6FA]">
+        {formatNumber(visibilityKm, lang)} <span class="text-xs font-normal text-slate-400">km</span>
+      </p>
+    </div>
   </div>
 
-  <!-- Alps / Airport-Style Departure Board -->
+  <!-- 5-Day Open-Meteo Summit Forecast Strip -->
+  {forecast5d.length > 0 && (
+    <div class="flex flex-col gap-2.5">
+      <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+        {dict.weatherForecast5dTitle}
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        {forecast5d.slice(0, 5).map((day) => (
+          <div class="rounded-2xl border border-white/[0.07] bg-[#06080D]/70 p-3 flex flex-col gap-1.5">
+            <span class="font-mono text-[11px] font-semibold text-slate-300">
+              {formatForecastDay(day.date)}
+            </span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-display text-base font-bold tabular-nums text-[#F4F6FA]">
+                {formatNumber(day.maxC, lang)}° / {formatNumber(day.minC, lang)}°
+              </span>
+              {day.snowCm > 0 && (
+                <span class="font-mono text-[11px] font-bold tabular-nums text-[#38BDF8]">
+                  +{formatNumber(day.snowCm, lang)} cm
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <!-- 7-Lift Alps / Airport-Style Departure Board -->
   <div class="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-[#06080D]/90 overflow-hidden">
     {rows.map((piste) => (
       <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.02] sp-transition">

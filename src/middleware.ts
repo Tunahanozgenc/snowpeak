@@ -51,7 +51,12 @@ function applyResponseHeaders(
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('X-Frame-Options', 'DENY');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  headers.set(
+    'Permissions-Policy',
+    isAdmin
+      ? 'camera=(self), microphone=(), geolocation=()'
+      : 'camera=(), microphone=(), geolocation=()'
+  );
 
   if (isAdmin) {
     headers.set('X-Robots-Tag', 'noindex, nofollow');

@@ -11,6 +11,7 @@ import type {
 } from '../../../lib/types';
 import { parseLang, t } from '../../../lib/i18n';
 import { requirePageFeature } from '../../../lib/flags';
+import { buildProductCatalogLd } from '../../../lib/seo';
 import { getAnonClient } from '../../../lib/supabase';
 
 const lang = parseLang(Astro.params.lang);
@@ -74,6 +75,14 @@ const filterTabs: Array<{ key: ProductCategory | 'all'; label: string; href: str
   { key: 'sale', label: dict.categorySale, href: `/${lang}/urunler?category=sale` },
   { key: 'addon', label: dict.categoryAddon, href: `/${lang}/urunler?category=addon` },
 ];
+
+const catalogJsonLd = buildProductCatalogLd({
+  products,
+  variants,
+  lang,
+  origin: Astro.url.origin,
+  showPrices: shop.features.show_prices,
+});
 ---
 
 <Layout
@@ -82,6 +91,7 @@ const filterTabs: Array<{ key: ProductCategory | 'all'; label: string; href: str
   lang={lang}
   shop={shop}
   campaigns={campaigns}
+  jsonLd={catalogJsonLd}
 >
   <div class="relative mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-8">
     <!-- Photographic Alpine Showroom Sub-Hero -->

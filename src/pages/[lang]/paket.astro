@@ -93,6 +93,9 @@ const initialBoot = Astro.url.searchParams.get('boot')?.trim() || undefined;
 const initialHelmet = Astro.url.searchParams.get('helmet')?.trim() || undefined;
 const initialSkill = Astro.url.searchParams.get('skill')?.trim() || undefined;
 const initialDiscipline = Astro.url.searchParams.get('discipline')?.trim() || undefined;
+const rawPiste = Astro.url.searchParams.get('piste')?.trim();
+const initialPiste =
+  rawPiste === 'blue' || rawPiste === 'red' || rawPiste === 'black' ? rawPiste : undefined;
 const rawDays = Number.parseInt(Astro.url.searchParams.get('days') ?? '2', 10);
 const initialDays = Number.isFinite(rawDays) && rawDays >= 1 && rawDays <= 60 ? rawDays : 2;
 const rawStep = Number.parseInt(Astro.url.searchParams.get('step') ?? '1', 10);
@@ -153,8 +156,15 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       initialHelmet={initialHelmet}
       initialSkill={initialSkill}
       initialDiscipline={initialDiscipline}
+      initialPiste={initialPiste}
       initialDays={initialDays}
       initialStep={initialStep}
+      peakModeEnabled={Boolean(shop.peak_mode_enabled)}
+      peakMultiplierPercent={shop.peak_multiplier_percent ?? 15}
+      peakModeNote={shop.peak_mode_note ?? null}
+      hotelDeliveryEnabled={shop.hotel_delivery_enabled !== false}
+      hotelDeliveryFee={shop.hotel_delivery_fee ?? 0}
+      damageProtectionFee={shop.damage_protection_fee ?? 150}
     />
   </div>
 </Layout>

@@ -2,14 +2,15 @@ import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { signLeadToken } from '../../lib/auth';
 import { maskPriceForShop, requireApiFeature } from '../../lib/flags';
-import { parseLang, pickLocalized } from '../../lib/i18n';
-import { calculateRentalTotal, isWithinValidityWindow } from '../../lib/pricing';
+import { parseLang, pickLocalized, sanitizeText } from '../../lib/i18n';
+import { calculatePackageQuote, isWithinValidityWindow } from '../../lib/pricing';
 import { checkRateLimit, getClientIp } from '../../lib/rate-limit';
 import { getServiceClient, SupabaseError } from '../../lib/supabase';
 import { verifyTurnstileToken } from '../../lib/turnstile';
 import type {
   CampaignRecord,
   CouponRecord,
+  HotelDeliveryInfo,
   Lang,
   LeadRentalRecord,
   LeadSelectedItem,
@@ -198,35 +199,95 @@ export const POST: APIRoute = async ({ request, locals }) => {
       };
     });
 
-    const pricing = calculateRentalTotal({
+    const totalQty = resolvedItems.reduce((sum, item) => sum + item.quantity, 0);
+    const requestedRiderCount = Math.max(
+      1,
+      Math.min(20, Math.trunc(input.riderCount ?? input.items[0]?.quantity ?? 1))
+    );
+    const riderCount = Math.max(1, Math.min(20, totalQty, requestedRiderCount));
+
+    const hotelDeliveryEnabled = Boolean(
+      input.hotelDelivery?.enabled && shop.hotel_delivery_enabled !== false
+    );
+    const hotelDeliveryFeeSetting = Number(shop.hotel_delivery_fee ?? 0);
+    let hotelDeliveryPayload: HotelDeliveryInfo | null = null;
+    if (hotelDeliveryEnabled) {
+      const cleanHotelName = sanitizeText(input.hotelDelivery?.hotelName ?? '').slice(0, 120);
+      if (cleanHotelName.length < 2) {
+        return jsonResponse({ error: 'validation_error' }, 400);
+      }
+      const cleanRoomNote = input.hotelDelivery?.roomOrNote
+        ? sanitizeText(input.hotelDelivery.roomOrNote).slice(0, 200)
+        : '';
+      hotelDeliveryPayload = {
+        enabled: true,
+        hotelName: cleanHotelName,
+        ...(cleanRoomNote ? { roomOrNote: cleanRoomNote } : {}),
+        ...(input.hotelDelivery?.window ? { window: input.hotelDelivery.window } : {}),
+        fee:
+          Number.isFinite(hotelDeliveryFeeSetting) && hotelDeliveryFeeSetting >= 0
+            ? hotelDeliveryFeeSetting
+            : 0,
+      };
+    }
+
+    const damageProtection = Boolean(input.damageProtection);
+    const damageProtectionFeePerRider = Number(shop.damage_protection_fee ?? 150);
+    const peakModeEnabled = Boolean(shop.peak_mode_enabled);
+    const peakMultiplierPercent = Number(shop.peak_multiplier_percent ?? 15);
+
+    const quote = calculatePackageQuote({
       items: resolvedItems.map((i) => ({
         productId: i.productId,
         quantity: i.quantity,
         unitPriceDaily: i.unitPriceDaily,
       })),
       days: input.days,
+      riderCount,
       campaignDiscountPercent,
       couponDiscountPercent,
+      damageProtection,
+      damageProtectionFeePerRider,
+      hotelDelivery: Boolean(hotelDeliveryPayload),
+      hotelDeliveryFee: hotelDeliveryFeeSetting,
+      peakModeEnabled,
+      peakMultiplierPercent,
     });
 
     const selectedItemsPayload: LeadSelectedItemsPayload = {
       items: resolvedItems,
-      discountPercent: pricing.discountPercent,
-      appliedDiscountSource: pricing.appliedDiscountSource,
+      discountPercent: quote.discountPercent,
+      appliedDiscountSource: quote.appliedDiscountSource,
       couponCode: appliedCouponCode,
+      riderCount: quote.riderCount,
+      tieredDiscountPercent: quote.tieredDiscountPercent,
+      tieredDiscountType: quote.tieredDiscountType,
+      damageProtectionFee: quote.damageProtectionFee,
+      hotelDeliveryFee: quote.hotelDeliveryFee,
+      peakAdjustmentAmount: quote.peakAdjustmentAmount,
     };
 
+    const leadId = crypto.randomUUID();
+    const reservationCode = `SP-${leadId.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+
     const insertedLeads = await service.insert<LeadRentalRecord>('leads_rentals', {
+      id: leadId,
       shop_id: shop.id,
       member_id: member?.id ?? null,
       customer_name: input.customerName,
       customer_phone: input.customerPhone,
       selected_items: selectedItemsPayload,
       days: input.days,
-      estimated_total: pricing.finalTotal,
+      estimated_total: quote.finalTotal,
       measurements: input.measurements ?? null,
       ref_source: locals.refSource ?? null,
       status: 'pending',
+      equipment_serial_no: null,
+      deposit_note: null,
+      hotel_delivery: hotelDeliveryPayload,
+      damage_protection: damageProtection,
+      rider_count: quote.riderCount,
+      reservation_code: reservationCode,
     });
 
     const createdLead = insertedLeads[0];
@@ -235,7 +296,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
 
     const token = await signLeadToken(createdLead.id, shop.id);
-    const estimatedTotal = maskPriceForShop(shop, pricing.finalTotal);
+    const estimatedTotal = maskPriceForShop(shop, quote.finalTotal);
     const lang = inferLangFromRequest(request);
 
     const whatsappUrl = buildWhatsAppBookingUrl({
@@ -251,16 +312,58 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })),
       days: input.days,
       estimatedTotal,
+      riderCount: quote.riderCount,
+      discountPercent: quote.discountPercent,
+      discountAmount: shop.features.show_prices ? quote.discountAmount : 0,
+      damageProtection,
+      hotelDelivery: hotelDeliveryPayload
+        ? {
+            hotelName: hotelDeliveryPayload.hotelName,
+            roomOrNote: hotelDeliveryPayload.roomOrNote,
+            window: hotelDeliveryPayload.window,
+          }
+        : null,
       measurements: input.measurements ?? null,
       refSource: locals.refSource ?? null,
     });
+
+    const passSummary = {
+      id: createdLead.id,
+      token,
+      reservationCode,
+      createdAt: createdLead.created_at,
+      days: input.days,
+      riderCount: quote.riderCount,
+      estimatedTotal,
+      discountPercent: quote.discountPercent,
+      appliedDiscountSource: quote.appliedDiscountSource,
+      damageProtection,
+      hotelDelivery: hotelDeliveryPayload
+        ? {
+            enabled: true,
+            hotelName: hotelDeliveryPayload.hotelName,
+            ...(hotelDeliveryPayload.roomOrNote ? { roomOrNote: hotelDeliveryPayload.roomOrNote } : {}),
+            ...(hotelDeliveryPayload.window ? { window: hotelDeliveryPayload.window } : {}),
+            fee: shop.features.show_prices ? hotelDeliveryPayload.fee : 0,
+          }
+        : null,
+      items: resolvedItems.map((item) => ({
+        title: pickLocalized(item.title, lang),
+        size: item.size ?? null,
+        quantity: item.quantity,
+      })),
+      whatsappUrl,
+    };
 
     return jsonResponse(
       {
         id: createdLead.id,
         token,
+        reservationCode,
         estimatedTotal,
+        quote: shop.features.show_prices ? quote : null,
         whatsappUrl,
+        passSummary,
       },
       201
     );

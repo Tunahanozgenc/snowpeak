@@ -54,9 +54,44 @@ const categoryIcon =
     : product.category === 'sale'
       ? 'tag'
       : 'ski';
+
+// Deterministic technical performance ratings (Stiffness / Speed / Powder)
+const titleLower = pickLocalized(product.title, 'tr').toLowerCase();
+const priceNum = Number(product.price_daily) || 0;
+let techMetrics = { stiffness: 72, speed: 76, powder: 70 };
+
+if (titleLower.includes('head') || titleLower.includes('supershape') || titleLower.includes('atomic') || titleLower.includes('vip')) {
+  techMetrics = { stiffness: 92, speed: 96, powder: 74 };
+} else if (titleLower.includes('salomon') || titleLower.includes('performans') || titleLower.includes('carving')) {
+  techMetrics = { stiffness: 78, speed: 86, powder: 68 };
+} else if (titleLower.includes('burton') || titleLower.includes('snowboard') || titleLower.includes('freeride')) {
+  techMetrics = { stiffness: 68, speed: 80, powder: 95 };
+} else if (titleLower.includes('junior') || titleLower.includes('çocuk') || titleLower.includes('kids')) {
+  techMetrics = { stiffness: 40, speed: 48, powder: 56 };
+} else if (titleLower.includes('rossignol') || titleLower.includes('ekonomi')) {
+  techMetrics = { stiffness: 55, speed: 64, powder: 66 };
+} else if (product.category === 'addon') {
+  techMetrics = { stiffness: 74, speed: 70, powder: 86 };
+} else if (product.category === 'sale') {
+  techMetrics = { stiffness: 84, speed: 82, powder: 88 };
+} else if (priceNum >= 1500) {
+  techMetrics = { stiffness: 88, speed: 90, powder: 76 };
+}
+
+const techBars = [
+  { label: dict.techStiffnessLabel, value: techMetrics.stiffness },
+  { label: dict.techSpeedLabel, value: techMetrics.speed },
+  { label: dict.techPowderLabel, value: techMetrics.powder },
+];
 ---
 
-<article class="group sp-showroom-card relative overflow-hidden rounded-3xl border border-white/[0.08] flex flex-col justify-between">
+<article class="group sp-showroom-card sp-bento-card relative overflow-hidden rounded-3xl border border-white/[0.08] flex flex-col justify-between transition-all duration-500 hover:border-[#38BDF8]/45 hover:shadow-[0_24px_60px_-22px_rgba(56,189,248,0.22)]">
+  {/* Smooth hover rim lighting */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-1 ring-inset ring-[#38BDF8]/35 bg-[radial-gradient(360px_circle_at_50%_0%,rgba(56,189,248,0.14),transparent_65%)]"
+  />
+
   {/* Subtle topographic contour lines */}
   <svg
     aria-hidden="true"
@@ -73,7 +108,7 @@ const categoryIcon =
       {/* Studio rim spotlight behind hardware */}
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.12),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.14),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
       />
       <img
         src={primaryImage}
@@ -111,6 +146,24 @@ const categoryIcon =
         </p>
       )}
 
+      {/* Visual Technical Performance Bars (Stiffness / Speed / Powder) */}
+      <div class="rounded-2xl border border-white/[0.06] bg-[#06080D]/65 p-3 space-y-2">
+        {techBars.map((bar) => (
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              <span>{bar.label}</span>
+              <span class="tabular-nums text-slate-200 font-semibold">{formatNumber(bar.value, lang)}%</span>
+            </div>
+            <div class="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+              <div
+                class="h-full rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.55),#38BDF8)] transition-all duration-500"
+                style={`width:${bar.value}%`}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* Telemetry Stock Bar */}
       {hasVariants && (
         <div class="space-y-1.5 pt-1">
@@ -122,7 +175,7 @@ const categoryIcon =
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
-              class="h-full rounded-full bg-gradient-to-r from-[#38BDF8]/70 to-[#38BDF8]"
+              class="h-full rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.7),#38BDF8)]"
               style={`width:${stockRatio}%`}
             />
           </div>

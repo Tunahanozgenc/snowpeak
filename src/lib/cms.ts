@@ -349,41 +349,53 @@ export function localizePriceMatrix(
     if (!spec) return undefined;
     if (lang === 'en') {
       return spec
+        .replace('Tek seferlik atölye işlemi (20 dk)', 'One-time workshop service (20 min)')
+        .replace('20 dk atölye işlemi', '20 min workshop service')
+        .replace('Tek seferlik', 'One-time')
+        .replace('atölye işlemi', 'workshop service')
+        .replace('Derin çizik onarım + race wax', 'Base fill + race wax')
         .replace('Titanyum', 'Titanium')
         .replace('Kask & Gözlük Dahil', 'Helmet & Goggles Included')
         .replace('Kask Dahil', 'Helmet Included')
         .replace('Sis &', 'Fog &')
         .replace('Güneş', 'Sun')
         .replace('Nefes Alabilir Membran', 'Breathable Membrane')
-        .replace('atölye işlemi', 'workshop service')
-        .replace('Derin çizik onarım + race wax', 'Base fill + race wax')
-        .replace('Boa Bot', 'Boa Boots');
+        .replace('Boa Bot', 'Boa Boots')
+        .replace(/\bdk\b/g, 'min');
     }
     if (lang === 'ru') {
       return spec
+        .replace('Tek seferlik atölye işlemi (20 dk)', 'Разовый сервис в мастерской (20 мин)')
+        .replace('20 dk atölye işlemi', '20 мин сервис')
+        .replace('Tek seferlik', 'Разовый')
+        .replace('dk atölye işlemi', 'мин сервис')
+        .replace('atölye işlemi', 'сервис')
+        .replace('Derin çizik onarım + race wax', 'Ремонт базы + гоночный парафин')
         .replace('Titanyum', 'Титан')
         .replace('Kask & Gözlük Dahil', 'Шлем и маска включены')
         .replace('Kask Dahil', 'Шлем включён')
         .replace('Sis &', 'Туман и')
         .replace('Güneş', 'Солнце')
         .replace('Nefes Alabilir Membran', 'Дышащая мембрана')
-        .replace('dk atölye işlemi', 'мин сервис')
-        .replace('Tek seferlik atölye işlemi (20 dk)', 'Разовый сервис в мастерской (20 мин)')
-        .replace('Derin çizik onarım + race wax', 'Ремонт базы + гоночный парафин')
-        .replace('Boa Bot', 'Ботинки Boa');
+        .replace('Boa Bot', 'Ботинки Boa')
+        .replace(/\bdk\b/g, 'мин');
     }
     if (lang === 'ar') {
       return spec
+        .replace('Tek seferlik atölye işlemi (20 dk)', 'خدمة صيانة لمرة واحدة (20 دقيقة)')
+        .replace('20 dk atölye işlemi', '20 دقيقة صيانة')
+        .replace('Tek seferlik', 'لمرة واحدة')
+        .replace('dk atölye işlemi', 'دقيقة صيانة')
+        .replace('atölye işlemi', 'خدمة صيانة')
+        .replace('Derin çizik onarım + race wax', 'إصلاح الخدوش + تشميع السباق')
         .replace('Titanyum', 'تيتانيوم')
         .replace('Kask & Gözlük Dahil', 'تشمل الخوذة والنظارة')
         .replace('Kask Dahil', 'تشمل الخوذة')
         .replace('Sis &', 'ضباب و')
         .replace('Güneş', 'شمس')
         .replace('Nefes Alabilir Membran', 'غشاء مسامي')
-        .replace('dk atölye işlemi', 'دقيقة صيانة')
-        .replace('Tek seferlik atölye işlemi (20 dk)', 'خدمة صيانة لمرة واحدة (20 دقيقة)')
-        .replace('Derin çizik onarım + race wax', 'إصلاح الخدوش + تشميع السباق')
-        .replace('Boa Bot', 'أحذية Boa');
+        .replace('Boa Bot', 'أحذية Boa')
+        .replace(/\bdk\b/g, 'دقيقة');
     }
     return spec;
   };

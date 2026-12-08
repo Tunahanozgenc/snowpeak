@@ -9,6 +9,8 @@ import MapSection from '../../components/MapSection.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import AltitudeRuler from '../../components/AltitudeRuler.astro';
 import PisteStatusBoard from '../../components/PisteStatusBoard.astro';
+import PisteGearMatcher from '../../components/PisteGearMatcher.astro';
+import TouristReviewsStrip from '../../components/TouristReviewsStrip.astro';
 import AlpineScrollEngine from '../../islands/AlpineScrollEngine';
 import SnowCapButton from '../../islands/ui/SnowCapButton';
 import HeroDayNightToggle from '../../islands/HeroDayNightToggle';
@@ -27,7 +29,8 @@ import { formatNumber, parseLang, pickLocalized, t } from '../../lib/i18n';
 import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
 import { DEFAULT_HERO_IMAGE, EDITORIAL_IMAGES, resolveProductImages } from '../../lib/media';
 import { getAnonClient } from '../../lib/supabase';
-import { getPalandokenWeather } from '../../lib/weather';
+import { applyShopWeatherOverrides, getPalandokenWeather } from '../../lib/weather';
+import { buildFaqPageLd } from '../../lib/seo';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
 
 const lang = parseLang(Astro.params.lang);
@@ -71,7 +74,8 @@ try {
 let weather: WeatherData | null = null;
 if (shop.features.weather) {
   try {
-    weather = await getPalandokenWeather();
+    const rawWeather = await getPalandokenWeather();
+    weather = applyShopWeatherOverrides(rawWeather, shop);
   } catch {
     weather = null;
   }
@@ -107,18 +111,7 @@ const heroImg = shop.theme_config.heroImageUrl || DEFAULT_HERO_IMAGE;
 const atelierImg = shop.theme_config.atelierImageUrl || EDITORIAL_IMAGES.loungeAtelier;
 const igHandle = shop.theme_config.instagramHandle || 'snowpeakpalandoken';
 
-const faqJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: dict.faqItems.map((item) => ({
-    '@type': 'Question',
-    name: item.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.a,
-    },
-  })),
-};
+const faqJsonLd = buildFaqPageLd(dict.faqItems);
 
 const stats = [
   {
@@ -249,25 +242,25 @@ const studioLabels = {
     kicker: 'ALPİN FİTTİNG STÜDYOSU',
     title: 'Boyuna Göre Anlık Kurulum & Boyut Önerisi',
     sub: 'Boyunu ve süreyi seç; sana en uygun kayak/board uzunluğunu ve tahmini bütçeni anında görelim.',
-    guideCta: 'Detaylı Beden & Kask Hesaplayıcı →',
+    guideCta: 'Detaylı Beden & Kask Hesaplayıcı',
   },
   en: {
     kicker: 'ALPINE FITTING STUDIO',
     title: 'Instant Height-Matched Setup & Sizing',
     sub: 'Select your height and duration to preview recommended ski/board length and estimated total.',
-    guideCta: 'Open Full Sizing & Helmet Guide →',
+    guideCta: 'Open Full Sizing & Helmet Guide',
   },
   ru: {
     kicker: 'СТУДИЯ ПОДБОРА СНАРЯЖЕНИЯ',
     title: 'Мгновенный расчёт ростовки и бюджета',
     sub: 'Выберите ваш рост и количество дней, чтобы увидеть идеальную ростовку лыж или борда.',
-    guideCta: 'Подробный калькулятор шлема и ботинок →',
+    guideCta: 'Подробный калькулятор шлема и ботинок',
   },
   ar: {
     kicker: 'استوديو القياس الألبي',
     title: 'إعداد فوري متطابق مع طولك',
     sub: 'اختر طولك وعدد الأيام لمعاينة مقاس الزلاجات الأنسب والتكلفة التقديرية.',
-    guideCta: 'افتح دليل المقاسات الكامل →',
+    guideCta: 'افتح دليل المقاسات الكامل',
   },
 }[lang];
 ---
@@ -460,33 +453,35 @@ const studioLabels = {
       </div>
     </section>
 
-    <!-- Alpine Fitting Studio (Moved cleanly below the fold) -->
-    {configuratorProducts.length > 0 && (
-      <section
-        id="fitting-studio"
-        data-sp-reveal
-        class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center rounded-3xl border border-white/[0.08] bg-[#0D111A]/80 p-6 sm:p-8"
-      >
-        <div class="lg:col-span-5 flex flex-col gap-4">
-          <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-[#38BDF8]">
-            {studioLabels.kicker}
-          </span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
-            {studioLabels.title}
-          </h2>
-          <p class="text-sm text-slate-400 leading-relaxed">
-            {studioLabels.sub}
-          </p>
-          <div>
-            <a
-              href={`/${lang}/paket#sizing`}
-              data-sp-frost-btn
-              class="sp-snow-btn inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D] px-4 py-2.5 text-xs font-bold text-[#F4F6FA]"
-            >
-              {studioLabels.guideCta}
-            </a>
-          </div>
+    <!-- Alpine Fitting Studio & Palandöken Piste-to-Gear Matcher -->
+    <section
+      id="fitting-studio"
+      data-sp-reveal
+      class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start rounded-3xl border border-white/[0.08] bg-[#0D111A]/80 p-6 sm:p-8"
+    >
+      <div class={`${configuratorProducts.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'} flex flex-col gap-4`}>
+        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-[#38BDF8]">
+          {studioLabels.kicker}
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
+          {studioLabels.title}
+        </h2>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          {studioLabels.sub}
+        </p>
+        <div>
+          <a
+            href={`/${lang}/paket#sizing`}
+            data-sp-frost-btn
+            class="sp-snow-btn inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D] px-4 py-2.5 text-xs font-bold text-[#F4F6FA]"
+          >
+            <span>{studioLabels.guideCta}</span>
+            <Icon name="arrow-right" size={14} class="text-[#38BDF8]" />
+          </a>
         </div>
+        <PisteGearMatcher lang={lang} wizardEnabled={shop.features.wizard} />
+      </div>
+      {configuratorProducts.length > 0 && (
         <div class="lg:col-span-7">
           <HeroQuickConfigurator
             client:load
@@ -497,8 +492,8 @@ const studioLabels = {
             wizardEnabled={shop.features.wizard}
           />
         </div>
-      </section>
-    )}
+      )}
+    </section>
 
     <!-- Signature Interactive Equipment X-Ray Hotspots -->
     <GearXRayHotspots client:visible lang={lang} imageUrl={EDITORIAL_IMAGES.gearSkis} />
@@ -577,9 +572,10 @@ const studioLabels = {
         </div>
         <a
           href={`/${lang}/urunler`}
-          class="font-mono text-xs tracking-[0.16em] uppercase text-slate-400 hover:text-[#38BDF8] sp-transition"
+          class="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.16em] uppercase text-slate-400 hover:text-[#38BDF8] sp-transition"
         >
-          {dict.viewDetails} →
+          <span>{dict.viewDetails}</span>
+          <Icon name="arrow-right" size={14} />
         </a>
       </div>
 
@@ -702,7 +698,7 @@ const studioLabels = {
         >
           <div
             data-sp-descent-progress
-            class="h-full w-full origin-left bg-[var(--color-accent)]"
+            class="h-full w-full origin-start bg-[var(--color-accent)]"
             style="transform: scaleX(0);"
           />
         </div>
@@ -743,6 +739,10 @@ const studioLabels = {
           <TrustStrip lang={lang} />
         </div>
       </section>
+
+      <div data-sp-reveal data-sp-delay="140" class="sp-scroll-reveal">
+        <TouristReviewsStrip lang={lang} shop={shop} />
+      </div>
 
       <div id="iletisim" data-sp-reveal data-sp-delay="160" class="sp-scroll-reveal flex flex-col gap-6 scroll-mt-24">
         <MapSection shop={shop} lang={lang} />

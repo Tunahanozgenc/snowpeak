@@ -10,6 +10,15 @@ export interface WhatsAppBookingInput {
   items: Array<{ title: string; size?: string; quantity: number }>;
   days: number;
   estimatedTotal: number | null;
+  riderCount?: number;
+  discountPercent?: number;
+  discountAmount?: number;
+  damageProtection?: boolean;
+  hotelDelivery?: {
+    hotelName: string;
+    roomOrNote?: string;
+    window?: 'morning' | 'evening';
+  } | null;
   measurements?: {
     heightCm?: number;
     weightKg?: number;
@@ -18,6 +27,12 @@ export interface WhatsAppBookingInput {
     groupCount?: number;
   } | null;
   refSource?: string | null;
+}
+
+export interface AdminQuickTemplate {
+  key: 'ready' | 'availability' | 'location' | 'return_reminder' | 'google_review';
+  label: string;
+  message: string;
 }
 
 export function normalizeWhatsAppPhone(phone: string | null | undefined): string | null {
@@ -82,13 +97,53 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     measurementParts.push(`${input.measurements.groupCount}x`);
   }
 
+  const riderCount =
+    typeof input.riderCount === 'number' && input.riderCount > 1
+      ? Math.trunc(input.riderCount)
+      : input.measurements?.groupCount && input.measurements.groupCount > 1
+        ? Math.trunc(input.measurements.groupCount)
+        : undefined;
+  const discountPercent =
+    typeof input.discountPercent === 'number' && input.discountPercent > 0
+      ? Math.round(input.discountPercent)
+      : 0;
+  const discountAmount =
+    typeof input.discountAmount === 'number' && input.discountAmount > 0
+      ? input.discountAmount
+      : 0;
+
   const lines: string[] = [];
   if (input.lang === 'en') {
     lines.push(`Hello ${shopName}, I created a rental request (#${shortRef}).`);
     lines.push(`Name: ${customerName}`);
     lines.push(`Duration: ${days} day(s)`);
+    if (riderCount) {
+      lines.push(`Group size: ${riderCount} riders`);
+    }
     lines.push('Items:');
     lines.push(...itemLines);
+    if (input.damageProtection) {
+      lines.push('Add-on: Damage Protection & Unlimited Size Swap');
+    }
+    if (input.hotelDelivery?.hotelName) {
+      const win =
+        input.hotelDelivery.window === 'evening'
+          ? 'Evening pickup'
+          : input.hotelDelivery.window === 'morning'
+            ? 'Morning drop-off'
+            : '';
+      const note = input.hotelDelivery.roomOrNote
+        ? ` (${sanitizeText(input.hotelDelivery.roomOrNote)})`
+        : '';
+      lines.push(
+        `Hotel delivery: ${sanitizeText(input.hotelDelivery.hotelName)}${win ? ` - ${win}` : ''}${note}`
+      );
+    }
+    if (discountPercent > 0) {
+      const savedPart =
+        discountAmount > 0 ? ` (-${formatCurrencyTRY(discountAmount, 'en')})` : '';
+      lines.push(`Applied savings: ${discountPercent}%${savedPart}`);
+    }
     if (input.estimatedTotal !== null) {
       lines.push(`Estimated total: ${formatCurrencyTRY(input.estimatedTotal, 'en')}`);
     }
@@ -102,8 +157,33 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     lines.push(`Здравствуйте, ${shopName}! Я оформил(а) заявку на прокат (#${shortRef}).`);
     lines.push(`Имя: ${customerName}`);
     lines.push(`Срок: ${days} дн.`);
+    if (riderCount) {
+      lines.push(`Группа: ${riderCount} чел.`);
+    }
     lines.push('Снаряжение:');
     lines.push(...itemLines);
+    if (input.damageProtection) {
+      lines.push('Опция: Защита от повреждений и безлимитная замена размера');
+    }
+    if (input.hotelDelivery?.hotelName) {
+      const win =
+        input.hotelDelivery.window === 'evening'
+          ? 'Вечерний забор'
+          : input.hotelDelivery.window === 'morning'
+            ? 'Утренняя доставка'
+            : '';
+      const note = input.hotelDelivery.roomOrNote
+        ? ` (${sanitizeText(input.hotelDelivery.roomOrNote)})`
+        : '';
+      lines.push(
+        `Доставка в отель: ${sanitizeText(input.hotelDelivery.hotelName)}${win ? ` - ${win}` : ''}${note}`
+      );
+    }
+    if (discountPercent > 0) {
+      const savedPart =
+        discountAmount > 0 ? ` (-${formatCurrencyTRY(discountAmount, 'ru')})` : '';
+      lines.push(`Скидка: ${discountPercent}%${savedPart}`);
+    }
     if (input.estimatedTotal !== null) {
       lines.push(`Ориентировочная сумма: ${formatCurrencyTRY(input.estimatedTotal, 'ru')}`);
     }
@@ -117,8 +197,33 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     lines.push(`مرحباً ${shopName}، قمت بإنشاء طلب تأجير (#${shortRef}).`);
     lines.push(`الاسم: ${customerName}`);
     lines.push(`المدة: ${days} يوم`);
+    if (riderCount) {
+      lines.push(`عدد الأشخاص: ${riderCount}`);
+    }
     lines.push('المعدات:');
     lines.push(...itemLines);
+    if (input.damageProtection) {
+      lines.push('إضافة: حماية من الأضرار وتبديل غير محدود للمقاس');
+    }
+    if (input.hotelDelivery?.hotelName) {
+      const win =
+        input.hotelDelivery.window === 'evening'
+          ? 'استلام مسائي'
+          : input.hotelDelivery.window === 'morning'
+            ? 'توصيل صباحي'
+            : '';
+      const note = input.hotelDelivery.roomOrNote
+        ? ` (${sanitizeText(input.hotelDelivery.roomOrNote)})`
+        : '';
+      lines.push(
+        `التوصيل للفندق: ${sanitizeText(input.hotelDelivery.hotelName)}${win ? ` - ${win}` : ''}${note}`
+      );
+    }
+    if (discountPercent > 0) {
+      const savedPart =
+        discountAmount > 0 ? ` (-${formatCurrencyTRY(discountAmount, 'ar')})` : '';
+      lines.push(`الخصم المطبق: ${discountPercent}%${savedPart}`);
+    }
     if (input.estimatedTotal !== null) {
       lines.push(`الإجمالي التقديري: ${formatCurrencyTRY(input.estimatedTotal, 'ar')}`);
     }
@@ -132,8 +237,33 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     lines.push(`Merhaba ${shopName}, kiralama talebi oluşturdum (#${shortRef}).`);
     lines.push(`Ad: ${customerName}`);
     lines.push(`Süre: ${days} gün`);
+    if (riderCount) {
+      lines.push(`Grup kişi sayısı: ${riderCount} kişi`);
+    }
     lines.push('Ekipmanlar:');
     lines.push(...itemLines);
+    if (input.damageProtection) {
+      lines.push('Ek güvence: Hasar Koruması ve Sınırsız Gün İçi Beden Değişimi');
+    }
+    if (input.hotelDelivery?.hotelName) {
+      const win =
+        input.hotelDelivery.window === 'evening'
+          ? 'Akşam iade alımı'
+          : input.hotelDelivery.window === 'morning'
+            ? 'Sabah otele teslim'
+            : '';
+      const note = input.hotelDelivery.roomOrNote
+        ? ` (${sanitizeText(input.hotelDelivery.roomOrNote)})`
+        : '';
+      lines.push(
+        `Otel teslimat: ${sanitizeText(input.hotelDelivery.hotelName)}${win ? ` - ${win}` : ''}${note}`
+      );
+    }
+    if (discountPercent > 0) {
+      const savedPart =
+        discountAmount > 0 ? ` (-${formatCurrencyTRY(discountAmount, 'tr')})` : '';
+      lines.push(`Uygulanan indirim: %${discountPercent}${savedPart}`);
+    }
     if (input.estimatedTotal !== null) {
       lines.push(`Tahmini tutar: ${formatCurrencyTRY(input.estimatedTotal, 'tr')}`);
     }
@@ -146,6 +276,55 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
   }
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function buildAdminQuickTemplates(params: {
+  customerName: string;
+  shopName: string;
+  leadId: string;
+  reservationCode?: string | null;
+  googleMapsUrl?: string | null;
+  googleReviewUrl?: string | null;
+}): AdminQuickTemplate[] {
+  const name = sanitizeText(params.customerName) || 'Misafirimiz';
+  const shop = sanitizeText(params.shopName) || 'SnowPeak Palandöken';
+  const ref = sanitizeText(params.reservationCode) || `SP-${formatShortRef(params.leadId).slice(0, 6)}`;
+  const mapsUrl =
+    params.googleMapsUrl && params.googleMapsUrl.startsWith('https://')
+      ? params.googleMapsUrl
+      : 'https://www.google.com/maps/search/?api=1&query=SnowPeak+Palandoken+Erzurum';
+  const reviewUrl =
+    params.googleReviewUrl && params.googleReviewUrl.startsWith('https://')
+      ? params.googleReviewUrl
+      : mapsUrl;
+
+  return [
+    {
+      key: 'ready',
+      label: 'Ekipman Hazır ✅',
+      message: `Merhaba ${name}, ${shop} atölyesinde #${ref} numaralı ekipmanlarınız ozonlanıp hazırlandı. Dükkana geldiğinizde beklemeden teslim alabilirsiniz.`,
+    },
+    {
+      key: 'availability',
+      label: 'Müsaitlik Onayı 🎿',
+      message: `Merhaba ${name}, #${ref} numaralı rezervasyonunuz için seçtiğiniz tüm bedenler stoklarımızda müsaittir ve adınıza ayrılmıştır. — ${shop}`,
+    },
+    {
+      key: 'location',
+      label: 'Konum 📍',
+      message: `Merhaba ${name}, ${shop} mağazamız Palandöken Gondola istasyonuna 350 m mesafededir. Konum bağlantısı: ${mapsUrl}`,
+    },
+    {
+      key: 'return_reminder',
+      label: 'İade Saati Hatırlatma ⏰',
+      message: `Merhaba ${name}, #${ref} numaralı kiralama ekipmanlarınızın iade saatini hatırlatmak isteriz. 17:00 sonrası veya otel teslim alımı için bize yazabilirsiniz. — ${shop}`,
+    },
+    {
+      key: 'google_review',
+      label: 'Google Yorum İsteme ⭐',
+      message: `Merhaba ${name}, ${shop} deneyiminizden memnun kaldıysanız 15 saniyenizi ayırıp Google üzerinden değerlendirmeniz bizi çok mutlu eder: ${reviewUrl}`,
+    },
+  ];
 }
 
 export function buildAdminReplyWhatsAppUrl(params: {

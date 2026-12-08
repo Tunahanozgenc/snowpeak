@@ -17,6 +17,7 @@ if (!auth.session) {
   return Astro.redirect('/admin', 302);
 }
 
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 for (const cookie of auth.session.setCookies) {
   Astro.response.headers.append('Set-Cookie', cookie);
 }
@@ -53,6 +54,8 @@ try {
         shopName={shop.name}
         showPrices={shop.features.show_prices}
         initialLeads={leads}
+        googleReviewUrl={shop.google_review_url ?? null}
+        googleMapsUrl={shop.google_maps_url ?? null}
       />
     )
   }

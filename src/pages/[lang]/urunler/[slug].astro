@@ -8,6 +8,7 @@ import type { CampaignRecord, ProductRecord, ProductVariantRecord } from '../../
 import { parseLang, pickLocalized, slugifyProduct, t } from '../../../lib/i18n';
 import { maskPriceForShop, requirePageFeature } from '../../../lib/flags';
 import { resolveProductImages } from '../../../lib/media';
+import { buildSingleProductLd } from '../../../lib/seo';
 import { getAnonClient } from '../../../lib/supabase';
 
 const lang = parseLang(Astro.params.lang);
@@ -73,6 +74,16 @@ const categoryLabel =
     : product.category === 'sale'
       ? dict.categorySale
       : dict.categoryAddon;
+
+const productJsonLd = buildSingleProductLd({
+  product,
+  variants,
+  lang,
+  origin: Astro.url.origin,
+  canonicalUrl: Astro.url.href,
+  imageUrl: images[0],
+  showPrices: shop.features.show_prices,
+});
 ---
 
 <Layout
@@ -81,6 +92,7 @@ const categoryLabel =
   lang={lang}
   shop={shop}
   campaigns={campaigns}
+  jsonLd={productJsonLd}
 >
   <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8 flex flex-col gap-6">
     <div>

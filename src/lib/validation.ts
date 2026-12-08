@@ -27,7 +27,7 @@ export const leadItemInputSchema = z
   .object({
     productId: z.uuid(),
     variantId: z.uuid().optional(),
-    quantity: z.number().int().min(1).max(10),
+    quantity: z.number().int().min(1).max(20),
   })
   .strict();
 
@@ -38,6 +38,19 @@ export const leadMeasurementsSchema = z
     shoeSize: z.number().int().min(20).max(52).optional(),
   })
   .strict();
+
+export const hotelDeliveryInputSchema = z
+  .object({
+    enabled: z.boolean(),
+    hotelName: z.string().trim().max(120).optional(),
+    roomOrNote: z.string().trim().max(200).optional(),
+    window: z.enum(['morning', 'evening']).optional(),
+  })
+  .strict()
+  .refine((v) => !v.enabled || (v.hotelName?.trim().length ?? 0) >= 2, {
+    message: 'Hotel name is required when hotel delivery is enabled',
+    path: ['hotelName'],
+  });
 
 export const leadInputSchema = z
   .object({
@@ -55,6 +68,10 @@ export const leadInputSchema = z
       .toUpperCase()
       .regex(COUPON_CODE_REGEX, 'Invalid coupon code format')
       .optional(),
+    riderCount: z.number().int().min(1).max(20).optional(),
+    damageProtection: z.boolean().optional(),
+    hotelDelivery: hotelDeliveryInputSchema.nullable().optional(),
+    selectedPiste: z.enum(['blue', 'red', 'black']).optional(),
     turnstileToken: optionalTurnstileSchema,
   })
   .strict();
@@ -102,6 +119,27 @@ export const leadStatusUpdateSchema = z
   .object({
     id: z.uuid(),
     status: z.enum(['pending', 'contacted', 'active', 'returned', 'cancelled']),
+  })
+  .strict();
+
+export const leadOperationsPatchSchema = z
+  .object({
+    id: z.uuid(),
+    status: z.enum(['pending', 'contacted', 'active', 'returned', 'cancelled']).optional(),
+    equipmentSerialNo: z.string().trim().max(120).nullable().optional(),
+    depositNote: z.string().trim().max(240).nullable().optional(),
+  })
+  .strict()
+  .refine(
+    (v) => v.status !== undefined || v.equipmentSerialNo !== undefined || v.depositNote !== undefined,
+    'At least one field is required'
+  );
+
+export const referralCreateSchema = z
+  .object({
+    refCode: z.string().trim().regex(REF_CODE_REGEX, 'Invalid ref code'),
+    kind: z.enum(['hotel', 'instagram', 'other']).default('hotel'),
+    label: z.string().trim().min(1).max(100),
   })
   .strict();
 
@@ -210,6 +248,8 @@ export type RefVisitInput = z.infer<typeof refVisitSchema>;
 export type PushSubscribeInput = z.infer<typeof pushSubscribeSchema>;
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 export type LeadStatusUpdateInput = z.infer<typeof leadStatusUpdateSchema>;
+export type LeadOperationsPatchInput = z.infer<typeof leadOperationsPatchSchema>;
+export type ReferralCreateInput = z.infer<typeof referralCreateSchema>;
 export type CampaignInput = z.infer<typeof campaignInputSchema>;
 export type CampaignPatchInput = z.infer<typeof campaignPatchSchema>;
 export type ProductPatchInput = z.infer<typeof productPatchSchema>;

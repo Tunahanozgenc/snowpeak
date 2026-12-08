@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { requireApiFeature } from '../../lib/flags';
-import { getPalandokenWeather } from '../../lib/weather';
+import { applyShopWeatherOverrides, getPalandokenWeather } from '../../lib/weather';
 
 export const GET: APIRoute = async ({ locals }) => {
   const shop = locals.shop;
@@ -14,7 +14,8 @@ export const GET: APIRoute = async ({ locals }) => {
   const featureBlocked = requireApiFeature(shop, 'weather');
   if (featureBlocked) return featureBlocked;
 
-  const weather = await getPalandokenWeather();
+  const rawWeather = await getPalandokenWeather();
+  const weather = applyShopWeatherOverrides(rawWeather, shop);
   return new Response(JSON.stringify(weather), {
     status: 200,
     headers: {

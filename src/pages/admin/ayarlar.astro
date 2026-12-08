@@ -1,35 +1,66 @@
 ---
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import StorefrontPanel from '../../islands/admin/StorefrontPanel.tsx';
-import { appendCookiesToResponse, requireAdminSession } from '../../lib/auth.ts';
+import { requireAdminSession } from '../../lib/auth.ts';
 
 const shop = Astro.locals.shop;
 if (!shop) {
   return new Response('Not Found', { status: 404 });
 }
 
-const auth = await requireAdminSession(Astro.request, shop.id);
+const auth = await requireAdminSession(Astro.request, shop.id, {
+  allowedRoles: ['owner'],
+});
 if (!auth.session) {
-  return Astro.redirect('/admin', 302);
+  if (auth.status !== 403) {
+    return Astro.redirect('/admin', 302);
+  }
+  Astro.response.status = 403;
 }
-
-const html = undefined;
-void html;
 
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-const setCookies = auth.session.setCookies;
-for (const c of setCookies) {
-  Astro.response.headers.append('Set-Cookie', c);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+if (auth.session) {
+  for (const c of auth.session.setCookies) {
+    Astro.response.headers.append('Set-Cookie', c);
+  }
 }
-void appendCookiesToResponse;
 ---
 
 <AdminLayout
-  title="Mağaza & Harita Ayarları"
-  pageTitle="Mağaza, Harita & Görseller"
+  title={`Mağaza & Harita Ayarları — ${shop.name}`}
+  pageTitle="Mağaza, Harita & Operasyon Ayarları"
   shop={shop}
   activeTab="settings"
-  role={auth.session.role}
+  role={auth.session?.role ?? 'staff'}
 >
-  <StorefrontPanel client:load shop={shop} role={auth.session.role} />
+  {
+    !auth.session ? (
+      <div class="rounded-[var(--radius-lg)] border border-[var(--color-warning)]/40 bg-[var(--color-surface)] p-6 text-start">
+        <h2 class="font-display text-base font-bold text-[var(--color-text)]">
+          Yetki Sınırlaması (Patron)
+        </h2>
+        <p class="mt-1 text-xs text-[var(--color-muted)]">
+          Mağaza, tarife ve operasyon ayarları yalnızca mağaza sahibi (owner) yetkisine sahip hesaplar için açıktır.
+        </p>
+      </div>
+    ) : (
+      <StorefrontPanel
+        client:load
+        shop={shop}
+        role={auth.session.role}
+        manualSnowDepthCm={shop.manual_snow_depth_cm ?? null}
+        peakModeEnabled={Boolean(shop.peak_mode_enabled)}
+        peakMultiplierPercent={shop.peak_multiplier_percent ?? 15}
+        peakModeNote={shop.peak_mode_note ?? null}
+        hotelDeliveryEnabled={shop.hotel_delivery_enabled ?? true}
+        hotelDeliveryFee={shop.hotel_delivery_fee ?? 0}
+        damageProtectionFee={shop.damage_protection_fee ?? 150}
+        googleReviewUrl={shop.google_review_url ?? null}
+        googleRating={shop.google_rating ?? 4.9}
+        googleReviewCount={shop.google_review_count ?? 128}
+      />
+    )
+  }
 </AdminLayout>

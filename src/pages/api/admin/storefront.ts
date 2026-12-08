@@ -3,30 +3,57 @@ import { z } from 'zod';
 import { appendCookiesToResponse, requireAdminSession } from '../../../lib/auth.ts';
 import { sanitizeText } from '../../../lib/i18n.ts';
 import { sanitizeImageUrl } from '../../../lib/media.ts';
+import { PALANDOKEN_PISTES } from '../../../lib/pistes.ts';
 import { getUserClient } from '../../../lib/supabase.ts';
-import type { ShopThemeConfig } from '../../../lib/types.ts';
+import type { PisteStatusCode, ShopThemeConfig } from '../../../lib/types.ts';
 
-const storefrontPatchSchema = z.object({
-  latitude: z.number().min(-90).max(90).optional(),
-  longitude: z.number().min(-180).max(180).optional(),
-  address: z.string().max(240).optional(),
-  instagramHandle: z.string().max(64).optional(),
-  workingHours: z.string().max(64).optional(),
-  whatsappNumber: z.string().max(32).nullable().optional(),
-  heroImageUrl: z.string().max(500).nullable().optional(),
-  atelierImageUrl: z.string().max(500).nullable().optional(),
-  announcementEnabled: z.boolean().optional(),
-  announcementText: z.string().max(180).optional(),
-  outOfStockSizes: z.array(z.string().max(40)).max(40).optional(),
-  pisteStatuses: z
-    .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night']))
-    .optional(),
-});
+const VALID_PISTE_IDS = new Set(PALANDOKEN_PISTES.map((p) => p.id));
+
+const storefrontPatchSchema = z
+  .object({
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+    address: z.string().max(240).optional(),
+    instagramHandle: z.string().max(64).optional(),
+    workingHours: z.string().max(64).optional(),
+    whatsappNumber: z.string().max(32).nullable().optional(),
+    heroImageUrl: z.string().max(500).nullable().optional(),
+    atelierImageUrl: z.string().max(500).nullable().optional(),
+    announcementEnabled: z.boolean().optional(),
+    announcementText: z.string().max(180).optional(),
+    outOfStockSizes: z.array(z.string().max(40)).max(40).optional(),
+    pisteStatuses: z
+      .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night']))
+      .optional(),
+    manualSnowDepthCm: z.number().int().min(0).max(1000).nullable().optional(),
+    peakModeEnabled: z.boolean().optional(),
+    peakMultiplierPercent: z.number().int().min(0).max(100).optional(),
+    peakModeNote: z.string().trim().max(180).nullable().optional(),
+    hotelDeliveryEnabled: z.boolean().optional(),
+    hotelDeliveryFee: z.number().min(0).max(10000).optional(),
+    damageProtectionFee: z.number().min(0).max(10000).optional(),
+    googleReviewUrl: z.preprocess(
+      (val) => (typeof val === 'string' && val.trim() === '' ? null : val),
+      z
+        .url()
+        .max(500)
+        .refine((v) => v.startsWith('https://'), 'Must use https://')
+        .nullable()
+        .optional()
+    ),
+    googleRating: z.number().min(1).max(5).optional(),
+    googleReviewCount: z.number().int().min(0).max(100000).optional(),
+  })
+  .strict();
 
 function json(data: unknown, status: number, cookies: string[] = []): Response {
   const res = new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Cache-Control': 'private, no-store',
+    },
   });
   return appendCookiesToResponse(res, cookies);
 }
@@ -97,7 +124,14 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
     nextTheme.outOfStockSizes = d.outOfStockSizes.map((s) => sanitizeText(s)).filter(Boolean);
   }
   if (d.pisteStatuses !== undefined) {
-    nextTheme.pisteStatuses = d.pisteStatuses;
+    const cleanedPistes: Record<string, PisteStatusCode> = {};
+    for (const [k, v] of Object.entries(d.pisteStatuses)) {
+      const cleanKey = sanitizeText(k).slice(0, 40);
+      if (VALID_PISTE_IDS.has(cleanKey)) {
+        cleanedPistes[cleanKey] = v;
+      }
+    }
+    nextTheme.pisteStatuses = cleanedPistes;
   }
 
   const patchRow: Record<string, unknown> = {
@@ -112,6 +146,37 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
   if (d.whatsappNumber !== undefined) {
     patchRow.whatsapp_number = d.whatsappNumber ? sanitizeText(d.whatsappNumber) : null;
   }
+  if (d.manualSnowDepthCm !== undefined) {
+    patchRow.manual_snow_depth_cm = d.manualSnowDepthCm;
+  }
+  if (d.peakModeEnabled !== undefined) {
+    patchRow.peak_mode_enabled = d.peakModeEnabled;
+  }
+  if (d.peakMultiplierPercent !== undefined) {
+    patchRow.peak_multiplier_percent = d.peakMultiplierPercent;
+  }
+  if (d.peakModeNote !== undefined) {
+    const cleanNote = d.peakModeNote === null ? null : sanitizeText(d.peakModeNote).slice(0, 180);
+    patchRow.peak_mode_note = cleanNote ? cleanNote : null;
+  }
+  if (d.hotelDeliveryEnabled !== undefined) {
+    patchRow.hotel_delivery_enabled = d.hotelDeliveryEnabled;
+  }
+  if (d.hotelDeliveryFee !== undefined) {
+    patchRow.hotel_delivery_fee = Number(d.hotelDeliveryFee.toFixed(2));
+  }
+  if (d.damageProtectionFee !== undefined) {
+    patchRow.damage_protection_fee = Number(d.damageProtectionFee.toFixed(2));
+  }
+  if (d.googleReviewUrl !== undefined) {
+    patchRow.google_review_url = d.googleReviewUrl;
+  }
+  if (d.googleRating !== undefined) {
+    patchRow.google_rating = Number(d.googleRating.toFixed(1));
+  }
+  if (d.googleReviewCount !== undefined) {
+    patchRow.google_review_count = d.googleReviewCount;
+  }
 
   try {
     const userClient = getUserClient(auth.session.accessToken);
@@ -120,6 +185,16 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       theme_config: ShopThemeConfig;
       whatsapp_number: string | null;
       google_maps_url: string | null;
+      google_review_url: string | null;
+      manual_snow_depth_cm: number | null;
+      peak_mode_enabled: boolean;
+      peak_multiplier_percent: number;
+      peak_mode_note: string | null;
+      hotel_delivery_enabled: boolean;
+      hotel_delivery_fee: number;
+      damage_protection_fee: number;
+      google_rating: number;
+      google_review_count: number;
     }>('shops', patchRow, { eq: { id: shop.id } });
 
     if (!updated[0]) {
@@ -131,6 +206,16 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
         theme_config: updated[0].theme_config,
         whatsapp_number: updated[0].whatsapp_number,
         google_maps_url: updated[0].google_maps_url,
+        google_review_url: updated[0].google_review_url,
+        manual_snow_depth_cm: updated[0].manual_snow_depth_cm,
+        peak_mode_enabled: updated[0].peak_mode_enabled,
+        peak_multiplier_percent: updated[0].peak_multiplier_percent,
+        peak_mode_note: updated[0].peak_mode_note,
+        hotel_delivery_enabled: updated[0].hotel_delivery_enabled,
+        hotel_delivery_fee: updated[0].hotel_delivery_fee,
+        damage_protection_fee: updated[0].damage_protection_fee,
+        google_rating: updated[0].google_rating,
+        google_review_count: updated[0].google_review_count,
       },
       200,
       auth.session.setCookies

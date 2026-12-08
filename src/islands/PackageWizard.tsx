@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Lang, ProductCategory } from '../lib/types';
+import type { HotelDeliveryInfo, Lang, ProductCategory } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
-import { calculateRentalTotal } from '../lib/pricing';
-import { calculateAlpineSizing, euToMondoPoint, getLocalizedBootFlex, HELMET_SIZES, type AlpineSkillLevel } from '../lib/sizing';
+import { calculatePackageQuote, DEFAULT_DAMAGE_PROTECTION_FEE_PER_RIDER } from '../lib/pricing';
+import { renderQrSvg } from '../lib/qr';
+import {
+  calculateAlpineSizing,
+  euToMondoPoint,
+  getLocalizedBootFlex,
+  HELMET_SIZES,
+  type AlpineSkillLevel,
+} from '../lib/sizing';
 import { triggerSnowPuff } from '../lib/snowPhysics';
-import { normalizeWhatsAppPhone } from '../lib/whatsapp';
+import { buildWhatsAppBookingUrl, normalizeWhatsAppPhone } from '../lib/whatsapp';
 import Icon from './Icon';
 import FrostMeltCard from './ui/FrostMeltCard';
 import SnowCapButton from './ui/SnowCapButton';
@@ -51,8 +58,15 @@ interface PackageWizardProps {
   initialHelmet?: string;
   initialSkill?: string;
   initialDiscipline?: string;
+  initialPiste?: 'blue' | 'red' | 'black';
   initialDays?: number;
   initialStep?: 1 | 2 | 3;
+  peakModeEnabled?: boolean;
+  peakMultiplierPercent?: number;
+  peakModeNote?: string | null;
+  hotelDeliveryEnabled?: boolean;
+  hotelDeliveryFee?: number;
+  damageProtectionFee?: number;
 }
 
 interface WizardDraft {
@@ -60,13 +74,33 @@ interface WizardDraft {
   primaryProductId: string;
   primaryVariantId: string;
   days: number;
+  riderCount: number;
   addonQuantities: Record<string, number>;
   addonVariants: Record<string, string>;
   heightCm: string;
   weightKg: string;
   shoeSize: string;
+  helmetCode: string;
+  skillLevel: AlpineSkillLevel;
+  selectedPiste?: 'blue' | 'red' | 'black';
+  damageProtection: boolean;
+  hotelDelivery: boolean;
+  hotelChoice: string;
+  customHotelName: string;
+  hotelRoomNote: string;
+  hotelWindow: 'morning' | 'evening';
   couponCode: string;
 }
+
+const PALANDOKEN_HOTELS = [
+  'Sway Hotels',
+  'Polat Palandöken',
+  'Dedeman Palandöken',
+  'Xanadu Snow White',
+  'Palan Hotel',
+] as const;
+
+const PASS_STORAGE_KEY = 'sp_saved_passes_v1';
 
 declare global {
   interface Window {
@@ -87,6 +121,70 @@ declare global {
   }
 }
 
+function matchProductBySlug(
+  rentalProducts: WizardProductItem[],
+  slugRaw: string
+): WizardProductItem | undefined {
+  const slug = slugRaw.toLowerCase().trim();
+  if (!slug) return undefined;
+
+  if (slug === 'economy-kayak' || slug.includes('economy') || slug.includes('ekonomi')) {
+    return rentalProducts.find((p) => {
+      const t = p.title.toLowerCase();
+      return (
+        t.includes('rossignol') ||
+        t.includes('ekonomi') ||
+        t.includes('economy') ||
+        t.includes('эконом') ||
+        p.title.includes('اقتصادي')
+      );
+    });
+  }
+  if (slug === 'performance-kayak' || slug.includes('performance') || slug.includes('performans')) {
+    return rentalProducts.find((p) => {
+      const t = p.title.toLowerCase();
+      return (
+        t.includes('salomon') ||
+        t.includes('performans') ||
+        t.includes('performance') ||
+        t.includes('перформанс') ||
+        p.title.includes('أداء')
+      );
+    });
+  }
+  if (slug === 'pro-vip-head' || slug.includes('vip') || slug.includes('head')) {
+    return rentalProducts.find((p) => {
+      const t = p.title.toLowerCase();
+      return t.includes('head') || t.includes('supershape') || t.includes('vip');
+    });
+  }
+  if (slug === 'burton-snowboard' || slug.includes('board') || slug.includes('burton')) {
+    return rentalProducts.find((p) => {
+      const t = p.title.toLowerCase();
+      return (
+        t.includes('burton') ||
+        t.includes('snowboard') ||
+        t.includes('board') ||
+        t.includes('сноуборд') ||
+        p.title.includes('سنوبورد')
+      );
+    });
+  }
+  if (slug === 'cocuk-set' || slug.includes('cocuk') || slug.includes('junior') || slug.includes('kid')) {
+    return rentalProducts.find((p) => {
+      const t = p.title.toLowerCase();
+      return (
+        t.includes('junior') ||
+        t.includes('çocuk') ||
+        t.includes('kid') ||
+        t.includes('детск') ||
+        p.title.includes('أطفال')
+      );
+    });
+  }
+  return undefined;
+}
+
 export default function PackageWizard({
   lang,
   shopId,
@@ -105,8 +203,16 @@ export default function PackageWizard({
   initialBoot,
   initialHelmet,
   initialSkill,
+  initialDiscipline,
+  initialPiste,
   initialDays = 2,
   initialStep = 1,
+  peakModeEnabled = false,
+  peakMultiplierPercent = 15,
+  peakModeNote = null,
+  hotelDeliveryEnabled = true,
+  hotelDeliveryFee = 0,
+  damageProtectionFee = DEFAULT_DAMAGE_PROTECTION_FEE_PER_RIDER,
 }: PackageWizardProps) {
   const dict = t(lang);
   const storageKey = `sp_wizard_draft_${shopId}`;
@@ -125,19 +231,25 @@ export default function PackageWizard({
       return initialProductId;
     }
     if (initialPackageSlug) {
-      const slug = initialPackageSlug.toLowerCase();
-      const matched = rentalProducts.find((p) => {
-        const t = p.title.toLowerCase();
-        if (slug.includes('board') || slug.includes('burton')) return t.includes('board');
-        if (slug.includes('cocuk') || slug.includes('junior')) return t.includes('çocuk') || t.includes('junior') || t.includes('kid');
-        if (slug.includes('vip') || slug.includes('pro')) return p.isFeatured || t.includes('pro') || t.includes('vip');
-        return false;
-      });
+      const matched = matchProductBySlug(rentalProducts, initialPackageSlug);
       if (matched) return matched.id;
+    }
+    if (initialDiscipline) {
+      const d = initialDiscipline.toLowerCase();
+      if (d === 'snowboard') {
+        const board = matchProductBySlug(rentalProducts, 'burton-snowboard');
+        if (board) return board.id;
+      } else if (d === 'kids') {
+        const kids = matchProductBySlug(rentalProducts, 'cocuk-set');
+        if (kids) return kids.id;
+      } else if (d === 'ski') {
+        const perf = matchProductBySlug(rentalProducts, 'performance-kayak');
+        if (perf) return perf.id;
+      }
     }
     const featured = rentalProducts.find((p) => p.isFeatured);
     return featured?.id ?? rentalProducts[0]?.id ?? '';
-  }, [initialProductId, initialPackageSlug, rentalProducts]);
+  }, [initialProductId, initialPackageSlug, initialDiscipline, rentalProducts]);
 
   const initialAddons = useMemo(() => {
     if (initialProductId && addonProducts.some((p) => p.id === initialProductId)) {
@@ -162,16 +274,25 @@ export default function PackageWizard({
   const [primaryProductId, setPrimaryProductId] = useState<string>(defaultPrimaryId);
   const [primaryVariantId, setPrimaryVariantId] = useState<string>(defaultVariantId);
   const [days, setDays] = useState<number>(initialDays);
+  const [riderCount, setRiderCount] = useState<number>(1);
   const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>(initialAddons);
   const [addonVariants, setAddonVariants] = useState<Record<string, string>>({});
   const [heightCm, setHeightCm] = useState<string>(initialHeight ?? '');
   const [weightKg, setWeightKg] = useState<string>(initialWeight ?? '');
   const [shoeSize, setShoeSize] = useState<string>(initialBoot ?? '');
   const [helmetCode, setHelmetCode] = useState<string>(initialHelmet ?? 'M');
-  const [riderCount, setRiderCount] = useState<number>(1);
   const [skillLevel, setSkillLevel] = useState<AlpineSkillLevel>(
     initialSkill === 'beginner' || initialSkill === 'advanced' ? initialSkill : 'intermediate'
   );
+  const [selectedPiste, setSelectedPiste] = useState<'blue' | 'red' | 'black' | undefined>(
+    initialPiste
+  );
+  const [damageProtection, setDamageProtection] = useState<boolean>(false);
+  const [hotelDelivery, setHotelDelivery] = useState<boolean>(false);
+  const [hotelChoice, setHotelChoice] = useState<string>(PALANDOKEN_HOTELS[0]);
+  const [customHotelName, setCustomHotelName] = useState<string>('');
+  const [hotelRoomNote, setHotelRoomNote] = useState<string>('');
+  const [hotelWindow, setHotelWindow] = useState<'morning' | 'evening'>('morning');
   const [couponCode, setCouponCode] = useState<string>('');
 
   const [customerName, setCustomerName] = useState<string>('');
@@ -183,6 +304,7 @@ export default function PackageWizard({
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [draftRestored, setDraftRestored] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
@@ -190,15 +312,50 @@ export default function PackageWizard({
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(storageKey);
+      // Remove legacy sessionStorage draft if present
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {
+        // Ignore
+      }
+
+      const raw = localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<WizardDraft>;
-        if (!initialProductId && parsed.primaryProductId && rentalProducts.some((p) => p.id === parsed.primaryProductId)) {
+        const search = new URLSearchParams(window.location.search);
+        const hasUrlProduct = Boolean(
+          initialProductId || initialPackageSlug || initialDiscipline
+        );
+        const hasUrlVariant = Boolean(initialVariantId);
+        const hasUrlDays = search.has('days');
+        const hasUrlStep = search.has('step');
+        const hasUrlSkill = Boolean(initialSkill);
+        const hasUrlHeight = Boolean(initialHeight);
+        const hasUrlWeight = Boolean(initialWeight);
+        const hasUrlBoot = Boolean(initialBoot);
+        const hasUrlHelmet = Boolean(initialHelmet);
+        const hasUrlPiste = Boolean(initialPiste);
+
+        let restoredAny = false;
+
+        if (
+          !hasUrlProduct &&
+          parsed.primaryProductId &&
+          rentalProducts.some((p) => p.id === parsed.primaryProductId)
+        ) {
           setPrimaryProductId(parsed.primaryProductId);
+          restoredAny = true;
         }
-        if (!initialVariantId && parsed.primaryVariantId) setPrimaryVariantId(parsed.primaryVariantId);
-        if (typeof parsed.days === 'number' && parsed.days >= 1 && parsed.days <= 60) {
+        if (!hasUrlVariant && !hasUrlProduct && parsed.primaryVariantId) {
+          setPrimaryVariantId(parsed.primaryVariantId);
+        }
+        if (!hasUrlDays && typeof parsed.days === 'number' && parsed.days >= 1 && parsed.days <= 60) {
           setDays(parsed.days);
+          restoredAny = true;
+        }
+        if (typeof parsed.riderCount === 'number' && parsed.riderCount >= 1 && parsed.riderCount <= 10) {
+          setRiderCount(parsed.riderCount);
+          restoredAny = true;
         }
         if (!initialProductId && parsed.addonQuantities && typeof parsed.addonQuantities === 'object') {
           setAddonQuantities(parsed.addonQuantities);
@@ -206,22 +363,82 @@ export default function PackageWizard({
         if (parsed.addonVariants && typeof parsed.addonVariants === 'object') {
           setAddonVariants(parsed.addonVariants);
         }
-        if (typeof parsed.heightCm === 'string') setHeightCm(parsed.heightCm);
-        if (typeof parsed.weightKg === 'string') setWeightKg(parsed.weightKg);
-        if (typeof parsed.shoeSize === 'string') setShoeSize(parsed.shoeSize);
-        if (typeof parsed.couponCode === 'string') setCouponCode(parsed.couponCode);
-        if (parsed.step === 1 || parsed.step === 2 || parsed.step === 3) {
-          const urlStep = new URLSearchParams(window.location.search).get('step');
-          if (!urlStep) {
-            setStep(parsed.step);
-          }
+        if (!hasUrlHeight && typeof parsed.heightCm === 'string' && parsed.heightCm) {
+          setHeightCm(parsed.heightCm);
+        }
+        if (!hasUrlWeight && typeof parsed.weightKg === 'string' && parsed.weightKg) {
+          setWeightKg(parsed.weightKg);
+        }
+        if (!hasUrlBoot && typeof parsed.shoeSize === 'string' && parsed.shoeSize) {
+          setShoeSize(parsed.shoeSize);
+        }
+        if (!hasUrlHelmet && typeof parsed.helmetCode === 'string' && parsed.helmetCode) {
+          setHelmetCode(parsed.helmetCode);
+        }
+        if (
+          !hasUrlSkill &&
+          (parsed.skillLevel === 'beginner' ||
+            parsed.skillLevel === 'intermediate' ||
+            parsed.skillLevel === 'advanced')
+        ) {
+          setSkillLevel(parsed.skillLevel);
+        }
+        if (
+          !hasUrlPiste &&
+          (parsed.selectedPiste === 'blue' ||
+            parsed.selectedPiste === 'red' ||
+            parsed.selectedPiste === 'black')
+        ) {
+          setSelectedPiste(parsed.selectedPiste);
+        }
+        if (typeof parsed.damageProtection === 'boolean') {
+          setDamageProtection(parsed.damageProtection);
+        }
+        if (hotelDeliveryEnabled && typeof parsed.hotelDelivery === 'boolean') {
+          setHotelDelivery(parsed.hotelDelivery);
+        }
+        if (typeof parsed.hotelChoice === 'string' && parsed.hotelChoice) {
+          setHotelChoice(parsed.hotelChoice);
+        }
+        if (typeof parsed.customHotelName === 'string') {
+          setCustomHotelName(parsed.customHotelName);
+        }
+        if (typeof parsed.hotelRoomNote === 'string') {
+          setHotelRoomNote(parsed.hotelRoomNote);
+        }
+        if (parsed.hotelWindow === 'morning' || parsed.hotelWindow === 'evening') {
+          setHotelWindow(parsed.hotelWindow);
+        }
+        if (typeof parsed.couponCode === 'string') {
+          setCouponCode(parsed.couponCode);
+        }
+        if (!hasUrlStep && (parsed.step === 1 || parsed.step === 2 || parsed.step === 3)) {
+          setStep(parsed.step);
+        }
+
+        if (restoredAny && !hasUrlProduct) {
+          setDraftRestored(true);
         }
       }
     } catch {
       // Ignore storage errors
     }
     setHydrated(true);
-  }, [storageKey, initialProductId, rentalProducts]);
+  }, [
+    storageKey,
+    initialProductId,
+    initialVariantId,
+    initialPackageSlug,
+    initialDiscipline,
+    initialSkill,
+    initialHeight,
+    initialWeight,
+    initialBoot,
+    initialHelmet,
+    initialPiste,
+    hotelDeliveryEnabled,
+    rentalProducts,
+  ]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -231,14 +448,24 @@ export default function PackageWizard({
         primaryProductId,
         primaryVariantId,
         days,
+        riderCount,
         addonQuantities,
         addonVariants,
         heightCm,
         weightKg,
         shoeSize,
+        helmetCode,
+        skillLevel,
+        selectedPiste,
+        damageProtection,
+        hotelDelivery,
+        hotelChoice,
+        customHotelName,
+        hotelRoomNote,
+        hotelWindow,
         couponCode,
       };
-      sessionStorage.setItem(storageKey, JSON.stringify(draft));
+      localStorage.setItem(storageKey, JSON.stringify(draft));
     } catch {
       // Ignore storage errors
     }
@@ -249,11 +476,21 @@ export default function PackageWizard({
     primaryProductId,
     primaryVariantId,
     days,
+    riderCount,
     addonQuantities,
     addonVariants,
     heightCm,
     weightKg,
     shoeSize,
+    helmetCode,
+    skillLevel,
+    selectedPiste,
+    damageProtection,
+    hotelDelivery,
+    hotelChoice,
+    customHotelName,
+    hotelRoomNote,
+    hotelWindow,
     couponCode,
   ]);
 
@@ -342,7 +579,7 @@ export default function PackageWizard({
     if (primaryProduct) {
       items.push({
         productId: primaryProduct.id,
-        quantity: 1,
+        quantity: riderCount,
         unitPriceDaily: primaryProduct.priceDaily ?? 0,
       });
     }
@@ -357,7 +594,7 @@ export default function PackageWizard({
       }
     }
     return items;
-  }, [primaryProduct, addonProducts, addonQuantities]);
+  }, [primaryProduct, riderCount, addonProducts, addonQuantities]);
 
   const bestCampaignDiscount = useMemo(() => {
     let maxDiscount = 0;
@@ -371,14 +608,123 @@ export default function PackageWizard({
     return maxDiscount;
   }, [campaigns, isStudent]);
 
-  const pricing = useMemo(() => {
+  const activeHotelDelivery = hotelDeliveryEnabled && hotelDelivery;
+  const resolvedHotelName =
+    hotelChoice === '__custom__' ? customHotelName.trim() : hotelChoice;
+
+  const quote = useMemo(() => {
     if (!showPrices || selectedItemsForPricing.length === 0) return null;
-    return calculateRentalTotal({
+    return calculatePackageQuote({
       items: selectedItemsForPricing,
       days,
+      riderCount,
       campaignDiscountPercent: bestCampaignDiscount,
+      damageProtection,
+      damageProtectionFeePerRider: damageProtectionFee,
+      hotelDelivery: activeHotelDelivery,
+      hotelDeliveryFee,
+      peakModeEnabled,
+      peakMultiplierPercent,
     });
-  }, [showPrices, selectedItemsForPricing, days, bestCampaignDiscount]);
+  }, [
+    showPrices,
+    selectedItemsForPricing,
+    days,
+    riderCount,
+    bestCampaignDiscount,
+    damageProtection,
+    damageProtectionFee,
+    activeHotelDelivery,
+    hotelDeliveryFee,
+    peakModeEnabled,
+    peakMultiplierPercent,
+  ]);
+
+  const directWhatsappUrl = useMemo(() => {
+    const waDigits = normalizeWhatsAppPhone(shopWhatsapp);
+    if (!waDigits) return null;
+
+    const items: Array<{ title: string; size?: string; quantity: number }> = [];
+    if (primaryProduct) {
+      const vLabel = primaryVariants.find((v) => v.id === primaryVariantId)?.sizeLabel;
+      items.push({
+        title: primaryProduct.title,
+        size: vLabel,
+        quantity: riderCount,
+      });
+    }
+    for (const addon of addonProducts) {
+      const qty = addonQuantities[addon.id] ?? 0;
+      if (qty > 0) {
+        const avId = addonVariants[addon.id];
+        const avLabel = variants.find((v) => v.id === avId)?.sizeLabel;
+        items.push({
+          title: addon.title,
+          size: avLabel,
+          quantity: qty,
+        });
+      }
+    }
+
+    const parsedHeight = heightCm.trim() ? Number.parseInt(heightCm.trim(), 10) : undefined;
+    const parsedWeight = weightKg.trim() ? Number.parseInt(weightKg.trim(), 10) : undefined;
+    const parsedShoe = shoeSize.trim() ? Number.parseInt(shoeSize.trim(), 10) : undefined;
+
+    return buildWhatsAppBookingUrl({
+      shopWhatsapp,
+      shopName,
+      lang,
+      leadId: 'DRAFT',
+      customerName: customerName.trim() || '-',
+      items,
+      days,
+      estimatedTotal: showPrices && quote ? quote.finalTotal : null,
+      riderCount,
+      discountPercent: quote?.discountPercent,
+      discountAmount: quote?.discountAmount,
+      damageProtection,
+      hotelDelivery:
+        activeHotelDelivery && resolvedHotelName.length >= 2
+          ? {
+              hotelName: resolvedHotelName,
+              roomOrNote: hotelRoomNote.trim() || undefined,
+              window: hotelWindow,
+            }
+          : null,
+      measurements: {
+        ...(Number.isFinite(parsedHeight) ? { heightCm: parsedHeight } : {}),
+        ...(Number.isFinite(parsedWeight) ? { weightKg: parsedWeight } : {}),
+        ...(Number.isFinite(parsedShoe) ? { shoeSize: parsedShoe } : {}),
+        skillLevel,
+        groupCount: riderCount,
+      },
+    });
+  }, [
+    shopWhatsapp,
+    shopName,
+    lang,
+    primaryProduct,
+    primaryVariants,
+    primaryVariantId,
+    riderCount,
+    addonProducts,
+    addonQuantities,
+    addonVariants,
+    variants,
+    heightCm,
+    weightKg,
+    shoeSize,
+    customerName,
+    days,
+    showPrices,
+    quote,
+    damageProtection,
+    activeHotelDelivery,
+    resolvedHotelName,
+    hotelRoomNote,
+    hotelWindow,
+    skillLevel,
+  ]);
 
   const toggleAddon = (productId: string) => {
     setAddonQuantities((prev) => {
@@ -401,6 +747,10 @@ export default function PackageWizard({
       }
       setStep(2);
     } else if (step === 2) {
+      if (activeHotelDelivery && resolvedHotelName.length < 2) {
+        setErrorMsg(dict.errValidation);
+        return;
+      }
       setStep(3);
     }
   };
@@ -418,6 +768,12 @@ export default function PackageWizard({
     if (!primaryProduct) {
       setErrorMsg(dict.errValidation);
       setStep(1);
+      return;
+    }
+
+    if (activeHotelDelivery && resolvedHotelName.length < 2) {
+      setErrorMsg(dict.errValidation);
+      setStep(2);
       return;
     }
 
@@ -442,7 +798,7 @@ export default function PackageWizard({
       {
         productId: primaryProduct.id,
         ...(primaryVariantId ? { variantId: primaryVariantId } : {}),
-        quantity: 1,
+        quantity: riderCount,
       },
     ];
 
@@ -474,6 +830,16 @@ export default function PackageWizard({
 
     const cleanCoupon = couponCode.trim().toUpperCase();
 
+    const hotelPayload =
+      activeHotelDelivery && resolvedHotelName.length >= 2
+        ? {
+            enabled: true,
+            hotelName: resolvedHotelName,
+            ...(hotelRoomNote.trim() ? { roomOrNote: hotelRoomNote.trim() } : {}),
+            window: hotelWindow,
+          }
+        : undefined;
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/leads', {
@@ -486,7 +852,11 @@ export default function PackageWizard({
           kvkkConsent: true,
           marketingConsent,
           days,
+          riderCount,
+          damageProtection,
           items: itemsPayload,
+          ...(hotelPayload ? { hotelDelivery: hotelPayload } : {}),
+          ...(selectedPiste ? { selectedPiste } : {}),
           ...(measurements && Object.keys(measurements).length > 0 ? { measurements } : {}),
           ...(cleanCoupon ? { couponCode: cleanCoupon } : {}),
           ...(turnstileToken ? { turnstileToken } : {}),
@@ -496,6 +866,15 @@ export default function PackageWizard({
       const data = (await res.json().catch(() => ({}))) as {
         id?: string;
         token?: string;
+        reservationCode?: string;
+        estimatedTotal?: number | null;
+        passSummary?: {
+          items?: Array<{ title: string; size?: string | null; quantity: number }>;
+          hotelDelivery?: HotelDeliveryInfo | null;
+          damageProtection?: boolean;
+          riderCount?: number;
+          days?: number;
+        };
         error?: string;
       };
 
@@ -516,7 +895,72 @@ export default function PackageWizard({
         return;
       }
 
+      const reservationCode =
+        data.reservationCode || `SP-${data.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+
+      // Persist signed pass summary + scannable inline SVG QR into localStorage before redirect
       try {
+        const primaryVariantLabel =
+          primaryVariants.find((v) => v.id === primaryVariantId)?.sizeLabel ?? null;
+        const passItems = data.passSummary?.items ?? [
+          {
+            title: primaryProduct.title,
+            size: primaryVariantLabel,
+            quantity: riderCount,
+          },
+          ...addonProducts
+            .filter((a) => (addonQuantities[a.id] ?? 0) > 0)
+            .map((a) => ({
+              title: a.title,
+              size: variants.find((v) => v.id === addonVariants[a.id])?.sizeLabel ?? null,
+              quantity: addonQuantities[a.id] ?? 1,
+            })),
+        ];
+
+        const qrSvg = renderQrSvg(reservationCode, { size: 160 });
+        const passRecord = {
+          id: data.id,
+          token: data.token,
+          reservationCode,
+          createdAt: new Date().toISOString(),
+          shopName,
+          days,
+          riderCount,
+          estimatedTotal:
+            data.estimatedTotal !== undefined
+              ? data.estimatedTotal
+              : showPrices && quote
+                ? quote.finalTotal
+                : null,
+          items: passItems,
+          hotelDelivery:
+            data.passSummary?.hotelDelivery ??
+            (hotelPayload
+              ? {
+                  ...hotelPayload,
+                  fee: hotelDeliveryFee,
+                }
+              : null),
+          damageProtection,
+          qrSvg,
+          lang,
+        };
+
+        const existingRaw = localStorage.getItem(PASS_STORAGE_KEY);
+        const existing = existingRaw ? (JSON.parse(existingRaw) as Array<{ id: string }>) : [];
+        const filtered = Array.isArray(existing)
+          ? existing.filter((entry) => entry && entry.id !== passRecord.id)
+          : [];
+        localStorage.setItem(
+          PASS_STORAGE_KEY,
+          JSON.stringify([passRecord, ...filtered].slice(0, 5))
+        );
+      } catch {
+        // Ignore storage errors
+      }
+
+      try {
+        localStorage.removeItem(storageKey);
         sessionStorage.removeItem(storageKey);
       } catch {
         // Ignore
@@ -534,7 +978,37 @@ export default function PackageWizard({
     step === 1 ? dict.wizardStep1 : step === 2 ? dict.wizardStep2 : dict.wizardStep3;
 
   return (
-    <div class="mx-auto w-full max-w-3xl flex flex-col gap-6">
+    <div class="mx-auto w-full max-w-3xl flex flex-col gap-6 pb-20 sm:pb-6">
+      {/* Peak Season Scarcity Banner */}
+      {peakModeEnabled && (
+        <div class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-200">
+            <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+            <span>{peakModeNote?.trim() || dict.peakModeDefaultBadge}</span>
+          </div>
+          {peakMultiplierPercent > 0 && (
+            <span class="rounded-full border border-amber-400/35 bg-[#06080D]/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+              +{formatNumber(peakMultiplierPercent, lang)}%
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Draft Restored Notice */}
+      {draftRestored && (
+        <div class="rounded-2xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-slate-200">
+          <span>{dict.wizardDraftRestoredNote}</span>
+          <button
+            type="button"
+            onClick={() => setDraftRestored(false)}
+            aria-label="Close"
+            class="text-slate-400 hover:text-[#F4F6FA]"
+          >
+            <Icon name="close" size={14} />
+          </button>
+        </div>
+      )}
+
       {/* Progress Header */}
       <div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
@@ -586,10 +1060,23 @@ export default function PackageWizard({
       {errorMsg && (
         <div
           role="alert"
-          class="rounded-xl border border-[var(--color-danger)]/50 bg-[var(--color-error-container)]/40 px-4 py-3 text-sm text-[var(--color-on-error-container)] flex items-center gap-2.5"
+          class="rounded-2xl border border-[var(--color-danger)]/50 bg-[var(--color-error-container)]/40 px-4 py-3.5 text-sm text-[var(--color-on-error-container)] flex flex-col gap-3"
         >
-          <Icon name="alert" size={18} class="text-[var(--color-danger)]" />
-          <span>{errorMsg}</span>
+          <div class="flex items-center gap-2.5">
+            <Icon name="alert" size={18} class="text-[var(--color-danger)] shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          {directWhatsappUrl && (
+            <a
+              href={directWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/30 sp-transition"
+            >
+              <Icon name="message" size={15} class="text-emerald-300" />
+              <span>{dict.wizardInstantWhatsapp}</span>
+            </a>
+          )}
         </div>
       )}
 
@@ -604,18 +1091,19 @@ export default function PackageWizard({
             <div role="radiogroup" aria-label={dict.wizardStep1} class="grid grid-cols-1 md:grid-cols-2 gap-4">
               {rentalProducts.map((product) => {
                 const selected = product.id === primaryProductId;
-                const isBoard = product.title.toLowerCase().includes('board');
+                const titleLower = product.title.toLowerCase();
+                const isBoard =
+                  titleLower.includes('board') ||
+                  titleLower.includes('burton') ||
+                  titleLower.includes('сноуборд') ||
+                  product.title.includes('سنوبورد');
                 return (
                   <FrostMeltCard
                     key={product.id}
                     featured={selected || product.isFeatured}
                     snowDusted={product.isFeatured}
                     topoLines
-                    className={`!p-0 ${
-                      selected
-                        ? 'ring-1 ring-[#38BDF8]/70'
-                        : ''
-                    }`}
+                    className={`!p-0 ${selected ? 'ring-1 ring-[#38BDF8]/70' : ''}`}
                   >
                     <button
                       type="button"
@@ -758,50 +1246,104 @@ export default function PackageWizard({
         </section>
       )}
 
-      {/* Step 2: Days, Add-ons, Fit & Coupon */}
+      {/* Step 2: Days, Riders, Add-ons, Protection, Hotel Delivery, Fit & Coupon */}
       {step === 2 && (
         <section class="flex flex-col gap-5 sp-reveal">
-          {/* Days */}
-          <div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] flex items-center justify-center text-[var(--color-accent)]">
-                <Icon name="calendar" size={20} />
+          {/* Days & Group Rider Count */}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] flex items-center justify-center text-[var(--color-accent)] shrink-0">
+                  <Icon name="calendar" size={20} />
+                </div>
+                <div>
+                  <label for="wizard-days" class="font-display text-base font-bold text-[var(--color-text)]">
+                    {dict.wizardDaysLabel}
+                  </label>
+                  <p class="text-[11px] text-[#38BDF8]">{dict.wizardMultiDayDiscountNote}</p>
+                </div>
               </div>
-              <label for="wizard-days" class="font-display text-base font-bold text-[var(--color-text)]">
-                {dict.wizardDaysLabel}
-              </label>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  aria-label="-"
+                  onClick={() => setDays((d) => Math.max(1, d - 1))}
+                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                >
+                  <Icon name="minus" size={18} />
+                </button>
+                <input
+                  id="wizard-days"
+                  name="days"
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={days}
+                  onInput={(e) => {
+                    const v = Number.parseInt((e.currentTarget as HTMLInputElement).value, 10);
+                    if (Number.isFinite(v)) setDays(Math.min(60, Math.max(1, v)));
+                  }}
+                  class="h-11 w-20 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-lg font-bold text-[var(--color-text)]"
+                />
+                <button
+                  type="button"
+                  aria-label="+"
+                  onClick={() => setDays((d) => Math.min(60, d + 1))}
+                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                >
+                  <Icon name="plus" size={18} />
+                </button>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="-"
-                onClick={() => setDays((d) => Math.max(1, d - 1))}
-                class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
-              >
-                <Icon name="minus" size={18} />
-              </button>
-              <input
-                id="wizard-days"
-                name="days"
-                type="number"
-                min={1}
-                max={60}
-                value={days}
-                onInput={(e) => {
-                  const v = Number.parseInt((e.currentTarget as HTMLInputElement).value, 10);
-                  if (Number.isFinite(v)) setDays(Math.min(60, Math.max(1, v)));
-                }}
-                class="h-11 w-20 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-lg font-bold text-[var(--color-text)]"
-              />
-              <button
-                type="button"
-                aria-label="+"
-                onClick={() => setDays((d) => Math.min(60, d + 1))}
-                class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
-              >
-                <Icon name="plus" size={18} />
-              </button>
+            <div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] flex items-center justify-center text-[var(--color-accent)] shrink-0">
+                  <Icon name="user" size={20} />
+                </div>
+                <div>
+                  <label for="wizard-riders" class="font-display text-base font-bold text-[var(--color-text)]">
+                    {dict.wizardRidersLabel}
+                  </label>
+                  <p class="text-[11px] text-[#38BDF8]">{dict.wizardGroupDiscountNote}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  aria-label="-"
+                  onClick={() => setRiderCount((r) => Math.max(1, r - 1))}
+                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                >
+                  <Icon name="minus" size={18} />
+                </button>
+                <div class="flex items-center gap-2">
+                  <input
+                    id="wizard-riders"
+                    name="riderCount"
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={riderCount}
+                    onInput={(e) => {
+                      const v = Number.parseInt((e.currentTarget as HTMLInputElement).value, 10);
+                      if (Number.isFinite(v)) setRiderCount(Math.min(10, Math.max(1, v)));
+                    }}
+                    class="h-11 w-16 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-lg font-bold text-[var(--color-text)]"
+                  />
+                  <span class="text-xs font-semibold text-slate-400">{dict.wizardRidersUnit}</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="+"
+                  onClick={() => setRiderCount((r) => Math.min(10, r + 1))}
+                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                >
+                  <Icon name="plus" size={18} />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -881,6 +1423,189 @@ export default function PackageWizard({
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {/* Damage Protection & Unlimited Same-Day Size Swap */}
+          <div
+            class={`rounded-2xl border p-5 flex items-start justify-between gap-4 sp-transition ${
+              damageProtection
+                ? 'border-[#38BDF8]/65 bg-[#38BDF8]/[0.07]'
+                : 'border-[var(--color-border)]/60 bg-[var(--color-surface)]'
+            }`}
+          >
+            <button
+              type="button"
+              role="switch"
+              aria-checked={damageProtection}
+              onClick={() => setDamageProtection((v) => !v)}
+              class="flex items-start justify-between gap-4 w-full text-start cursor-pointer"
+            >
+              <div class="flex items-start gap-3">
+                <span class="h-11 w-11 rounded-xl bg-[#06080D] border border-white/10 flex items-center justify-center text-[#38BDF8] shrink-0">
+                  <Icon name="shield" size={20} />
+                </span>
+                <div class="flex flex-col gap-1">
+                  <span class="font-display text-sm sm:text-base font-bold text-[#F4F6FA]">
+                    {dict.wizardProtectionLabel}
+                  </span>
+                  <span class="text-xs text-slate-400 leading-relaxed">
+                    {dict.wizardProtectionSub}
+                  </span>
+                  {showPrices && (
+                    <span class="font-mono text-xs font-bold text-[#38BDF8]">
+                      +{formatCurrencyTRY(damageProtectionFee, lang)} {dict.wizardProtectionPerRider}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <span
+                class={`mt-1 h-7 w-12 rounded-full p-1 transition-colors shrink-0 ${
+                  damageProtection ? 'bg-[#38BDF8]' : 'bg-white/15'
+                }`}
+              >
+                <span
+                  class={`block h-5 w-5 rounded-full bg-[#06080D] transition-transform ${
+                    damageProtection ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          {/* Hotel Concierge Delivery & Pickup */}
+          {hotelDeliveryEnabled && (
+            <div
+              class={`rounded-2xl border p-5 flex flex-col gap-4 sp-transition ${
+                hotelDelivery
+                  ? 'border-[#38BDF8]/65 bg-[#0D111A]'
+                  : 'border-[var(--color-border)]/60 bg-[var(--color-surface)]'
+              }`}
+            >
+              <button
+                type="button"
+                role="switch"
+                aria-checked={hotelDelivery}
+                onClick={() => setHotelDelivery((v) => !v)}
+                class="flex items-start justify-between gap-4 w-full text-start cursor-pointer"
+              >
+                <div class="flex items-start gap-3">
+                  <span class="h-11 w-11 rounded-xl bg-[#06080D] border border-white/10 flex items-center justify-center text-[#38BDF8] shrink-0">
+                    <Icon name="map-pin" size={20} />
+                  </span>
+                  <div class="flex flex-col gap-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-display text-sm sm:text-base font-bold text-[#F4F6FA]">
+                        {dict.wizardHotelToggleLabel}
+                      </span>
+                      <span class="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                        {hotelDeliveryFee > 0 && showPrices
+                          ? `+${formatCurrencyTRY(hotelDeliveryFee, lang)}`
+                          : dict.wizardHotelFreeBadge}
+                      </span>
+                    </div>
+                    <span class="text-xs text-slate-400 leading-relaxed">
+                      {dict.wizardHotelToggleSub}
+                    </span>
+                  </div>
+                </div>
+                <span
+                  class={`mt-1 h-7 w-12 rounded-full p-1 transition-colors shrink-0 ${
+                    hotelDelivery ? 'bg-[#38BDF8]' : 'bg-white/15'
+                  }`}
+                >
+                  <span
+                    class={`block h-5 w-5 rounded-full bg-[#06080D] transition-transform ${
+                      hotelDelivery ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {hotelDelivery && (
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/[0.08]">
+                  <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                    <span>{dict.wizardHotelSelectLabel}</span>
+                    <select
+                      value={hotelChoice}
+                      onChange={(e) => setHotelChoice((e.currentTarget as HTMLSelectElement).value)}
+                      class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                    >
+                      {PALANDOKEN_HOTELS.map((h) => (
+                        <option key={h} value={h}>
+                          {h}
+                        </option>
+                      ))}
+                      <option value="__custom__">{dict.wizardHotelCustomLabel}</option>
+                    </select>
+                  </label>
+
+                  {hotelChoice === '__custom__' ? (
+                    <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                      <span>{dict.wizardHotelCustomLabel} *</span>
+                      <input
+                        type="text"
+                        maxLength={120}
+                        placeholder={dict.wizardHotelCustomPlaceholder}
+                        value={customHotelName}
+                        onInput={(e) => setCustomHotelName((e.currentTarget as HTMLInputElement).value)}
+                        class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                      />
+                    </label>
+                  ) : (
+                    <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                      <span>{dict.wizardHotelRoomLabel}</span>
+                      <input
+                        type="text"
+                        maxLength={200}
+                        placeholder={dict.wizardHotelRoomPlaceholder}
+                        value={hotelRoomNote}
+                        onInput={(e) => setHotelRoomNote((e.currentTarget as HTMLInputElement).value)}
+                        class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                      />
+                    </label>
+                  )}
+
+                  {hotelChoice === '__custom__' && (
+                    <label class="sm:col-span-2 flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                      <span>{dict.wizardHotelRoomLabel}</span>
+                      <input
+                        type="text"
+                        maxLength={200}
+                        placeholder={dict.wizardHotelRoomPlaceholder}
+                        value={hotelRoomNote}
+                        onInput={(e) => setHotelRoomNote((e.currentTarget as HTMLInputElement).value)}
+                        class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                      />
+                    </label>
+                  )}
+
+                  <div class="sm:col-span-2 flex flex-col gap-1.5">
+                    <span class="text-xs font-medium text-slate-300">{dict.wizardHotelWindowLabel}</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {(
+                        [
+                          { id: 'morning', label: dict.wizardHotelWindowMorning },
+                          { id: 'evening', label: dict.wizardHotelWindowEvening },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setHotelWindow(opt.id)}
+                          class={`min-h-11 rounded-xl border px-3 text-xs font-semibold text-start cursor-pointer sp-transition ${
+                            hotelWindow === opt.id
+                              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
+                              : 'border-white/10 bg-[#06080D] text-slate-400'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -969,45 +1694,24 @@ export default function PackageWizard({
               const mp = euToMondoPoint(bootNum);
               return (
                 <div class="mt-1 flex flex-col gap-2.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-[11px] font-mono text-slate-400">
-                        {lang === 'en' ? 'Helmet:' : lang === 'ru' ? 'Шлем:' : lang === 'ar' ? 'الخوذة:' : 'Kask:'}
-                      </span>
-                      {HELMET_SIZES.map((h) => (
-                        <button
-                          key={h.code}
-                          type="button"
-                          onClick={() => setHelmetCode(h.code)}
-                          class={`rounded-lg border px-2 py-1 font-mono text-[10px] font-bold cursor-pointer ${
-                            helmetCode === h.code
-                              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                              : 'border-white/10 bg-[#06080D] text-slate-400'
-                          }`}
-                        >
-                          {h.label}
-                        </button>
-                      ))}
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-[11px] font-mono text-slate-400">
-                        {lang === 'en' ? 'Riders:' : lang === 'ru' ? 'Гостей:' : lang === 'ar' ? 'عدد:' : 'Kişi:'}
-                      </span>
-                      {[1, 2, 3, 4, 5, 6].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => setRiderCount(n)}
-                          class={`h-7 w-7 rounded-lg border font-mono text-[11px] font-bold cursor-pointer ${
-                            riderCount === n
-                              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                              : 'border-white/10 bg-[#06080D] text-slate-400'
-                          }`}
-                        >
-                          {n}
-                        </button>
-                      ))}
-                    </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-mono text-slate-400">
+                      {lang === 'en' ? 'Helmet:' : lang === 'ru' ? 'Шлем:' : lang === 'ar' ? 'الخوذة:' : 'Kask:'}
+                    </span>
+                    {HELMET_SIZES.map((h) => (
+                      <button
+                        key={h.code}
+                        type="button"
+                        onClick={() => setHelmetCode(h.code)}
+                        class={`rounded-lg border px-2 py-1 font-mono text-[10px] font-bold cursor-pointer ${
+                          helmetCode === h.code
+                            ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
+                            : 'border-white/10 bg-[#06080D] text-slate-400'
+                        }`}
+                      >
+                        {h.label}
+                      </button>
+                    ))}
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/25 bg-[#06080D] px-4 py-2.5 font-mono text-xs tabular-nums">
                     <span class="text-slate-400">
@@ -1077,17 +1781,25 @@ export default function PackageWizard({
         <form onSubmit={handleSubmit} class="flex flex-col gap-5 sp-reveal" noValidate>
           {/* Summary */}
           <div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col gap-3">
-            <h3 class="font-display text-base font-bold text-[var(--color-text)]">
-              {dict.wizardSummaryTitle}
-            </h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-base font-bold text-[var(--color-text)]">
+                {dict.wizardSummaryTitle}
+              </h3>
+              {quote && quote.discountPercent > 0 && (
+                <span class="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-bold text-emerald-300">
+                  {dict.wizardSavingsBadgePrefix}: -{quote.discountPercent}% (-{formatCurrencyTRY(quote.discountAmount, lang)})
+                </span>
+              )}
+            </div>
+
             <div class="flex flex-col gap-1.5 text-sm text-[var(--color-muted)]">
               {primaryProduct && (
                 <div class="flex items-center justify-between gap-2 text-[var(--color-text)]">
                   <span>
-                    {primaryProduct.title} × {formatNumber(days, lang)}
+                    {primaryProduct.title} × {formatNumber(riderCount, lang)} {dict.wizardRidersUnit} × {formatNumber(days, lang)}
                   </span>
                   {showPrices && primaryProduct.priceDaily !== null && (
-                    <span>{formatCurrencyTRY(primaryProduct.priceDaily * days, lang)}</span>
+                    <span>{formatCurrencyTRY(primaryProduct.priceDaily * riderCount * days, lang)}</span>
                   )}
                 </div>
               )}
@@ -1096,22 +1808,47 @@ export default function PackageWizard({
                 .map((addon) => (
                   <div key={addon.id} class="flex items-center justify-between gap-2">
                     <span>
-                      + {addon.title} × {formatNumber(days, lang)}
+                      + {addon.title} × {formatNumber(addonQuantities[addon.id] ?? 1, lang)} × {formatNumber(days, lang)}
                     </span>
                     {showPrices && addon.priceDaily !== null && (
-                      <span>{formatCurrencyTRY(addon.priceDaily * days, lang)}</span>
+                      <span>
+                        {formatCurrencyTRY(
+                          addon.priceDaily * (addonQuantities[addon.id] ?? 1) * days,
+                          lang
+                        )}
+                      </span>
                     )}
                   </div>
                 ))}
+              {damageProtection && (
+                <div class="flex items-center justify-between gap-2 text-slate-200">
+                  <span>+ {dict.wizardProtectionLabel} (×{formatNumber(riderCount, lang)})</span>
+                  {showPrices && quote && (
+                    <span>{formatCurrencyTRY(quote.damageProtectionFee, lang)}</span>
+                  )}
+                </div>
+              )}
+              {activeHotelDelivery && resolvedHotelName && (
+                <div class="flex items-center justify-between gap-2 text-slate-200">
+                  <span>
+                    + {dict.wizardHotelToggleLabel}: {resolvedHotelName}
+                  </span>
+                  <span>
+                    {showPrices && quote && quote.hotelDeliveryFee > 0
+                      ? formatCurrencyTRY(quote.hotelDeliveryFee, lang)
+                      : dict.wizardHotelFreeBadge}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div class="border-t border-[var(--color-border)]/40 pt-3 flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-[var(--color-text)]">
                 {dict.wizardEstimatedTotal}
               </span>
-              {showPrices && pricing ? (
+              {showPrices && quote ? (
                 <span class="font-display text-xl font-extrabold text-[var(--color-accent)]">
-                  {formatCurrencyTRY(pricing.finalTotal, lang)}
+                  {formatCurrencyTRY(quote.finalTotal, lang)}
                 </span>
               ) : (
                 <span class="text-xs font-medium text-[var(--color-muted)]">
@@ -1227,25 +1964,17 @@ export default function PackageWizard({
             </button>
 
             <div class="flex flex-wrap items-center gap-2.5">
-              {(() => {
-                const waDigits = normalizeWhatsAppPhone(shopWhatsapp);
-                if (!waDigits) return null;
-                const prodTitle = rentalProducts.find((p) => p.id === primaryProductId)?.title ?? 'Ski/Board';
-                const unitDay = lang === 'en' ? 'days' : lang === 'ru' ? 'дн.' : lang === 'ar' ? 'أيام' : 'gün';
-                const unitRider = lang === 'en' ? 'riders' : lang === 'ru' ? 'чел.' : lang === 'ar' ? 'أشخاص' : 'kişi';
-                const quickMsg = `${shopName}: ${prodTitle} (${days} ${unitDay}, ${riderCount} ${unitRider}, ${heightCm || '175'}cm, ${weightKg || '72'}kg, ${shoeSize || '42'} EU, ${helmetCode})`;
-                return (
-                  <a
-                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(quickMsg)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#06080D] px-4 text-xs font-bold text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
-                  >
-                    <Icon name="message" size={15} class="text-[#38BDF8]" />
-                    <span>WhatsApp</span>
-                  </a>
-                );
-              })()}
+              {directWhatsappUrl && (
+                <a
+                  href={directWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-emerald-400/45 bg-emerald-950/35 px-4 text-xs font-bold text-emerald-200 hover:bg-emerald-950/55 sp-transition"
+                >
+                  <Icon name="message" size={15} class="text-emerald-300" />
+                  <span>{dict.wizardInstantWhatsapp}</span>
+                </a>
+              )}
               <SnowCapButton
                 type="submit"
                 disabled={submitting}
@@ -1256,6 +1985,38 @@ export default function PackageWizard({
             </div>
           </div>
         </form>
+      )}
+
+      {/* Sticky Live Pricing & Savings Bar */}
+      {primaryProduct && (
+        <div class="sticky bottom-3 z-30 rounded-2xl border border-[#38BDF8]/35 bg-[#0D111A]/95 px-4 py-3 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-[#F4F6FA] truncate max-w-[220px] sm:max-w-xs">
+                {primaryProduct.title}
+              </span>
+              <span class="font-mono text-[11px] text-slate-400">
+                {formatNumber(riderCount, lang)} {dict.wizardRidersUnit} · {formatNumber(days, lang)}
+              </span>
+            </div>
+            {quote && quote.discountPercent > 0 && (
+              <span class="inline-flex w-fit items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                {dict.wizardSavingsBadgePrefix}: -{quote.discountPercent}% (-{formatCurrencyTRY(quote.discountAmount, lang)})
+              </span>
+            )}
+          </div>
+
+          <div class="flex items-center gap-3 ms-auto">
+            <div class="text-end">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                {dict.wizardEstimatedTotal}
+              </p>
+              <p class="font-display text-lg sm:text-xl font-extrabold tabular-nums text-[#38BDF8]">
+                {showPrices && quote ? formatCurrencyTRY(quote.finalTotal, lang) : dict.priceOnRequest}
+              </p>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -4,8 +4,10 @@ import {
   adminLoginSchema,
   couponInputSchema,
   leadInputSchema,
+  leadOperationsPatchSchema,
   leadStatusUpdateSchema,
   pushSubscribeSchema,
+  referralCreateSchema,
   refVisitSchema,
 } from '../../src/lib/validation.ts';
 
@@ -220,6 +222,153 @@ test('leadStatusUpdateSchema: validates UUID and allowed statuses', () => {
   );
   assert.equal(
     leadStatusUpdateSchema.safeParse({ id: VALID_UUID, status: 'approved' }).success,
+    false
+  );
+});
+
+test('leadInputSchema: validates hotelDelivery boundary, riderCount, damageProtection, and selectedPiste', () => {
+  const base = {
+    customerName: 'Zeynep Kaya',
+    customerPhone: '+90 532 111 22 33',
+    kvkkConsent: true as const,
+    marketingConsent: false,
+    days: 3,
+    items: [{ productId: VALID_UUID, quantity: 4 }],
+  };
+
+  // Valid enabled hotelDelivery with all optional R2 fields
+  const validEnabled = leadInputSchema.safeParse({
+    ...base,
+    riderCount: 4,
+    damageProtection: true,
+    selectedPiste: 'red',
+    hotelDelivery: {
+      enabled: true,
+      hotelName: 'Sway Hotels',
+      roomOrNote: 'Room 402 · 08:15',
+      window: 'morning',
+    },
+  });
+  assert.equal(validEnabled.success, true);
+
+  // hotelDelivery enabled=true requires hotelName >= 2 chars
+  const missingHotelName = leadInputSchema.safeParse({
+    ...base,
+    hotelDelivery: { enabled: true },
+  });
+  assert.equal(missingHotelName.success, false);
+
+  const shortHotelName = leadInputSchema.safeParse({
+    ...base,
+    hotelDelivery: { enabled: true, hotelName: 'A' },
+  });
+  assert.equal(shortHotelName.success, false);
+
+  // hotelDelivery enabled=false allows omitted hotelName
+  const disabledHotel = leadInputSchema.safeParse({
+    ...base,
+    hotelDelivery: { enabled: false },
+  });
+  assert.equal(disabledHotel.success, true);
+
+  // Invalid window, selectedPiste, riderCount bounds, and TCKN still rejected
+  assert.equal(
+    leadInputSchema.safeParse({
+      ...base,
+      hotelDelivery: { enabled: true, hotelName: 'Polat', window: 'noon' },
+    }).success,
+    false
+  );
+  assert.equal(
+    leadInputSchema.safeParse({ ...base, selectedPiste: 'green' }).success,
+    false
+  );
+  for (const badRiderCount of [0, 21, 1.5]) {
+    assert.equal(
+      leadInputSchema.safeParse({ ...base, riderCount: badRiderCount }).success,
+      false
+    );
+  }
+  assert.equal(
+    leadInputSchema.safeParse({ ...base, riderCount: 20, tc_kimlik: '12345678901' }).success,
+    false
+  );
+});
+
+test('leadOperationsPatchSchema: supports status, equipmentSerialNo, depositNote, and rejects empty patches', () => {
+  assert.equal(
+    leadOperationsPatchSchema.safeParse({
+      id: VALID_UUID,
+      status: 'active',
+      equipmentSerialNo: 'HEAD-2026-042',
+      depositNote: 'Pasaport görseli kontrol edildi',
+    }).success,
+    true
+  );
+
+  assert.equal(
+    leadOperationsPatchSchema.safeParse({
+      id: VALID_UUID,
+      equipmentSerialNo: null,
+    }).success,
+    true
+  );
+
+  assert.equal(
+    leadOperationsPatchSchema.safeParse({
+      id: VALID_UUID,
+      depositNote: 'Hasarsız iade',
+    }).success,
+    true
+  );
+
+  // Reject empty patch (none of status/equipmentSerialNo/depositNote provided)
+  assert.equal(
+    leadOperationsPatchSchema.safeParse({ id: VALID_UUID }).success,
+    false
+  );
+
+  // Reject unknown fields (strict) and invalid status
+  assert.equal(
+    leadOperationsPatchSchema.safeParse({ id: VALID_UUID, status: 'active', extra: true }).success,
+    false
+  );
+  assert.equal(
+    leadOperationsPatchSchema.safeParse({ id: VALID_UUID, status: 'unknown' }).success,
+    false
+  );
+});
+
+test('referralCreateSchema: validates refCode, kind, and label', () => {
+  const valid = referralCreateSchema.safeParse({
+    refCode: 'sway_hotel-01',
+    kind: 'hotel',
+    label: 'Sway Hotels Concierge',
+  });
+  assert.equal(valid.success, true);
+
+  // Default kind is 'hotel'
+  const defaulted = referralCreateSchema.safeParse({
+    refCode: 'ig-palandoken',
+    label: 'Instagram Bio',
+  });
+  assert.equal(defaulted.success, true);
+  if (defaulted.success) {
+    assert.equal(defaulted.data.kind, 'hotel');
+  }
+
+  for (const badRef of ['../etc', 'a b', '', 'x'.repeat(65)]) {
+    assert.equal(
+      referralCreateSchema.safeParse({ refCode: badRef, kind: 'other', label: 'Partner' }).success,
+      false
+    );
+  }
+  assert.equal(
+    referralCreateSchema.safeParse({ refCode: 'valid_code', kind: 'agency', label: 'Partner' }).success,
+    false
+  );
+  assert.equal(
+    referralCreateSchema.safeParse({ refCode: 'valid_code', kind: 'hotel', label: '   ' }).success,
     false
   );
 });

@@ -1,0 +1,133 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import ReferralsPanel, { type ReferralSourceItem } from '../../islands/admin/ReferralsPanel.tsx';
+import { requireAdminSession } from '../../lib/auth.ts';
+import { getUserClient } from '../../lib/supabase.ts';
+import type { LeadRentalRecord, RefSourceRecord, RefVisitRecord } from '../../lib/types.ts';
+
+const shop = Astro.locals.shop;
+if (!shop) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const auth = await requireAdminSession(Astro.request, shop.id, {
+  allowedRoles: ['owner'],
+});
+if (!auth.session) {
+  if (auth.status !== 403) {
+    return Astro.redirect('/admin', 302);
+  }
+  Astro.response.status = 403;
+}
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+if (auth.session) {
+  for (const cookie of auth.session.setCookies) {
+    Astro.response.headers.append('Set-Cookie', cookie);
+  }
+}
+
+let initialSources: ReferralSourceItem[] = [];
+let loadError = false;
+
+if (auth.session) {
+  try {
+    const userClient = getUserClient(auth.session.accessToken);
+    const [sources, visits, leads] = await Promise.all([
+      userClient.select<RefSourceRecord>('ref_sources', {
+        eq: { shop_id: shop.id },
+        order: 'created_at.desc',
+      }),
+      userClient.select<Pick<RefVisitRecord, 'id' | 'ref_code' | 'created_at'>>('ref_visits', {
+        columns: 'id,ref_code,created_at',
+        eq: { shop_id: shop.id },
+        order: 'created_at.desc',
+        limit: 5000,
+      }),
+      userClient.select<Pick<LeadRentalRecord, 'id' | 'ref_source' | 'status' | 'estimated_total'>>(
+        'leads_rentals',
+        {
+          columns: 'id,ref_source,status,estimated_total',
+          eq: { shop_id: shop.id },
+          limit: 5000,
+        }
+      ),
+    ]);
+
+    const visitCountByCode = new Map<string, number>();
+    for (const v of visits) {
+      visitCountByCode.set(v.ref_code, (visitCountByCode.get(v.ref_code) ?? 0) + 1);
+    }
+
+    const leadStatsByCode = new Map<
+      string,
+      { leadsCount: number; activeOrReturnedCount: number; estimatedRevenue: number }
+    >();
+    for (const l of leads) {
+      if (!l.ref_source) continue;
+      const cur = leadStatsByCode.get(l.ref_source) ?? {
+        leadsCount: 0,
+        activeOrReturnedCount: 0,
+        estimatedRevenue: 0,
+      };
+      cur.leadsCount += 1;
+      if (l.status === 'active' || l.status === 'returned') {
+        cur.activeOrReturnedCount += 1;
+      }
+      if (l.status !== 'cancelled') {
+        cur.estimatedRevenue += Number(l.estimated_total) || 0;
+      }
+      leadStatsByCode.set(l.ref_source, cur);
+    }
+
+    initialSources = sources.map((src) => {
+      const ls = leadStatsByCode.get(src.ref_code);
+      return {
+        ...src,
+        visits: visitCountByCode.get(src.ref_code) ?? 0,
+        leadsCount: ls?.leadsCount ?? 0,
+        activeOrReturnedCount: ls?.activeOrReturnedCount ?? 0,
+        estimatedRevenue: Math.round((ls?.estimatedRevenue ?? 0) * 100) / 100,
+      };
+    });
+  } catch {
+    loadError = true;
+  }
+}
+
+const siteOrigin = new URL(Astro.request.url).origin;
+---
+
+<AdminLayout
+  title={`Referanslar — ${shop.name}`}
+  pageTitle="Partner Referans Takibi"
+  shop={shop}
+  activeTab="referrals"
+  role={auth.session?.role ?? 'staff'}
+>
+  {
+    !auth.session ? (
+      <div class="rounded-[var(--radius-lg)] border border-[var(--color-warning)]/40 bg-[var(--color-surface)] p-6 text-start">
+        <h2 class="font-display text-base font-bold text-[var(--color-text)]">
+          Yetki Sınırlaması (Patron)
+        </h2>
+        <p class="mt-1 text-xs text-[var(--color-muted)]">
+          Partner referans yönetimi yalnızca mağaza sahibi (owner) yetkisine sahip hesaplar için açıktır.
+        </p>
+      </div>
+    ) : loadError ? (
+      <div class="rounded-[var(--radius-lg)] border border-[var(--color-danger)]/40 bg-[var(--color-error-container)]/40 p-4 text-start text-sm text-[var(--color-on-error-container)]">
+        Referans verileri yüklenirken bir sorun oluştu. Lütfen sayfayı yenileyin.
+      </div>
+    ) : (
+      <ReferralsPanel
+        client:load
+        initialSources={initialSources}
+        siteOrigin={siteOrigin}
+        showPrices={shop.features.show_prices}
+      />
+    )
+  }
+</AdminLayout>
