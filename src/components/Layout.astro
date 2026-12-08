@@ -125,6 +125,7 @@ const localBusinessLd = !noindex && shop
     )}
   </head>
   <body class="min-h-dvh flex flex-col bg-[#06080D] text-[#F4F6FA] antialiased">
+    {!noindex && <div class="sp-scroll-progress" data-sp-scroll-progress aria-hidden="true" />}
     {!noindex && <SnowPhysicsLayer client:only="preact" />}
     {!noindex && tc?.announcementEnabled && tc?.announcementText && (
       <div class="w-full border-b border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-md py-2">

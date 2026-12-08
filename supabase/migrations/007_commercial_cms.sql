@@ -1,4 +1,40 @@
+-- up
 -- 007_commercial_cms.sql: Dynamic Packages & Spreadsheet Price Matrix for Shop Owners
+
+CREATE OR REPLACE FUNCTION public.is_shop_member(
+  p_shop_id uuid,
+  p_roles text[] DEFAULT ARRAY['owner', 'staff']
+)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.shop_users su
+    WHERE su.shop_id = p_shop_id
+      AND su.user_id = (SELECT auth.uid())
+      AND su.role = ANY(p_roles)
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_shop_member(uuid, text[]) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.is_shop_member(uuid, text[]) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.is_shop_owner(p_shop_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT public.is_shop_member(p_shop_id, ARRAY['owner']);
+$$;
+
+REVOKE ALL ON FUNCTION public.is_shop_owner(uuid) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.is_shop_owner(uuid) TO authenticated;
 
 CREATE TABLE IF NOT EXISTS public.shop_packages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -51,8 +87,8 @@ CREATE POLICY "shop_packages_member_read"
 DROP POLICY IF EXISTS "shop_packages_owner_write" ON public.shop_packages;
 CREATE POLICY "shop_packages_owner_write"
   ON public.shop_packages FOR ALL TO authenticated
-  USING (public.is_shop_owner(shop_id))
-  WITH CHECK (public.is_shop_owner(shop_id));
+  USING (public.is_shop_member(shop_id, ARRAY['owner']))
+  WITH CHECK (public.is_shop_member(shop_id, ARRAY['owner']));
 
 DROP POLICY IF EXISTS "shop_price_matrix_public_read" ON public.shop_price_matrix;
 CREATE POLICY "shop_price_matrix_public_read"
@@ -62,8 +98,8 @@ CREATE POLICY "shop_price_matrix_public_read"
 DROP POLICY IF EXISTS "shop_price_matrix_owner_write" ON public.shop_price_matrix;
 CREATE POLICY "shop_price_matrix_owner_write"
   ON public.shop_price_matrix FOR ALL TO authenticated
-  USING (public.is_shop_owner(shop_id))
-  WITH CHECK (public.is_shop_owner(shop_id));
+  USING (public.is_shop_member(shop_id, ARRAY['owner']))
+  WITH CHECK (public.is_shop_member(shop_id, ARRAY['owner']));
 
 GRANT SELECT ON public.shop_packages TO anon, authenticated;
 GRANT INSERT, UPDATE, DELETE ON public.shop_packages TO authenticated;
@@ -185,3 +221,14 @@ SELECT
 FROM public.shops s
 WHERE s.slug = 'snowpeak-palandoken'
 ON CONFLICT (shop_id) DO NOTHING;
+
+-- down:
+-- DROP POLICY IF EXISTS "shop_price_matrix_owner_write" ON public.shop_price_matrix;
+-- DROP POLICY IF EXISTS "shop_price_matrix_public_read" ON public.shop_price_matrix;
+-- DROP POLICY IF EXISTS "shop_packages_owner_write" ON public.shop_packages;
+-- DROP POLICY IF EXISTS "shop_packages_member_read" ON public.shop_packages;
+-- DROP POLICY IF EXISTS "shop_packages_public_read" ON public.shop_packages;
+-- DROP TABLE IF EXISTS public.shop_price_matrix;
+-- DROP TABLE IF EXISTS public.shop_packages;
+-- REVOKE ALL ON FUNCTION public.is_shop_owner(uuid) FROM authenticated;
+-- DROP FUNCTION IF EXISTS public.is_shop_owner(uuid);

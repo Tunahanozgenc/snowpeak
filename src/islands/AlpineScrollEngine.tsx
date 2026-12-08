@@ -93,6 +93,7 @@ export default function AlpineScrollEngine() {
     }
 
     // DOM refs for scroll choreography
+    const pageProgress = document.querySelector<HTMLElement>('[data-sp-scroll-progress]');
     const heroEl = document.querySelector<HTMLElement>('[data-sp-hero]');
     const heroBg = document.querySelector<HTMLElement>('[data-sp-hero-bg]');
     const heroRidge = document.querySelector<HTMLElement>('[data-sp-hero-ridge]');
@@ -146,6 +147,15 @@ export default function AlpineScrollEngine() {
     let frameTime = 0;
 
     const updateScrollChoreography = (scrollY: number) => {
+      if (pageProgress) {
+        const docScrollable = Math.max(
+          document.documentElement.scrollHeight - window.innerHeight,
+          1
+        );
+        const pageP = clamp(scrollY / docScrollable, 0, 1);
+        pageProgress.style.transform = `scaleX(${pageP.toFixed(4)})`;
+      }
+
       // 1. Hero multi-layer depth scrub
       if (heroEl) {
         const heroRect = heroEl.getBoundingClientRect();

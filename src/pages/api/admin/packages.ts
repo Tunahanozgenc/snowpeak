@@ -27,7 +27,7 @@ const createPkgSchema = z.object({
 });
 
 const patchPkgSchema = createPkgSchema.partial().extend({
-  id: z.string().uuid(),
+  id: z.uuid(),
 });
 
 function json(data: unknown, status: number, cookies: string[] = []): Response {
@@ -167,7 +167,7 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
   if (!auth.session) return json({ error: 'forbidden' }, auth.status);
 
   const id = new URL(request.url).searchParams.get('id')?.trim();
-  if (!id || !z.string().uuid().safeParse(id).success) {
+  if (!id || !z.uuid().safeParse(id).success) {
     return json({ error: 'invalid_id' }, 400, auth.session.setCookies);
   }
 
