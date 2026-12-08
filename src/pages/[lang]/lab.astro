@@ -1,0 +1,93 @@
+---
+import Layout from '../../components/Layout.astro';
+import AlpineWidgetKit from '../../islands/AlpineWidgetKit';
+import type { ProductRecord, ProductVariantRecord, WeatherData } from '../../lib/types';
+import { formatCurrencyTRY, parseLang, pickLocalized } from '../../lib/i18n';
+import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
+import { getAnonClient } from '../../lib/supabase';
+import { getPalandokenWeather } from '../../lib/weather';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const anon = getAnonClient();
+let products: ProductRecord[] = [];
+let variants: ProductVariantRecord[] = [];
+try {
+  [products, variants] = await Promise.all([
+    anon.select<ProductRecord>('products', {
+      eq: { shop_id: shop.id, is_available: true },
+      order: 'is_featured.desc,created_at.asc',
+    }),
+    anon.select<ProductVariantRecord>('product_variants', {
+      eq: { shop_id: shop.id },
+      order: 'size_label.asc',
+    }),
+  ]);
+} catch {
+  products = [];
+  variants = [];
+}
+
+let weather: WeatherData | null = null;
+if (shop.features.weather) {
+  try {
+    weather = await getPalandokenWeather();
+  } catch {
+    weather = null;
+  }
+}
+
+const featured =
+  products.find((p) => p.category === 'rental' && p.is_featured) ??
+  products.find((p) => p.category === 'rental') ??
+  products[0] ??
+  null;
+
+const maskedDaily = featured ? maskPriceForShop(shop, Number(featured.price_daily)) : null;
+
+const productSpec = featured
+  ? {
+      title: pickLocalized(featured.title, lang),
+      priceDaily: maskedDaily !== null ? formatCurrencyTRY(maskedDaily, lang) : '—',
+      sizes: variants
+        .filter((v) => v.product_id === featured.id)
+        .map((v) => ({ label: v.size_label, stock: v.stock_count })),
+    }
+  : null;
+
+const title =
+  lang === 'en'
+    ? `Alpine UI & Physics Lab — ${shop.name}`
+    : lang === 'ar'
+      ? `مختبر الواجهات الفيزيائية — ${shop.name}`
+      : `Alpine UI & Fizik Laboratuvarı — ${shop.name}`;
+---
+
+<Layout
+  title={title}
+  description="SnowPeak Palandöken interactive physics-driven alpine UI component system and widget kit."
+  lang={lang}
+  shop={shop}
+>
+  <AlpineWidgetKit
+    client:only="preact"
+    lang={lang}
+    shopName={shop.name}
+    tempC={weather ? Math.round(weather.tempC) : -14}
+    windSpeedMs={weather ? Number((weather.windKmh / 3.6).toFixed(1)) : 6.4}
+    powderCm={185}
+    bookingHref={shop.features.wizard ? `/${lang}/paket` : `/${lang}/urunler`}
+    catalogHref={`/${lang}/urunler`}
+    productSpec={productSpec}
+  />
+</Layout>

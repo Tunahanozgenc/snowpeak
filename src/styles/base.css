@@ -374,3 +374,145 @@ html[dir="rtl"] .sp-marquee-track {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Alpine Physics UI Kit (Snow-Capped Buttons, Frost-Melt Cards, Ski Controls)
+   ========================================================================== */
+
+@keyframes sp-snowcap-jiggle-kf {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(-2px, 1px, 0) rotate(-0.9deg); }
+  55% { transform: translate3d(2px, -1px, 0) rotate(0.8deg); }
+  80% { transform: translate3d(-1px, 0, 0) rotate(-0.3deg); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+.sp-snowcap-jiggle {
+  animation: sp-snowcap-jiggle-kf 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sp-snowcap-layer {
+  transform-origin: center bottom;
+  transition: opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sp-frost-card {
+  --mx: 50%;
+  --my: 50%;
+  --melt: 0;
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+  box-shadow: 0 20px 44px -24px rgba(5, 8, 17, 0.9), inset 0 1px 0 rgba(248, 250, 252, 0.14);
+}
+
+.sp-frost-card.is-active {
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow: 0 24px 52px -20px rgba(5, 8, 17, 0.95), 0 0 28px -10px rgba(56, 189, 248, 0.25);
+}
+
+.sp-frost-spotlight {
+  opacity: var(--melt);
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    rgba(56, 189, 248, 0.16),
+    rgba(56, 189, 248, 0.04) 45%,
+    transparent 74%
+  );
+  transition: opacity 240ms ease;
+}
+
+.sp-frost-sheen {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(248, 250, 252, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 90%, rgba(56, 189, 248, 0.1), transparent 42%);
+  -webkit-mask-image: radial-gradient(
+    190px circle at var(--mx) var(--my),
+    rgba(0, 0, 0, calc(1 - var(--melt) * 0.85)) 0%,
+    rgba(0, 0, 0, 0.92) 68%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    190px circle at var(--mx) var(--my),
+    rgba(0, 0, 0, calc(1 - var(--melt) * 0.85)) 0%,
+    rgba(0, 0, 0, 0.92) 68%,
+    #000 100%
+  );
+}
+
+.sp-frost-card--crystalline {
+  box-shadow:
+    0 20px 44px -24px rgba(5, 8, 17, 0.9),
+    inset 0 0 0 1px rgba(186, 230, 253, 0.22),
+    inset 0 0 32px rgba(56, 189, 248, 0.12);
+}
+
+@keyframes sp-trail-draw-kf {
+  0% { stroke-dashoffset: 340; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.sp-trail-path {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sp-frost-card:hover .sp-trail-path,
+.sp-trail-path.is-drawing {
+  animation: sp-trail-draw-kf 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sp-goggle-shell {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.92) 0%,
+    rgba(14, 116, 144, 0.22) 50%,
+    rgba(5, 8, 17, 0.95) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.2),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.22),
+    0 12px 28px -12px rgba(5, 8, 17, 0.9);
+}
+
+.sp-mountain-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sp-mountain-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.9));
+}
+
+.sp-mountain-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: #F8FAFC;
+  border: 2px solid #38BDF8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+}
+
+.sp-mountain-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.9));
+}
+
+.sp-mountain-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #F8FAFC;
+  border: 2px solid #38BDF8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+}

@@ -7,6 +7,8 @@ import PackageCard from '../../components/PackageCard.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
 import MapSection from '../../components/MapSection.astro';
 import AlpineScrollEngine from '../../islands/AlpineScrollEngine';
+import SnowPhysicsLayer from '../../islands/SnowPhysicsLayer';
+import SnowCapButton from '../../islands/ui/SnowCapButton';
 import HeroQuickConfigurator, {
   type ConfiguratorProduct,
   type ConfiguratorVariant,
@@ -197,7 +199,8 @@ const closingSub =
   shop={shop}
   campaigns={campaigns}
 >
-  <AlpineScrollEngine client:idle />
+  <AlpineScrollEngine client:only="preact" />
+  <SnowPhysicsLayer client:only="preact" />
 
   <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-4 sm:py-6 flex flex-col gap-10 sm:gap-14">
     <!-- 1. Apple-Style 100vh Edge-to-Edge Depth Hero -->
@@ -276,14 +279,13 @@ const closingSub =
 
           <div class="flex flex-col gap-5">
             <div class="flex flex-wrap items-center gap-3">
-              <a
+              <SnowCapButton
+                client:only="preact"
+                label={primaryCtaLabel}
                 href={primaryCtaHref}
-                data-sp-magnetic
-                class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-base font-bold sp-transition"
-              >
-                <span>{primaryCtaLabel}</span>
-                <Icon name="arrow-right" size={18} />
-              </a>
+                variant="primary"
+                icon="ski"
+              />
 
               {shop.features.wizard && (
                 <a

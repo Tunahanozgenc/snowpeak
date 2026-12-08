@@ -27,6 +27,7 @@ const navLinks = [
   { href: `/${lang}/urunler`, label: dict.navCatalog, show: Boolean(shop) },
   { href: `/${lang}/paket`, label: dict.navWizard, show: Boolean(shop && wizardEnabled) },
   { href: `/${lang}/kupon`, label: dict.navCoupons, show: Boolean(shop && couponsEnabled) },
+  { href: `/${lang}/lab`, label: lang === 'ar' ? 'المختبر' : 'Gear Lab', show: Boolean(shop) },
 ].filter((l) => l.show);
 
 const isCurrent = (href: string) => {
