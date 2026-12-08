@@ -6,6 +6,7 @@ import PisteStatusBoard from '../../components/PisteStatusBoard.astro';
 import { formatNumber, parseLang, t } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
 import { applyShopWeatherOverrides, getPalandokenWeather } from '../../lib/weather';
+import { buildShopMapLinks } from '../../lib/maps';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
 
 const lang = parseLang(Astro.params.lang);
@@ -26,12 +27,9 @@ const weather = rawWeather ? applyShopWeatherOverrides(rawWeather, shop) : null;
 const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
 const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
 const tc = shop.theme_config;
-const lat = typeof tc.latitude === 'number' ? tc.latitude : 39.8528;
-const lng = typeof tc.longitude === 'number' ? tc.longitude : 41.2836;
-const mapsUrl =
-  shop.google_maps_url && shop.google_maps_url.startsWith('https://')
-    ? shop.google_maps_url
-    : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+const { googleMapsUrl, yandexMapsUrl } = buildShopMapLinks(shop);
+const googleMapLabel = lang === 'ru' ? 'Google Карты' : lang === 'ar' ? 'خرائط جوجل' : 'Google Maps';
+const yandexMapLabel = lang === 'ru' ? 'Яндекс Карты' : lang === 'ar' ? 'خرائط ياندكس' : 'Yandex Maps';
 
 const passClientConfig = {
   lang,
@@ -115,15 +113,26 @@ const passClientConfig = {
             <Icon name="arrow-right" size={18} class="text-slate-400" />
           </a>
 
-          <a
-            href={mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
-          >
-            <span>{dict.mapDirections}</span>
-            <Icon name="map-pin" size={18} class="text-[#38BDF8]" />
-          </a>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-4 py-3.5 font-display text-xs sm:text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+            >
+              <span>{googleMapLabel}</span>
+              <Icon name="map-pin" size={16} class="text-[#38BDF8]" />
+            </a>
+            <a
+              href={yandexMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-[#0D111A] px-4 py-3.5 font-display text-xs sm:text-sm font-bold text-[#F4F6FA] hover:border-amber-300 sp-transition"
+            >
+              <span>{yandexMapLabel}</span>
+              <Icon name="map-pin" size={16} class="text-amber-300" />
+            </a>
+          </div>
 
           {waHref && (
             <a

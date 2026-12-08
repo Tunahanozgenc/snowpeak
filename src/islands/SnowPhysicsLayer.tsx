@@ -58,14 +58,13 @@ export default function SnowPhysicsLayer() {
 
     const interactive: SnowParticle[] = [];
     const ambient: AmbientFlake[] = [];
-    const roofEls = new Map<HTMLElement, { level: number; pauseUntil: number }>();
+    const regrowTimers = new WeakMap<HTMLElement, number>();
     let width = window.innerWidth;
     let height = window.innerHeight;
     let rafId = 0;
     let lastTime = performance.now();
     let lastScrollY = window.scrollY;
     let scrollBoost = 0;
-    let lastRoofPaintAt = 0;
 
     const scanRoofElements = () => {
       // 1. Explicitly strip any snow roof from header, nav, announcement regions, and headings
@@ -74,8 +73,7 @@ export default function SnowPhysicsLayer() {
       );
       for (const el of forbidden) {
         el.removeAttribute('data-sp-snow-roof');
-        el.style.removeProperty('--sp-snow-level');
-        roofEls.delete(el);
+        el.removeAttribute('data-sp-snow-state');
       }
 
       const isBlockedContext = (el: HTMLElement): boolean => {
@@ -109,27 +107,26 @@ export default function SnowPhysicsLayer() {
         }
       }
 
-      // 4. Register all valid [data-sp-snow-roof] elements
+      // 4. Register all valid [data-sp-snow-roof] elements and start GPU-smooth regrow
       const nodes = document.querySelectorAll<HTMLElement>('[data-sp-snow-roof]');
-      const present = new Set<HTMLElement>();
       for (const el of nodes) {
         if (isBlockedContext(el)) {
           el.removeAttribute('data-sp-snow-roof');
+          el.removeAttribute('data-sp-snow-state');
           continue;
         }
         const attr = el.getAttribute('data-sp-snow-roof');
         if (attr === '1') el.setAttribute('data-sp-snow-roof', 'button');
         else if (attr === 'inset') el.setAttribute('data-sp-snow-roof', 'card');
 
-        present.add(el);
-        if (!roofEls.has(el)) {
-          const initial = 0.08 + Math.random() * 0.14;
-          roofEls.set(el, { level: initial, pauseUntil: performance.now() + Math.random() * 400 });
-          el.style.setProperty('--sp-snow-level', initial.toFixed(3));
+        if (!el.hasAttribute('data-sp-snow-state')) {
+          el.setAttribute('data-sp-snow-state', 'dusting');
+          window.requestAnimationFrame(() => {
+            if (el.getAttribute('data-sp-snow-state') === 'dusting') {
+              el.setAttribute('data-sp-snow-state', 'regrowing');
+            }
+          });
         }
-      }
-      for (const existing of roofEls.keys()) {
-        if (!present.has(existing)) roofEls.delete(existing);
       }
     };
 
@@ -361,20 +358,6 @@ export default function SnowPhysicsLayer() {
 
       ctx.globalAlpha = 1;
       setActiveParticleCount(interactive.length + ambient.length);
-
-      // 3. Gradual ~6.8s corner-hugging snow accumulation (~15Hz CSS var update throttle)
-      if (now - lastRoofPaintAt >= 66) {
-        const roofDt = Math.min(now - lastRoofPaintAt, 200);
-        lastRoofPaintAt = now;
-        for (const [el, state] of roofEls.entries()) {
-          if (now < state.pauseUntil) continue;
-          if (state.level < 1) {
-            state.level = Math.min(1, state.level + roofDt / 6800);
-            el.style.setProperty('--sp-snow-level', state.level.toFixed(3));
-          }
-        }
-      }
-
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -403,11 +386,15 @@ export default function SnowPhysicsLayer() {
       const btn = target?.closest<HTMLElement>(BTN_SELECTOR);
       if (!btn) return;
 
-      const roofState = roofEls.get(btn);
-      if (roofState && roofState.level > 0.06) {
-        roofState.level = 0;
-        roofState.pauseUntil = performance.now() + 1800;
-        btn.style.setProperty('--sp-snow-level', '0');
+      if (btn.hasAttribute('data-sp-snow-roof')) {
+        btn.setAttribute('data-sp-snow-state', 'shed');
+        const prevTimer = regrowTimers.get(btn);
+        if (prevTimer) window.clearTimeout(prevTimer);
+        const timerId = window.setTimeout(() => {
+          btn.setAttribute('data-sp-snow-state', 'regrowing');
+          regrowTimers.delete(btn);
+        }, 1800);
+        regrowTimers.set(btn, timerId);
       }
 
       const now = performance.now();

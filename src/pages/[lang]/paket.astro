@@ -136,6 +136,32 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       </div>
     </section>
 
+    <!-- Transparent Rental Hours & Full-Day Policy Strip -->
+    <div class="rounded-2xl border border-[#38BDF8]/25 bg-[#0D111A]/90 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+      <div class="flex items-center gap-2 font-mono font-semibold text-[#38BDF8]">
+        <span>08:30 – 20:00</span>
+        <span class="text-slate-500">·</span>
+        <span>
+          {lang === 'en'
+            ? 'Full-day coverage including night skiing return'
+            : lang === 'ru'
+              ? 'Полный день, включая возврат после ночного катания'
+              : lang === 'ar'
+                ? 'تغطية يوم كامل شاملة التزلج الليلي'
+                : 'Gece kayağı dönüşü dahil tam gün kiralama'}
+        </span>
+      </div>
+      <span class="font-mono text-[11px] text-slate-400">
+        {lang === 'en'
+          ? 'Free same-day size swap · 45°C ozone sanitization'
+          : lang === 'ru'
+            ? 'Бесплатная замена размера в течение дня · Озон 45°C'
+            : lang === 'ar'
+              ? 'تبديل مجاني للمقاس بنفس اليوم · تعقيم بالأوزون 45°C'
+              : 'Gün içi ücretsiz beden değişimi · 45°C ozon hijyen'}
+      </span>
+    </div>
+
     <PackageWizard
       client:load
       lang={lang}

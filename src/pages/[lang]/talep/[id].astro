@@ -21,6 +21,7 @@ import { verifyLeadToken } from '../../../lib/auth';
 import { buildQrCells, renderQrSvg } from '../../../lib/qr';
 import { getServiceClient } from '../../../lib/supabase';
 import { calculateAlpineSizing } from '../../../lib/sizing';
+import { buildShopMapLinks } from '../../../lib/maps';
 import { buildWhatsAppBookingUrl } from '../../../lib/whatsapp';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,6 +60,9 @@ if (!lead) {
 }
 
 const dict = t(lang);
+const { googleMapsUrl, yandexMapsUrl } = buildShopMapLinks(shop);
+const googleMapLabel = lang === 'ru' ? 'Google Карты' : lang === 'ar' ? 'خرائط جوجل' : 'Google Maps';
+const yandexMapLabel = lang === 'ru' ? 'Яндекс Карты' : lang === 'ar' ? 'خرائط ياندكس' : 'Yandex Maps';
 const showPrices = shop.features.show_prices;
 const maskedTotal = maskPriceForShop(shop, Number(lead.estimated_total));
 
@@ -299,6 +303,27 @@ const passRecordJson = JSON.stringify(passRecord);
         >
           <span>{dict.offlinePassTitle}</span>
           <Icon name="arrow-right" size={15} class="text-[#38BDF8]" />
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <a
+          href={googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-[#06080D] px-4 text-xs font-bold text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
+        >
+          <Icon name="map-pin" size={14} class="text-[#38BDF8]" />
+          <span>{googleMapLabel}</span>
+        </a>
+        <a
+          href={yandexMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-amber-400/25 bg-[#06080D] px-4 text-xs font-bold text-[#F4F6FA] hover:border-amber-300 sp-transition"
+        >
+          <Icon name="map-pin" size={14} class="text-amber-300" />
+          <span>{yandexMapLabel}</span>
         </a>
       </div>
     </section>

@@ -5,7 +5,7 @@ import SnowCapButton from '../../islands/ui/SnowCapButton';
 import type { CampaignRecord } from '../../lib/types';
 import { formatCurrencyTRY, formatNumber, parseLang } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
-import { getActiveInstructors, INSTRUCTOR_DISCIPLINE_LABELS, pickInstructorBio } from '../../lib/instructors';
+import { getActiveInstructors, INSTRUCTOR_DISCIPLINE_LABELS, localizeCertification, pickInstructorBio } from '../../lib/instructors';
 import { getAnonClient } from '../../lib/supabase';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
 
@@ -52,7 +52,8 @@ const copy = {
     sub: 'Palandöken pistlerinde seviyenize uygun birebir veya grup dersleri için doğrudan eğitmenlerimizle planlama yapın.',
     exp: 'yıl deneyim',
     hourly: 'Saatlik',
-    waBook: 'WhatsApp ile Ders Planla',
+    waBook: 'Özel Ders Planla',
+    waCombo: 'Ders + Ekipman Paketi Sor',
     call: 'Ara',
     emptyTitle: 'Eğitmen Profilleri Hazırlanıyor',
     emptySub: 'Özel kayak ve snowboard dersi planlamak için mağaza WhatsApp hattımızdan doğrudan bilgi alabilirsiniz.',
@@ -64,7 +65,8 @@ const copy = {
     sub: 'Book private or small-group lessons tailored to your level on Palandöken slopes.',
     exp: 'yrs exp.',
     hourly: 'Hourly',
-    waBook: 'Book Lesson via WhatsApp',
+    waBook: 'Book Private Lesson',
+    waCombo: 'Ask Lesson + Gear Package',
     call: 'Call',
     emptyTitle: 'Instructor Profiles Updating',
     emptySub: 'Reach out directly via our shop WhatsApp line to schedule a certified private lesson.',
@@ -76,7 +78,8 @@ const copy = {
     sub: 'Индивидуальные и групповые занятия на трассах Паландёкена под ваш уровень катания.',
     exp: 'лет опыта',
     hourly: 'В час',
-    waBook: 'Записаться в WhatsApp',
+    waBook: 'Индивидуальный урок',
+    waCombo: 'Урок + прокат комплекта',
     call: 'Позвонить',
     emptyTitle: 'Профили инструкторов обновляются',
     emptySub: 'Напишите нам в WhatsApp проката, чтобы согласовать удобное время для урока на склоне.',
@@ -88,7 +91,8 @@ const copy = {
     sub: 'احجز دروساً فردية أو جماعية مخصصة لمستواك على منحدرات بالاندوكن.',
     exp: 'سنوات خبرة',
     hourly: 'بالساعة',
-    waBook: 'احجز عبر واتساب',
+    waBook: 'احجز درساً خاصاً',
+    waCombo: 'باقة درس + معدات',
     call: 'اتصال',
     emptyTitle: 'جاري تحديث ملفات المدربين',
     emptySub: 'تواصل معنا مباشرة عبر واتساب المتجر لتنسيق حصة تدريبية خاصة على المنحدر.',
@@ -152,6 +156,9 @@ const copy = {
           const waHref = waDigits
             ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`${shop.name} — ${inst.full_name} (${discLabel})`)}`
             : null;
+          const waComboHref = waDigits
+            ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`${shop.name} — ${inst.full_name} (${discLabel}) + ${copy.waCombo}`)}`
+            : null;
           const telHref = inst.phone ? `tel:${inst.phone.replace(/[^\d+]/g, '')}` : null;
 
           return (
@@ -193,7 +200,7 @@ const copy = {
 
                   {inst.certification && (
                     <p class="font-mono text-[11px] font-semibold text-[#38BDF8]">
-                      {inst.certification}
+                      {localizeCertification(inst.certification, lang)}
                     </p>
                   )}
 
@@ -225,29 +232,43 @@ const copy = {
                   </div>
                 )}
 
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-col gap-2">
                   {waHref && (
                     <a
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-sp-snow-roof="1"
-                      class="sp-snow-btn flex-1 inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-bold text-[#F4F6FA]"
+                      data-sp-snow-roof="button"
+                      class="sp-snow-btn w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-bold text-[#F4F6FA]"
                     >
                       <Icon name="message" size={14} class="text-[#38BDF8]" />
                       <span>{copy.waBook}</span>
                     </a>
                   )}
-                  {telHref && (
-                    <a
-                      href={telHref}
-                      data-sp-snow-roof="1"
-                      class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-4 text-xs font-bold text-slate-200"
-                    >
-                      <Icon name="phone" size={14} class="text-[#38BDF8]" />
-                      <span>{copy.call}</span>
-                    </a>
-                  )}
+                  <div class="flex flex-wrap gap-2">
+                    {waComboHref && (
+                      <a
+                        href={waComboHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-sp-snow-roof="button"
+                        class="sp-snow-btn flex-1 inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-3 text-xs font-semibold text-slate-200 hover:border-[#38BDF8]/50"
+                      >
+                        <Icon name="ski" size={14} class="text-[#38BDF8]" />
+                        <span>{copy.waCombo}</span>
+                      </a>
+                    )}
+                    {telHref && (
+                      <a
+                        href={telHref}
+                        data-sp-snow-roof="button"
+                        class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-4 text-xs font-bold text-slate-200"
+                      >
+                        <Icon name="phone" size={14} class="text-[#38BDF8]" />
+                        <span>{copy.call}</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </article>

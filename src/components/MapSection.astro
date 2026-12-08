@@ -1,6 +1,7 @@
 ---
 import type { Lang, ShopPublic } from '../lib/types';
 import { t } from '../lib/i18n';
+import { buildShopMapLinks } from '../lib/maps';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -10,10 +11,19 @@ interface Props {
 
 const { shop, lang } = Astro.props;
 const dict = t(lang);
-
-const rawUrl = shop.google_maps_url?.trim() ?? '';
-const safeMapsUrl =
-  rawUrl.startsWith('https://') || rawUrl.startsWith('http://') ? rawUrl : null;
+const { googleMapsUrl, yandexMapsUrl } = buildShopMapLinks(shop);
+const yandexLabel =
+  lang === 'ru'
+    ? 'Яндекс Карты'
+    : lang === 'ar'
+      ? 'خرائط ياندكس'
+      : 'Yandex Maps';
+const googleLabel =
+  lang === 'ru'
+    ? 'Google Карты'
+    : lang === 'ar'
+      ? 'خرائط جوجل'
+      : 'Google Maps';
 ---
 
 <section
@@ -32,24 +42,27 @@ const safeMapsUrl =
       <p class="text-sm text-[var(--color-muted)]">{dict.trustNearSlope}</p>
     </div>
 
-    <div>
-      {safeMapsUrl ? (
-        <a
-          href={safeMapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
-        >
-          <Icon name="map-pin" size={17} class="text-[var(--color-accent)]" />
-          <span>{dict.mapDirections}</span>
-          <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
-        </a>
-      ) : (
-        <span class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] px-4 text-xs text-[var(--color-muted)]">
-          <Icon name="map-pin" size={16} class="text-[var(--color-accent)]" />
-          <span>{dict.mapPending}</span>
-        </span>
-      )}
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href={googleMapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sp-frost-btn inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+      >
+        <Icon name="map-pin" size={16} class="text-[var(--color-accent)]" />
+        <span>{googleLabel}</span>
+        <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
+      </a>
+      <a
+        href={yandexMapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sp-frost-btn inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[#06080D] border border-amber-400/35 px-4 text-sm font-semibold text-[#F4F6FA] hover:border-amber-300 sp-transition"
+      >
+        <Icon name="map-pin" size={16} class="text-amber-300" />
+        <span>{yandexLabel}</span>
+        <Icon name="external-link" size={14} class="text-slate-400" />
+      </a>
     </div>
   </div>
 

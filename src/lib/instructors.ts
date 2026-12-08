@@ -50,6 +50,34 @@ export function pickInstructorBio(rec: ShopInstructorRecord, lang: Lang): string
   return (map[lang] || rec.bio_tr || rec.bio_en || rec.bio_ru || rec.bio_ar || '').trim();
 }
 
+export function localizeCertification(cert: string | null | undefined, lang: Lang): string {
+  if (!cert) return '';
+  const clean = cert.trim();
+  if (lang === 'tr') return clean;
+  if (clean === 'TDF 3. Kademe Kayak Eğitmeni') {
+    return lang === 'en'
+      ? 'TDF Level 3 Alpine Ski Coach'
+      : lang === 'ru'
+        ? 'TDF 3-я категория · Горные лыжи'
+        : 'مدرب تزلج معتمد TDF المستوى 3';
+  }
+  if (clean === 'TDF 2. Kademe Snowboard & Freeride') {
+    return lang === 'en'
+      ? 'TDF Level 2 Snowboard & Freeride'
+      : lang === 'ru'
+        ? 'TDF 2-я категория · Сноуборд и фрирайд'
+        : 'مدرب سنوبورد معتمد TDF المستوى 2';
+  }
+  if (clean === 'TDF 2. Kademe Çocuk & Başlangıç') {
+    return lang === 'en'
+      ? 'TDF Level 2 Kids & Beginner Coach'
+      : lang === 'ru'
+        ? 'TDF 2-я категория · Дети и новички'
+        : 'مدرب أطفال ومبتدئين TDF المستوى 2';
+  }
+  return clean;
+}
+
 export const INSTRUCTOR_DISCIPLINE_LABELS: Record<InstructorDiscipline, Record<Lang, string>> = {
   ski: {
     tr: 'Kayak Eğitmeni',

@@ -17,7 +17,8 @@ const dict = t(lang);
 const shopName = shop ? sanitizeText(shop.name) || 'SnowPeak' : 'SnowPeak';
 const arabicEnabled = shop?.features.arabic ?? false;
 const wizardEnabled = shop?.features.wizard ?? false;
-const couponsEnabled = shop?.features.coupons ?? false;
+const couponsEnabled = false;
+void couponsEnabled;
 
 const rawLogo = shop?.logo_url?.trim() ?? '';
 const safeLogoUrl =
@@ -28,7 +29,6 @@ const navLinks = [
   { href: `/${lang}/urunler`, label: dict.navCatalog, show: Boolean(shop) },
   { href: `/${lang}/fiyatlar`, label: dict.navPriceList, show: Boolean(shop) },
   { href: `/${lang}/egitmenler`, label: dict.navInstructors, show: Boolean(shop) },
-  { href: `/${lang}/kupon`, label: dict.navCoupons, show: Boolean(shop && couponsEnabled) },
   { href: `/${lang}/#iletisim`, label: dict.navContact, show: Boolean(shop) },
 ].filter((l) => l.show);
 
