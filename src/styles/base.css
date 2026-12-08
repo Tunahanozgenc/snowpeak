@@ -1,0 +1,6 @@
+/*
+ * Tailwind CSS kuralı (AGENTS.md):
+ * SADECE logical sınıflar kullanın: ms-, me-, ps-, pe-, text-start, text-end
+ * YASAK: ml-, mr-, pl-, pr-, text-left, text-right
+ */
+@import "tailwindcss";
