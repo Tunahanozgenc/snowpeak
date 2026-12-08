@@ -38,7 +38,7 @@ const isCurrent = (href: string) => {
 };
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-[var(--color-border)]/60 bg-[var(--color-surface)]/95 backdrop-blur-md">
+<header class="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#050811]/85 backdrop-blur-xl shadow-[0_10px_30px_-15px_rgba(5,8,17,0.95)]">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
     <a
       href={`/${lang}/`}
@@ -65,8 +65,8 @@ const isCurrent = (href: string) => {
             aria-current={active ? 'page' : undefined}
             class={`inline-flex items-center min-h-11 rounded-xl px-4 text-sm font-medium sp-transition ${
               active
-                ? 'bg-[var(--color-surface-elevated)] text-[var(--color-accent)] font-semibold'
-                : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]'
+                ? 'border border-[#38BDF8]/40 bg-[#0F172A]/90 text-[#38BDF8] font-semibold shadow-[0_0_16px_rgba(56,189,248,0.16)]'
+                : 'text-slate-300 hover:bg-white/[0.05] hover:text-[#F8FAFC]'
             }`}
           >
             {link.label}

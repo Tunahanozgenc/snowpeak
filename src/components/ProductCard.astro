@@ -25,6 +25,7 @@ const wizardHref = `/${lang}/paket?product=${product.id}`;
 const totalStock = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
 const hasVariants = variants.length > 0;
 const inStock = hasVariants ? totalStock > 0 : product.is_available;
+const stockRatio = hasVariants ? Math.min(100, Math.max(12, Math.round((totalStock / Math.max(variants.length * 4, 1)) * 100))) : inStock ? 85 : 0;
 const primaryImage = resolveProductImages(product).images[0];
 
 const categoryLabel =
@@ -42,22 +43,38 @@ const categoryIcon =
       : 'ski';
 ---
 
-<article class="group sp-glass-card sp-card-hover overflow-hidden rounded-2xl border border-[var(--color-border)]/70 flex flex-col justify-between sp-transition">
-  <div>
-    <a href={detailHref} class="relative block aspect-[16/10] w-full overflow-hidden bg-[var(--color-bg)]">
+<article class="group sp-showroom-card relative overflow-hidden rounded-3xl border border-white/10 flex flex-col justify-between">
+  {/* Subtle topographic contour lines */}
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 360 220"
+    preserveAspectRatio="none"
+    class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]"
+  >
+    <path d="M-10,180 Q95,120 185,150 T370,115" fill="none" stroke="#38BDF8" stroke-width="1" />
+    <path d="M-10,120 Q110,55 210,90 T370,55" fill="none" stroke="#F8FAFC" stroke-width="0.9" />
+  </svg>
+
+  <div class="relative z-10">
+    <a href={detailHref} class="relative block aspect-[16/10] w-full overflow-hidden bg-[#050811]">
+      {/* Studio rim spotlight behind hardware */}
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.18),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
+      />
       <img
         src={primaryImage}
         alt={title}
-        class="h-full w-full object-cover group-hover:scale-105 sp-transition"
+        class="relative z-10 h-full w-full object-cover group-hover:scale-105 sp-transition"
         loading="lazy"
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-transparent to-transparent"
+        class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0A101F] via-transparent to-transparent"
       />
-      <div class="absolute top-3 start-3 end-3 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-bg)]/85 border border-[var(--color-border)]/60 px-2.5 py-1 text-xs font-semibold text-[var(--color-accent)] backdrop-blur-sm">
-          <Icon name={categoryIcon} size={14} />
+      <div class="absolute top-3 start-3 end-3 z-20 flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#050811]/85 border border-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] backdrop-blur-md">
+          <Icon name={categoryIcon} size={13} />
           <span>{categoryLabel}</span>
         </span>
         <StatusBadge
@@ -68,17 +85,33 @@ const categoryIcon =
       </div>
     </a>
 
-    <div class="p-5 flex flex-col gap-3">
-      <h3 class="font-display text-xl font-extrabold text-[var(--color-text)]">
-        <a href={detailHref} class="hover:text-[var(--color-accent)] sp-transition">
+    <div class="p-5 sm:p-6 flex flex-col gap-3.5">
+      <h3 class="font-display text-xl font-extrabold tracking-tight text-[#F8FAFC]">
+        <a href={detailHref} class="hover:text-[#38BDF8] sp-transition">
           {title}
         </a>
       </h3>
 
       {description && (
-        <p class="text-sm text-[var(--color-muted)] line-clamp-2 leading-relaxed">
+        <p class="text-sm text-slate-400 line-clamp-2 leading-relaxed">
           {description}
         </p>
+      )}
+
+      {/* Telemetry Stock Bar */}
+      {hasVariants && (
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400">
+            <span class="uppercase tracking-wider">{dict.inStock}</span>
+            <span class="text-[#38BDF8] font-semibold">{formatNumber(totalStock, lang)} units</span>
+          </div>
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              class="h-full rounded-full bg-gradient-to-r from-[#38BDF8]/70 to-[#38BDF8]"
+              style={`width:${stockRatio}%`}
+            />
+          </div>
+        </div>
       )}
 
       {hasVariants && (
@@ -92,7 +125,7 @@ const categoryIcon =
                 class="sp-size-chip sp-transition"
               >
                 <span>{variant.size_label}</span>
-                <span class="rounded-md bg-[var(--color-accent)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--color-accent)]">
+                <span class="rounded-md bg-[#38BDF8]/15 px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#38BDF8]">
                   {formatNumber(variant.stock_count, lang)}
                 </span>
               </a>
@@ -107,17 +140,17 @@ const categoryIcon =
     </div>
   </div>
 
-  <div class="px-5 pb-5 flex flex-col gap-3 border-t border-[var(--color-border)]/40 pt-3.5">
+  <div class="relative z-10 px-5 sm:px-6 pb-5 sm:pb-6 flex flex-col gap-3.5 border-t border-white/10 pt-4">
     <div class="flex items-baseline justify-between gap-2">
       {showPrices ? (
-        <div class="flex items-baseline gap-1">
-          <span class="font-display text-2xl font-extrabold text-[var(--color-accent)]">
+        <div class="flex items-baseline gap-1.5">
+          <span class="font-display text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
             {formatCurrencyTRY(Number(product.price_daily), lang)}
           </span>
-          <span class="text-xs text-[var(--color-muted)]">{dict.perDay}</span>
+          <span class="text-xs font-medium text-slate-400">{dict.perDay}</span>
         </div>
       ) : (
-        <span class="text-xs font-medium text-[var(--color-muted)]">
+        <span class="text-xs font-medium text-slate-400">
           {dict.priceOnRequest}
         </span>
       )}
@@ -126,14 +159,14 @@ const categoryIcon =
     <div class="flex flex-wrap items-center gap-2.5">
       <a
         href={detailHref}
-        class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+        class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#050811]/80 px-4 text-xs font-bold tracking-wide uppercase text-[#F8FAFC] hover:border-[#38BDF8]/60 hover:text-[#38BDF8] sp-transition"
       >
         <span>{dict.viewDetails}</span>
       </a>
       {wizardEnabled && product.category !== 'sale' && inStock && (
         <a
           href={wizardHref}
-          class="sp-cta-glow inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl px-3.5 text-xs font-bold sp-transition"
+          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/60 bg-gradient-to-b from-[#111C33] to-[#050811] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F8FAFC] shadow-[0_0_20px_rgba(56,189,248,0.18)] hover:border-[#38BDF8] sp-transition"
         >
           <span>{dict.selectInWizard}</span>
           <Icon name="arrow-right" size={14} />

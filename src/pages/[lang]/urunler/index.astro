@@ -1,7 +1,7 @@
 ---
 import Layout from '../../../components/Layout.astro';
 import ProductCard from '../../../components/ProductCard.astro';
-import Icon from '../../../components/Icon.astro';
+import SnowCapButton from '../../../islands/ui/SnowCapButton';
 import type {
   CampaignRecord,
   ProductCategory,
@@ -82,39 +82,66 @@ const filterTabs: Array<{ key: ProductCategory | 'all'; label: string; href: str
   shop={shop}
   campaigns={campaigns}
 >
-  <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8 flex flex-col gap-6">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="flex flex-col gap-1.5">
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
-          {dict.navCatalog}
-        </h1>
-        {shop.features.show_prices && (
-          <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
+  <div class="relative mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-8">
+    <!-- Atmospheric Alpine Showroom Sub-Hero -->
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A101F]/85 backdrop-blur-xl p-6 sm:p-9 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 600 200"
+        preserveAspectRatio="none"
+        class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
+      >
+        <path d="M-20,165 Q140,95 295,135 T620,85" fill="none" stroke="#38BDF8" stroke-width="1.2" />
+        <path d="M-20,120 Q165,45 320,88 T620,42" fill="none" stroke="#F8FAFC" stroke-width="0.9" />
+      </svg>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 end-10 h-56 w-56 rounded-full bg-[#38BDF8]/12 blur-3xl"
+      />
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#050811]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#38BDF8]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
+            <span>3,176M PEAK · PALANDÖKEN GEAR LAB</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F8FAFC]">
+            {dict.navCatalog}
+          </h1>
+          {shop.features.show_prices && (
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">{dict.demoDisclaimer}</p>
+          )}
+        </div>
+
+        {shop.features.wizard && (
+          <div class="self-start lg:self-end shrink-0 pt-2">
+            <SnowCapButton
+              client:only="preact"
+              label={dict.heroCta}
+              href={`/${lang}/paket`}
+              variant="primary"
+              icon="ski"
+            />
+          </div>
         )}
       </div>
+    </section>
 
-      {shop.features.wizard && (
-        <a
-          href={`/${lang}/paket`}
-          class="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-cta)] px-5 font-display text-sm font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition self-start sm:self-auto"
-        >
-          <span>{dict.heroCta}</span>
-          <Icon name="arrow-right" size={16} />
-        </a>
-      )}
-    </div>
-
-    <nav aria-label={dict.categoriesTitle} class="flex flex-wrap items-center gap-2">
+    <!-- Ski-Goggle Frosted Segmented Category Filters -->
+    <nav
+      aria-label={dict.categoriesTitle}
+      class="sp-goggle-shell flex flex-wrap items-center gap-2 rounded-2xl border border-[#38BDF8]/25 p-2"
+    >
       {filterTabs.map((tab) => {
         const active = tab.key === activeCategory;
         return (
           <a
             href={tab.href}
             aria-current={active ? 'page' : undefined}
-            class={`inline-flex items-center justify-center min-h-11 rounded-xl px-4 text-sm font-semibold sp-transition ${
+            class={`inline-flex flex-1 sm:flex-initial items-center justify-center min-h-11 rounded-xl px-5 text-xs sm:text-sm font-bold tracking-wide sp-transition ${
               active
-                ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)]'
-                : 'border border-[var(--color-border)]/60 bg-[var(--color-surface)] text-[var(--color-muted)] hover:text-[var(--color-text)] hover:border-[var(--color-accent)]/50'
+                ? 'border border-[#38BDF8]/65 bg-[#38BDF8]/20 text-[#F8FAFC] shadow-[0_0_20px_rgba(56,189,248,0.25)]'
+                : 'text-slate-400 hover:bg-white/[0.04] hover:text-[#F8FAFC]'
             }`}
           >
             {tab.label}

@@ -5,6 +5,8 @@ export interface SnowCapButtonProps {
   label?: string;
   href?: string;
   onClick?: () => void;
+  type?: 'button' | 'submit';
+  disabled?: boolean;
   variant?: 'primary' | 'secondary' | 'icon';
   icon?: 'ski' | 'snowflake' | 'compass' | 'bolt';
   className?: string;
@@ -93,6 +95,8 @@ export default function SnowCapButton({
   label = '',
   href,
   onClick,
+  type = 'button',
+  disabled = false,
   variant = 'primary',
   icon = 'snowflake',
   className = '',
@@ -129,6 +133,7 @@ export default function SnowCapButton({
   }, []);
 
   const shedSnow = (swipeVx: number) => {
+    if (disabled) return;
     const el = elRef.current;
     if (!el || !snowIntact) return;
     const rect = el.getBoundingClientRect();
@@ -164,6 +169,7 @@ export default function SnowCapButton({
   };
 
   const handleClick = (e: MouseEvent) => {
+    if (disabled) return;
     const el = elRef.current;
     const rect = el?.getBoundingClientRect();
     const cx = e.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
@@ -175,52 +181,70 @@ export default function SnowCapButton({
       scheduleRegrow();
     }
 
-    triggerPowderBurst({ x: cx, y: cy, count: 22 });
+    triggerPowderBurst({ x: cx, y: cy, count: 24 });
     onClick?.();
   };
 
   const baseClasses =
     variant === 'icon'
-      ? 'relative inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-300/35 bg-[#0F172A]/85 text-[#F8FAFC] backdrop-blur-xl shadow-[0_8px_24px_rgba(5,8,17,0.7),inset_0_1px_0_rgba(248,250,252,0.22)]'
+      ? 'group relative inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-300/35 bg-gradient-to-b from-[#0F172A]/95 to-[#050811]/95 text-[#F8FAFC] backdrop-blur-xl shadow-[0_10px_28px_rgba(5,8,17,0.8),inset_0_1px_0_rgba(255,255,255,0.2)]'
       : variant === 'secondary'
-        ? 'relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-sky-300/30 bg-[#0F172A]/75 px-6 py-3 text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-[#F8FAFC] backdrop-blur-xl shadow-[0_10px_28px_rgba(5,8,17,0.65),inset_0_1px_0_rgba(56,189,248,0.25)]'
-        : 'relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#0F172A]/95 to-[#050811]/95 px-7 py-3.5 text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-[#F8FAFC] backdrop-blur-xl shadow-[0_14px_34px_rgba(5,8,17,0.85),0_0_24px_rgba(56,189,248,0.18),inset_0_1px_0_rgba(248,250,252,0.35)]';
+        ? 'group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/15 bg-gradient-to-b from-[#0F172A]/85 to-[#050811]/90 px-6 py-3 text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-[#F8FAFC] backdrop-blur-xl shadow-[0_12px_30px_rgba(5,8,17,0.7),inset_0_1px_0_rgba(255,255,255,0.16)]'
+        : 'group relative inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-[#38BDF8]/60 bg-gradient-to-b from-[#111C33]/95 via-[#0A101F]/95 to-[#050811]/95 px-7 py-3.5 text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-[#F8FAFC] backdrop-blur-xl shadow-[0_16px_38px_rgba(5,8,17,0.9),0_0_28px_rgba(56,189,248,0.22),inset_0_1px_0_rgba(255,255,255,0.24)]';
 
-  const interactiveClasses =
-    'select-none cursor-pointer transition-transform duration-150 ease-out active:scale-[0.96] hover:border-[#38BDF8]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]';
+  const interactiveClasses = disabled
+    ? 'opacity-50 cursor-not-allowed'
+    : 'select-none cursor-pointer transition-transform duration-150 ease-out active:scale-[0.96] hover:border-[#38BDF8]/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]';
 
   const combinedClass = `${baseClasses} ${interactiveClasses} ${jiggling ? 'sp-snowcap-jiggle' : ''} ${className}`;
 
   const snowCapOverlay = (
     <>
+      {/* Diagonal specular sheen sweep */}
       <span
         aria-hidden="true"
-        class={`pointer-events-none absolute -top-[7px] inset-x-3 h-[13px] overflow-visible sp-snowcap-layer ${
+        class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+      >
+        <span class="sp-btn-sheen" />
+      </span>
+
+      {/* Multi-layered sculpted alpine snow drift */}
+      <span
+        aria-hidden="true"
+        class={`pointer-events-none absolute -top-[8px] inset-x-1.5 h-[16px] overflow-visible sp-snowcap-layer ${
           snowIntact ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 -translate-y-1'
         }`}
       >
         <svg
-          viewBox="0 0 180 18"
+          viewBox="0 0 200 22"
           preserveAspectRatio="none"
-          class="h-full w-full drop-shadow-[0_2px_6px_rgba(56,189,248,0.45)]"
+          class="h-full w-full drop-shadow-[0_3px_8px_rgba(56,189,248,0.45)]"
         >
+          {/* Ice-blue ambient shadow underside */}
           <path
-            d="M4,9 C18,1 38,2 56,5 C74,8 92,0 118,4 C138,7 156,1 176,8 L173,12 C158,15 148,10 132,12 C116,14 102,9 84,12 C64,15 46,9 26,12 C14,13 8,11 4,9 Z"
-            fill="#F8FAFC"
-            fill-opacity={variant === 'secondary' ? '0.78' : '0.96'}
+            d="M3,12 C18,3 42,4 64,7 C86,10 108,2 134,5 C158,8 178,3 197,11 L195,16 C182,19 170,13 152,15 C134,17 118,12 96,15 C74,18 52,12 30,15 C18,16 10,15 3,12 Z"
+            fill="#BAE6FD"
+            fill-opacity={variant === 'secondary' ? '0.45' : '0.72'}
           />
+          {/* Crisp glacier white upper drift */}
           <path
-            d="M12,11 C38,14 68,10 96,12 C126,14 148,11 168,11"
+            d="M4,10 C20,2 44,3 66,6 C88,9 110,1 136,4 C159,7 179,2 196,10 L193,13 C179,15 168,10 150,12 C132,14 116,9 94,12 C72,15 50,10 28,13 C16,14 10,12 4,10 Z"
+            fill="#FFFFFF"
+            fill-opacity={variant === 'secondary' ? '0.82' : '0.98'}
+          />
+          {/* Crystalline rim highlight */}
+          <path
+            d="M16,12 C45,15 76,11 106,13 C136,15 162,12 184,12"
             fill="none"
             stroke="#38BDF8"
-            stroke-opacity="0.55"
-            stroke-width="1.2"
+            stroke-opacity="0.65"
+            stroke-width="1.1"
           />
         </svg>
       </span>
       <span
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/70 to-transparent"
+        class="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/75 to-transparent"
       />
     </>
   );
@@ -238,7 +262,7 @@ export default function SnowCapButton({
       >
         {snowCapOverlay}
         <MicroIcon name={icon} />
-        {variant !== 'icon' && <span>{label}</span>}
+        {variant !== 'icon' && <span class="relative z-10">{label}</span>}
       </a>
     );
   }
@@ -246,7 +270,8 @@ export default function SnowCapButton({
   return (
     <button
       ref={elRef as { current: HTMLButtonElement | null }}
-      type="button"
+      type={type}
+      disabled={disabled}
       aria-label={ariaLabel || label}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
@@ -255,7 +280,7 @@ export default function SnowCapButton({
     >
       {snowCapOverlay}
       <MicroIcon name={icon} />
-      {variant !== 'icon' && <span>{label}</span>}
+      {variant !== 'icon' && <span class="relative z-10">{label}</span>}
     </button>
   );
 }

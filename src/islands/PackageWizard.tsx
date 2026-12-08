@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Lang, ProductCategory } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
 import { calculateRentalTotal } from '../lib/pricing';
+import { triggerSnowPuff } from '../lib/snowPhysics';
 import Icon from './Icon';
+import FrostMeltCard from './ui/FrostMeltCard';
+import SnowCapButton from './ui/SnowCapButton';
 
 export interface WizardProductItem {
   id: string;
@@ -569,59 +572,81 @@ export default function PackageWizard({
                 const selected = product.id === primaryProductId;
                 const isBoard = product.title.toLowerCase().includes('board');
                 return (
-                  <button
+                  <FrostMeltCard
                     key={product.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setPrimaryProductId(product.id)}
-                    class={`relative text-start sp-glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 min-h-36 sp-transition ${
+                    featured={selected || product.isFeatured}
+                    snowDusted={product.isFeatured}
+                    topoLines
+                    className={`!p-0 ${
                       selected
-                        ? 'border-2 border-[var(--color-accent)] shadow-md'
-                        : 'border border-[var(--color-border)]/70 hover:border-[var(--color-outline)]'
+                        ? 'ring-1 ring-[#38BDF8]/70'
+                        : ''
                     }`}
                   >
-                    <div class="flex items-start justify-between gap-3 w-full">
-                      <div
-                        class={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
-                          selected
-                            ? 'bg-[var(--color-accent)]/20 text-[var(--color-accent)]'
-                            : 'bg-[var(--color-surface-low)] text-[var(--color-muted)]'
-                        }`}
-                      >
-                        <Icon name={isBoard ? 'snowboard' : 'ski'} size={22} />
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={(e) => {
+                        setPrimaryProductId(product.id);
+                        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                        triggerSnowPuff({
+                          x: rect.left + rect.width / 2,
+                          y: rect.top + 14,
+                          count: 6,
+                        });
+                      }}
+                      class="relative w-full h-full text-start p-5 sm:p-6 flex flex-col justify-between gap-4 min-h-40 cursor-pointer"
+                    >
+                      <div class="flex items-start justify-between gap-3 w-full">
+                        <div
+                          class={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 border ${
+                            selected
+                              ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]'
+                              : 'border-white/10 bg-[#050811]/80 text-slate-400'
+                          }`}
+                        >
+                          <Icon name={isBoard ? 'snowboard' : 'ski'} size={22} />
+                        </div>
+                        <div class="flex items-center gap-2">
+                          {product.isFeatured && (
+                            <span class="rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase text-[#38BDF8]">
+                              PRO PICK
+                            </span>
+                          )}
+                          {selected && (
+                            <span class="inline-flex items-center gap-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/50 px-2.5 py-1 text-xs font-semibold text-[#38BDF8]">
+                              <Icon name="check" size={14} />
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      {selected && (
-                        <span class="inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--color-accent)]">
-                          <Icon name="check" size={14} />
-                        </span>
-                      )}
-                    </div>
 
-                    <div class="flex flex-col gap-1">
-                      <h3 class="font-display text-lg font-bold text-[var(--color-text)]">
-                        {product.title}
-                      </h3>
-                      {product.description && (
-                        <p class="text-sm text-[var(--color-muted)] leading-snug">
-                          {product.description}
-                        </p>
-                      )}
-                    </div>
+                      <div class="flex flex-col gap-1.5">
+                        <h3 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#F8FAFC]">
+                          {product.title}
+                        </h3>
+                        {product.description && (
+                          <p class="text-sm text-slate-400 leading-snug">
+                            {product.description}
+                          </p>
+                        )}
+                      </div>
 
-                    <div class="pt-1">
-                      {showPrices && product.priceDaily !== null ? (
-                        <span class="font-display text-lg font-extrabold text-[var(--color-accent)]">
-                          {formatCurrencyTRY(product.priceDaily, lang)}{' '}
-                          <span class="text-xs font-normal text-[var(--color-muted)]">
-                            {dict.perDay}
+                      <div class="pt-2 border-t border-white/10 w-full">
+                        {showPrices && product.priceDaily !== null ? (
+                          <span class="font-display text-xl font-extrabold tabular-nums text-[#F8FAFC]">
+                            {formatCurrencyTRY(product.priceDaily, lang)}{' '}
+                            <span class="text-xs font-normal text-slate-400">
+                              {dict.perDay}
+                            </span>
                           </span>
-                        </span>
-                      ) : (
-                        <span class="text-xs text-[var(--color-muted)]">{dict.priceOnRequest}</span>
-                      )}
-                    </div>
-                  </button>
+                        ) : (
+                          <span class="text-xs text-slate-400">{dict.priceOnRequest}</span>
+                        )}
+                      </div>
+                    </button>
+                  </FrostMeltCard>
                 );
               })}
             </div>
@@ -1063,14 +1088,13 @@ export default function PackageWizard({
               <span>{dict.wizardBack}</span>
             </button>
 
-            <button
+            <SnowCapButton
               type="submit"
               disabled={submitting}
-              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 disabled:opacity-60 sp-transition"
-            >
-              <span>{submitting ? dict.wizardSubmitting : dict.wizardSubmit}</span>
-              <Icon name="arrow-right" size={18} />
-            </button>
+              variant="primary"
+              icon="ski"
+              label={submitting ? dict.wizardSubmitting : dict.wizardSubmit}
+            />
           </div>
         </form>
       )}

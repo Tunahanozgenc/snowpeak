@@ -1,7 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import type { Lang } from '../lib/types';
 import { triggerSnowPuff } from '../lib/snowPhysics';
-import SnowPhysicsLayer from './SnowPhysicsLayer';
 import SnowCapButton from './ui/SnowCapButton';
 import FrostMeltCard from './ui/FrostMeltCard';
 
@@ -182,8 +181,6 @@ export default function AlpineWidgetKit({
 
   return (
     <div class="relative min-h-screen bg-[#050811] text-[#F8FAFC]">
-      <SnowPhysicsLayer />
-
       {/* Ambient deep alpine glow */}
       <div
         aria-hidden="true"

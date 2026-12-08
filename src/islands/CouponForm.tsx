@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Lang } from '../lib/types';
 import { formatDateTime, formatNumber, t } from '../lib/i18n';
+import { triggerPowderBurst, triggerSnowPuff } from '../lib/snowPhysics';
 import Icon from './Icon';
+import FrostMeltCard from './ui/FrostMeltCard';
+import SnowCapButton from './ui/SnowCapButton';
 
 interface CouponFormProps {
   lang: Lang;
@@ -18,6 +21,7 @@ interface IssuedCoupon {
 
 export default function CouponForm({
   lang,
+  shopName,
   turnstileSiteKey,
   wizardEnabled,
 }: CouponFormProps) {
@@ -154,6 +158,12 @@ export default function CouponForm({
         discountPercent: data.discountPercent ?? 10,
         validUntil: data.validUntil ?? null,
       });
+
+      triggerPowderBurst({
+        x: window.innerWidth / 2,
+        y: Math.min(window.innerHeight * 0.45, 360),
+        count: 32,
+      });
     } catch {
       setErrorMsg(dict.errGeneric);
     } finally {
@@ -172,173 +182,285 @@ export default function CouponForm({
     }
   };
 
-  if (issued) {
-    return (
-      <div class="mx-auto max-w-xl rounded-2xl border border-[var(--color-accent)]/60 bg-[var(--color-surface)] p-6 sm:p-8 flex flex-col gap-5 sp-reveal">
-        <div class="flex items-center gap-3">
-          <div class="h-12 w-12 rounded-xl bg-[var(--color-accent)]/15 text-[var(--color-accent)] flex items-center justify-center">
-            <Icon name="ticket" size={24} />
-          </div>
-          <div>
-            <p class="text-xs font-semibold text-[var(--color-accent)]">{dict.couponCodeLabel}</p>
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-[var(--color-text)]">
-              {issued.code}
-            </h2>
-          </div>
-        </div>
+  const passHolder = fullName.trim() || 'ALPINE GUEST';
+  const passCodePreview = issued?.code ?? 'SP-3176-PASS';
+  const discountPreview = issued?.discountPercent ?? (isStudent ? 20 : 10);
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/50 p-4">
-          <div>
-            <span class="text-xs text-[var(--color-muted)]">{dict.couponDiscountLabel}</span>
-            <p class="font-display text-xl font-bold text-[var(--color-success)]">
-              %{formatNumber(issued.discountPercent, lang)}
+  const digitalSkiPassCard = (
+    <FrostMeltCard topoLines crystallineRim snowDusted className="sp-pass-foil flex flex-col justify-between">
+      <div class="flex h-full flex-col justify-between gap-6">
+        {/* Pass Header */}
+        <div class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <span class="font-mono text-[10px] font-bold tracking-[0.22em] text-[#38BDF8] uppercase">
+              {shopName} · 3,176M EJDER
+            </span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
+              ALPINE DIGITAL PASS
+            </h2>
+            <p class="font-mono text-[11px] text-slate-400">
+              39°51&apos;N 41°16&apos;E · ERZURUM
             </p>
           </div>
-          {issued.validUntil && (
-            <div>
-              <span class="text-xs text-[var(--color-muted)]">{dict.couponValidUntilLabel}</span>
-              <p class="text-sm font-semibold text-[var(--color-text)]">
-                {formatDateTime(issued.validUntil, lang)}
-              </p>
-            </div>
-          )}
+
+          <div
+            class={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.16em] uppercase ${
+              issued
+                ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+                : 'border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]'
+            }`}
+          >
+            <span
+              class={`h-1.5 w-1.5 rounded-full animate-pulse ${
+                issued ? 'bg-emerald-400' : 'bg-[#38BDF8]'
+              }`}
+            />
+            <span>{issued ? 'ACTIVE' : 'READY'}</span>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={handleCopy}
-            class="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
-          >
-            <Icon name={copied ? 'check' : 'copy'} size={17} class="text-[var(--color-accent)]" />
-            <span>{issued.code}</span>
-          </button>
+        {/* Pass Specs Grid */}
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-white/10 bg-[#050811]/80 p-3">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              PASS HOLDER
+            </div>
+            <div class="mt-1 font-display text-sm font-bold text-[#F8FAFC] truncate uppercase">
+              {passHolder}
+            </div>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-[#050811]/80 p-3">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              {dict.couponDiscountLabel}
+            </div>
+            <div class="mt-1 font-display text-lg font-extrabold tabular-nums text-[#38BDF8]">
+              %{formatNumber(discountPreview, lang)} OFF
+            </div>
+          </div>
+        </div>
 
-          {wizardEnabled && (
-            <a
-              href={`/${lang}/paket`}
-              class="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-cta)] px-5 font-display text-sm font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+        {/* Perforated thermal divider */}
+        <div class="relative py-2">
+          <div class="sp-pass-perforation w-full" />
+        </div>
+
+        {/* Bottom stub with micro-barcode & code */}
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <svg viewBox="0 0 180 24" class="h-6 w-40 text-slate-200/85" aria-hidden="true">
+            {[2, 7, 10, 15, 19, 25, 29, 34, 41, 45, 51, 55, 62, 67, 71, 78, 84, 88, 95, 101, 106, 112, 118, 125, 130, 137, 143, 148, 156, 162, 168, 174].map(
+              (x, idx) => (
+                <rect key={x} x={x} y="2" width={idx % 3 === 0 ? 3 : 1.5} height="20" fill="currentColor" />
+              )
+            )}
+          </svg>
+          <span class="font-mono text-sm font-bold tracking-widest text-[#F8FAFC] tabular-nums">
+            {passCodePreview}
+          </span>
+        </div>
+      </div>
+    </FrostMeltCard>
+  );
+
+  if (issued) {
+    return (
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-6">{digitalSkiPassCard}</div>
+
+        <div class="lg:col-span-6 rounded-3xl border border-[#38BDF8]/50 bg-[#0A101F]/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between gap-5 sp-reveal">
+          <div class="flex items-center gap-3">
+            <div class="h-12 w-12 rounded-2xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8] flex items-center justify-center shrink-0">
+              <Icon name="ticket" size={24} />
+            </div>
+            <div>
+              <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                {dict.couponCodeLabel}
+              </p>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider tabular-nums text-[#F8FAFC]">
+                {issued.code}
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-[#050811]/80 border border-white/10 p-4">
+            <div>
+              <span class="text-xs text-slate-400">{dict.couponDiscountLabel}</span>
+              <p class="font-display text-xl font-bold tabular-nums text-emerald-400">
+                %{formatNumber(issued.discountPercent, lang)}
+              </p>
+            </div>
+            {issued.validUntil && (
+              <div>
+                <span class="text-xs text-slate-400">{dict.couponValidUntilLabel}</span>
+                <p class="text-sm font-semibold tabular-nums text-[#F8FAFC]">
+                  {formatDateTime(issued.validUntil, lang)}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopy}
+              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#050811]/80 px-5 text-sm font-semibold text-[#F8FAFC] hover:border-[#38BDF8] sp-transition cursor-pointer"
             >
-              <span>{dict.heroCta}</span>
-              <Icon name="arrow-right" size={16} />
-            </a>
-          )}
+              <Icon name={copied ? 'check' : 'copy'} size={17} class="text-[#38BDF8]" />
+              <span>{issued.code}</span>
+            </button>
+
+            {wizardEnabled && (
+              <SnowCapButton
+                href={`/${lang}/paket`}
+                variant="primary"
+                icon="ski"
+                label={dict.heroCta}
+              />
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      class="mx-auto max-w-xl rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 flex flex-col gap-4"
-      noValidate
-    >
-      {errorMsg && (
-        <div
-          role="alert"
-          class="rounded-xl border border-[var(--color-danger)]/50 bg-[var(--color-error-container)]/40 px-4 py-3 text-sm text-[var(--color-on-error-container)] flex items-center gap-2.5"
-        >
-          <Icon name="alert" size={18} class="text-[var(--color-danger)]" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5">{digitalSkiPassCard}</div>
 
-      <label class="flex flex-col gap-1.5 text-sm font-medium text-[var(--color-text)]">
-        <span>{dict.wizardNameLabel} *</span>
-        <input
-          id="coupon-full-name"
-          name="fullName"
-          type="text"
-          required
-          minLength={2}
-          maxLength={100}
-          autoComplete="name"
-          value={fullName}
-          onInput={(e) => setFullName((e.currentTarget as HTMLInputElement).value)}
-          class="min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-sm text-[var(--color-text)]"
-        />
-      </label>
-
-      <label class="flex flex-col gap-1.5 text-sm font-medium text-[var(--color-text)]">
-        <span>{dict.wizardPhoneLabel} *</span>
-        <input
-          id="coupon-phone"
-          name="phone"
-          type="tel"
-          required
-          minLength={10}
-          maxLength={20}
-          autoComplete="tel"
-          placeholder="05XX XXX XX XX"
-          value={phone}
-          onInput={(e) => setPhone((e.currentTarget as HTMLInputElement).value)}
-          class="min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-sm text-[var(--color-text)]"
-        />
-      </label>
-
-      <label class="flex items-start gap-3 min-h-11 cursor-pointer rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] p-3">
-        <input
-          id="coupon-student"
-          name="isStudent"
-          type="checkbox"
-          checked={isStudent}
-          onChange={(e) => setIsStudent((e.currentTarget as HTMLInputElement).checked)}
-          class="mt-1 h-5 w-5 rounded accent-[var(--color-accent)] shrink-0"
-        />
-        <span class="text-sm text-[var(--color-text)]">{dict.wizardStudentLabel}</span>
-      </label>
-
-      <label class="flex items-start gap-3 min-h-11 cursor-pointer rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] p-3">
-        <input
-          id="coupon-kvkk"
-          name="kvkkConsent"
-          type="checkbox"
-          required
-          checked={kvkkConsent}
-          onChange={(e) => setKvkkConsent((e.currentTarget as HTMLInputElement).checked)}
-          class="mt-1 h-5 w-5 rounded accent-[var(--color-accent)] shrink-0"
-        />
-        <span class="text-xs sm:text-sm text-[var(--color-text)] leading-relaxed">
-          {dict.kvkkConsentLabel} *
-        </span>
-      </label>
-
-      <label class="flex items-start gap-3 min-h-11 cursor-pointer rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-surface-low)]/60 p-3">
-        <input
-          id="coupon-marketing"
-          name="marketingConsent"
-          type="checkbox"
-          checked={marketingConsent}
-          onChange={(e) =>
-            setMarketingConsent((e.currentTarget as HTMLInputElement).checked)
-          }
-          class="mt-1 h-5 w-5 rounded accent-[var(--color-accent)] shrink-0"
-        />
-        <span class="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed">
-          {dict.marketingConsentLabel}
-        </span>
-      </label>
-
-      <p class="text-xs text-[var(--color-muted)] flex items-center gap-1.5">
-        <Icon name="shield" size={14} class="text-[var(--color-accent)]" />
-        <span>{dict.noTcNote}</span>
-      </p>
-
-      {turnstileSiteKey && (
-        <div class="pt-1">
-          <div ref={turnstileRef} />
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={submitting}
-        class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 disabled:opacity-60 sp-transition"
+      <form
+        onSubmit={handleSubmit}
+        class="lg:col-span-7 rounded-3xl border border-white/10 bg-[#0A101F]/85 backdrop-blur-xl p-6 sm:p-7 flex flex-col gap-4 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]"
+        noValidate
       >
-        <Icon name="ticket" size={18} />
-        <span>{submitting ? dict.wizardSubmitting : dict.couponSubmit}</span>
-      </button>
-    </form>
+        {errorMsg && (
+          <div
+            role="alert"
+            class="rounded-2xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-200 flex items-center gap-2.5"
+          >
+            <Icon name="alert" size={18} class="text-rose-400 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        <label class="flex flex-col gap-1.5 text-sm font-medium text-[#F8FAFC]">
+          <span>{dict.wizardNameLabel} *</span>
+          <input
+            id="coupon-full-name"
+            name="fullName"
+            type="text"
+            required
+            minLength={2}
+            maxLength={100}
+            autoComplete="name"
+            value={fullName}
+            onInput={(e) => setFullName((e.currentTarget as HTMLInputElement).value)}
+            class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/85 px-3.5 text-sm text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/25"
+          />
+        </label>
+
+        <label class="flex flex-col gap-1.5 text-sm font-medium text-[#F8FAFC]">
+          <span>{dict.wizardPhoneLabel} *</span>
+          <input
+            id="coupon-phone"
+            name="phone"
+            type="tel"
+            required
+            minLength={10}
+            maxLength={20}
+            autoComplete="tel"
+            placeholder="05XX XXX XX XX"
+            value={phone}
+            onInput={(e) => setPhone((e.currentTarget as HTMLInputElement).value)}
+            class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/85 px-3.5 text-sm tabular-nums text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/25"
+          />
+        </label>
+
+        {/* Tactile Titanium Binding Toggle for Student Discount */}
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#050811]/80 px-4 py-3">
+          <span class="text-sm font-medium text-[#F8FAFC]">{dict.wizardStudentLabel}</span>
+          <button
+            id="coupon-student"
+            type="button"
+            role="switch"
+            aria-checked={isStudent}
+            aria-label={dict.wizardStudentLabel}
+            onClick={(e) => {
+              setIsStudent((prev) => !prev);
+              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+              triggerSnowPuff({
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+                count: 6,
+              });
+            }}
+            class={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full border transition-all duration-200 cursor-pointer ${
+              isStudent
+                ? 'border-[#38BDF8]/80 bg-gradient-to-r from-slate-800 to-sky-950 shadow-[0_0_16px_rgba(56,189,248,0.35)]'
+                : 'border-white/15 bg-slate-900'
+            }`}
+          >
+            <span
+              class={`inline-block h-5 w-5 rounded-full transition-transform duration-200 ${
+                isStudent
+                  ? 'translate-x-7 bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
+                  : 'translate-x-1 bg-slate-400'
+              }`}
+            />
+          </button>
+        </div>
+
+        <label class="flex items-start gap-3 min-h-11 cursor-pointer rounded-2xl border border-white/10 bg-[#050811]/75 p-3.5">
+          <input
+            id="coupon-kvkk"
+            name="kvkkConsent"
+            type="checkbox"
+            required
+            checked={kvkkConsent}
+            onChange={(e) => setKvkkConsent((e.currentTarget as HTMLInputElement).checked)}
+            class="mt-1 h-5 w-5 rounded accent-[#38BDF8] shrink-0"
+          />
+          <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            {dict.kvkkConsentLabel} *
+          </span>
+        </label>
+
+        <label class="flex items-start gap-3 min-h-11 cursor-pointer rounded-2xl border border-white/[0.07] bg-[#050811]/55 p-3.5">
+          <input
+            id="coupon-marketing"
+            name="marketingConsent"
+            type="checkbox"
+            checked={marketingConsent}
+            onChange={(e) =>
+              setMarketingConsent((e.currentTarget as HTMLInputElement).checked)
+            }
+            class="mt-1 h-5 w-5 rounded accent-[#38BDF8] shrink-0"
+          />
+          <span class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            {dict.marketingConsentLabel}
+          </span>
+        </label>
+
+        <p class="text-xs text-slate-400 flex items-center gap-1.5">
+          <Icon name="shield" size={14} class="text-[#38BDF8]" />
+          <span>{dict.noTcNote}</span>
+        </p>
+
+        {turnstileSiteKey && (
+          <div class="pt-1">
+            <div ref={turnstileRef} />
+          </div>
+        )}
+
+        <div class="pt-2">
+          <SnowCapButton
+            type="submit"
+            disabled={submitting}
+            variant="primary"
+            icon="bolt"
+            label={submitting ? dict.wizardSubmitting : dict.couponSubmit}
+            className="w-full"
+          />
+        </div>
+      </form>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ import { getPublicEnv } from '../lib/env';
 import AnnouncementBar from './AnnouncementBar.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import SnowPhysicsLayer from '../islands/SnowPhysicsLayer';
 
 interface Props {
   title: string;
@@ -52,7 +53,8 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       <style is:inline set:html={`:root{${themeVars}}`} />
     )}
   </head>
-  <body class="min-h-dvh flex flex-col bg-[var(--color-bg)] text-[var(--color-text)] antialiased">
+  <body class="min-h-dvh flex flex-col bg-[#050811] text-[var(--color-text)] antialiased">
+    {!noindex && <SnowPhysicsLayer client:only="preact" />}
     {campaigns.length > 0 && <AnnouncementBar campaigns={campaigns} lang={lang} />}
     <Header
       shop={shop}

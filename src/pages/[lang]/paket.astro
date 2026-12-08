@@ -99,13 +99,28 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
   shop={shop}
   campaigns={validCampaigns}
 >
-  <div class="mx-auto w-full max-w-4xl px-4 py-6 sm:py-8 flex flex-col gap-6">
-    <div class="flex flex-col gap-1.5 text-center sm:text-start max-w-3xl mx-auto w-full">
-      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
-        {dict.wizardTitle}
-      </h1>
-      <p class="text-sm sm:text-base text-[var(--color-muted)]">{dict.wizardSubtitle}</p>
-    </div>
+  <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10 flex flex-col gap-8">
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A101F]/85 backdrop-blur-xl p-6 sm:p-8 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 600 180"
+        preserveAspectRatio="none"
+        class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
+      >
+        <path d="M-20,145 Q150,80 310,120 T620,70" fill="none" stroke="#38BDF8" stroke-width="1.2" />
+        <path d="M-20,95 Q175,35 335,75 T620,30" fill="none" stroke="#F8FAFC" stroke-width="0.9" />
+      </svg>
+      <div class="relative z-10 flex flex-col gap-2.5 text-center sm:text-start max-w-3xl">
+        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#050811]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#38BDF8]">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse" />
+          <span>3,176M · PALANDÖKEN PACKAGE CONFIGURATOR</span>
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F8FAFC]">
+          {dict.wizardTitle}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-400">{dict.wizardSubtitle}</p>
+      </div>
+    </section>
 
     <PackageWizard
       client:load
