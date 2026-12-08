@@ -6,6 +6,7 @@ import CategoryGrid from '../../components/CategoryGrid.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
 import MapSection from '../../components/MapSection.astro';
+import FaqSection from '../../components/FaqSection.astro';
 import AlpineScrollEngine from '../../islands/AlpineScrollEngine';
 import SnowCapButton from '../../islands/ui/SnowCapButton';
 import HeroQuickConfigurator, {
@@ -98,25 +99,35 @@ const primaryCtaHref = shop.features.wizard ? `/${lang}/paket` : `/${lang}/urunl
 const primaryCtaLabel = shop.features.wizard ? dict.heroCta : dict.heroSecondaryCta;
 const totalUnits = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
 
+const heroImg = shop.theme_config.heroImageUrl || DEFAULT_HERO_IMAGE;
+const atelierImg = shop.theme_config.atelierImageUrl || EDITORIAL_IMAGES.loungeAtelier;
+const igHandle = shop.theme_config.instagramHandle || 'snowpeakpalandoken';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: dict.faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
 const stats = [
   {
     value: `${formatNumber(3125, lang)}m`,
-    label: lang === 'en' ? 'Peak Elevation' : lang === 'ar' ? 'ارتفاع القمة' : 'Zirve Rakımı',
+    label: dict.heroStatsPeak,
   },
   {
-    value: lang === 'en' ? '7 min' : lang === 'ar' ? '7 دقائق' : '7 dk',
-    label: lang === 'en' ? 'To Gondola' : lang === 'ar' ? 'إلى التلفريك' : 'Piste Mesafe',
+    value: lang === 'en' ? '7 min' : lang === 'ru' ? '7 мин' : lang === 'ar' ? '7 دقائق' : '7 dk',
+    label: dict.heroStatsGondola,
   },
   {
     value: totalUnits > 0 ? `${formatNumber(totalUnits, lang)}+` : '0 TL',
-    label:
-      totalUnits > 0
-        ? lang === 'en'
-          ? 'Ready in Stock'
-          : lang === 'ar'
-            ? 'معدات جاهزة'
-            : 'Hazır Stok'
-        : dict.trustNoPrepayment,
+    label: totalUnits > 0 ? dict.heroStatsStock : dict.trustNoPrepayment,
   },
 ];
 
@@ -177,19 +188,6 @@ const descentBeats = [
           : 'Online ön ödeme yok. Dükkanda ücretsiz beden değişim garantisi.',
   },
 ];
-
-const closingHeadline =
-  lang === 'en'
-    ? 'Ready for First Chair?'
-    : lang === 'ar'
-      ? 'هل أنت مستعد لأول جولة؟'
-      : 'İlk Teleferiğe Hazır mısın?';
-const closingSub =
-  lang === 'en'
-    ? 'Reserve your exact size in 30 seconds and pick up straight at Palandöken.'
-    : lang === 'ar'
-      ? 'احجز مقاسك الدقيق خلال 30 ثانية واستلم معداتك مباشرة.'
-      : 'Bedenini 30 saniyede ayırt, dükkanda beklemeden pistlere çık.';
 ---
 
 <Layout
@@ -198,6 +196,7 @@ const closingSub =
   lang={lang}
   shop={shop}
   campaigns={campaigns}
+  jsonLd={faqJsonLd}
 >
   <AlpineScrollEngine client:only="preact" />
 
@@ -209,9 +208,12 @@ const closingSub =
     >
       <img
         data-sp-hero-bg
-        src={DEFAULT_HERO_IMAGE}
+        src={heroImg}
         alt=""
         aria-hidden="true"
+        width="1600"
+        height="900"
+        decoding="async"
         fetchpriority="high"
         class="sp-ken-burns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
         loading="eager"
@@ -399,8 +401,11 @@ const closingSub =
       <div class="lg:col-span-7 grid grid-cols-1 gap-6">
         <div class="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A] aspect-[16/10]">
           <img
-            src={EDITORIAL_IMAGES.loungeAtelier}
+            src={atelierImg}
             alt="SnowPeak Palandöken Ski Fitting Atelier"
+            width="1600"
+            height="1000"
+            decoding="async"
             class="h-full w-full object-cover"
             loading="lazy"
           />
@@ -582,7 +587,7 @@ const closingSub =
                 PALANDÖKEN LIVE FEED
               </span>
               <h3 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6FA]">
-                @snowpeakpalandoken
+                @{igHandle}
               </h3>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -633,6 +638,8 @@ const closingSub =
           </div>
         </div>
       </div>
+
+      <FaqSection lang={lang} />
     </div>
 
     <!-- 4. Minimalist Wide-Spaced Editorial CTA -->
@@ -641,10 +648,10 @@ const closingSub =
       class="sp-scroll-reveal rounded-3xl border border-[var(--color-text)]/10 bg-[var(--color-surface-low)]/70 px-6 py-12 sm:py-16 text-center flex flex-col items-center gap-5"
     >
       <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-text)] max-w-2xl">
-        {closingHeadline}
+        {dict.closingHeadline}
       </h2>
       <p class="text-sm sm:text-base text-[var(--color-muted)] max-w-lg leading-relaxed">
-        {closingSub}
+        {dict.closingSub}
       </p>
       <div class="pt-2">
         <SnowCapButton

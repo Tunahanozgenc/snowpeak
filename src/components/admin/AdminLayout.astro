@@ -4,6 +4,7 @@ import { sanitizeText } from '../../lib/i18n.ts';
 import { ICON_PATHS } from '../../lib/icons.ts';
 import { buildThemeCssVars } from '../../lib/tenant.ts';
 import type { ShopPublic, ShopRole } from '../../lib/types.ts';
+import BrandLogo from '../BrandLogo.astro';
 import AdminBottomNav, { type AdminTabKey } from './AdminBottomNav.astro';
 
 interface Props {
@@ -26,7 +27,6 @@ const {
 
 const themeVars = shop ? buildThemeCssVars(shop.theme_config) : '';
 const shopDisplayName = shop ? sanitizeText(shop.name) : 'SnowPeak';
-const snowIcon = ICON_PATHS.snowflake;
 const logoutIcon = ICON_PATHS.logout;
 ---
 
@@ -48,22 +48,8 @@ const logoutIcon = ICON_PATHS.logout;
         <header class="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#06080D]/95 backdrop-blur-md">
           <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
             <div class="flex min-h-11 items-center gap-2.5 text-start">
-              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#0D111A] text-[#38BDF8]">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox={snowIcon.viewBox}
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  {snowIcon.paths.map((d) => (
-                    <path d={d} />
-                  ))}
-                </svg>
+              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#0D111A] text-[#F4F6FA]">
+                <BrandLogo size={20} />
               </span>
               <div class="min-w-0">
                 <h1 class="font-display truncate text-lg font-extrabold tracking-tight text-[var(--color-text)]">

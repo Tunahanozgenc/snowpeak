@@ -17,6 +17,13 @@ export interface ShopThemeConfig {
   cta?: string;
   text?: string;
   muted?: string;
+  latitude?: number;
+  longitude?: number;
+  address?: string;
+  instagramHandle?: string;
+  workingHours?: string;
+  heroImageUrl?: string;
+  atelierImageUrl?: string;
 }
 
 export interface ShopPublic {

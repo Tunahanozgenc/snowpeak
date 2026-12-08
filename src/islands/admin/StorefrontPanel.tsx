@@ -1,0 +1,330 @@
+import { useRef, useState } from 'preact/hooks';
+import type { ShopPublic, ShopRole } from '../../lib/types.ts';
+import { EDITORIAL_IMAGES } from '../../lib/media.ts';
+
+export interface StorefrontPanelProps {
+  shop: ShopPublic;
+  role: ShopRole;
+}
+
+const DEFAULT_LAT = 39.8528;
+const DEFAULT_LNG = 41.2836;
+const LAT_SPAN = 0.03;
+const LNG_SPAN = 0.04;
+
+export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
+  const isOwner = role === 'owner';
+  const tc = shop.theme_config ?? {};
+
+  const [lat, setLat] = useState<number>(typeof tc.latitude === 'number' ? tc.latitude : DEFAULT_LAT);
+  const [lng, setLng] = useState<number>(typeof tc.longitude === 'number' ? tc.longitude : DEFAULT_LNG);
+  const [address, setAddress] = useState<string>(tc.address ?? 'Palandöken Kayak Merkezi Yolu, Erzurum');
+  const [whatsapp, setWhatsapp] = useState<string>(shop.whatsapp_number ?? '');
+  const [instagram, setInstagram] = useState<string>(tc.instagramHandle ?? 'snowpeakpalandoken');
+  const [hours, setHours] = useState<string>(tc.workingHours ?? '08:00 – 19:00');
+  const [heroUrl, setHeroUrl] = useState<string>(tc.heroImageUrl ?? '');
+  const [atelierUrl, setAtelierUrl] = useState<string>(tc.atelierImageUrl ?? '');
+
+  const [saving, setSaving] = useState(false);
+  const [uploadingSlot, setUploadingSlot] = useState<'hero' | 'atelier' | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const draggingRef = useRef(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((c) => (c === msg ? null : c)), 3000);
+  };
+
+  const pinPercentX = Math.max(4, Math.min(96, ((lng - (DEFAULT_LNG - LNG_SPAN / 2)) / LNG_SPAN) * 100));
+  const pinPercentY = Math.max(4, Math.min(96, ((DEFAULT_LAT + LAT_SPAN / 2 - lat) / LAT_SPAN) * 100));
+
+  const updateFromPointer = (clientX: number, clientY: number) => {
+    if (!isOwner || !mapRef.current) return;
+    const rect = mapRef.current.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(rect.width, 1)));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(rect.height, 1)));
+    const nextLng = DEFAULT_LNG - LNG_SPAN / 2 + nx * LNG_SPAN;
+    const nextLat = DEFAULT_LAT + LAT_SPAN / 2 - ny * LAT_SPAN;
+    setLat(Number(nextLat.toFixed(6)));
+    setLng(Number(nextLng.toFixed(6)));
+  };
+
+  const handleUpload = async (slot: 'hero' | 'atelier', file: File | undefined) => {
+    if (!file || !isOwner) return;
+    setUploadingSlot(slot);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: form,
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        showToast(data.error === 'file_too_large' ? 'Dosya en fazla 3 MB olabilir.' : 'Görsel yüklenemedi (JPG/PNG/WebP).');
+        return;
+      }
+      if (slot === 'hero') setHeroUrl(data.url);
+      else setAtelierUrl(data.url);
+      showToast('Görsel yüklendi — kaydetmeyi unutmayın.');
+    } catch {
+      showToast('Yükleme sırasında bağlantı hatası.');
+    } finally {
+      setUploadingSlot(null);
+    }
+  };
+
+  const handleSave = async (e: Event) => {
+    e.preventDefault();
+    if (!isOwner || saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/admin/storefront', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          latitude: lat,
+          longitude: lng,
+          address,
+          whatsappNumber: whatsapp || null,
+          instagramHandle: instagram,
+          workingHours: hours,
+          heroImageUrl: heroUrl.trim() || null,
+          atelierImageUrl: atelierUrl.trim() || null,
+        }),
+      });
+      if (!res.ok) {
+        showToast('Ayarlar kaydedilemedi.');
+        return;
+      }
+      showToast('Mağaza konum & medya ayarları güncellendi.');
+    } catch {
+      showToast('Bağlantı hatası.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const mapsPreviewUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+  return (
+    <form onSubmit={handleSave} class="flex flex-col gap-6">
+      {toast && (
+        <div
+          role="status"
+          class="rounded-xl border border-[#38BDF8]/40 bg-[#0D111A] px-4 py-3 text-xs font-semibold text-[#38BDF8]"
+        >
+          {toast}
+        </div>
+      )}
+
+      {!isOwner && (
+        <div class="rounded-xl border border-amber-500/30 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">
+          Salt okunur görünüm: Mağaza ayarlarını yalnızca Patron (owner) hesabı değiştirebilir.
+        </div>
+      )}
+
+      {/* 1. Interactive Palandöken Map Pin Picker */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-[#F4F6FA]">
+              Konum & Harita Pin Seçici
+            </h2>
+            <p class="text-xs text-slate-400">
+              Palandöken haritasında dükkân noktanızı tıklayarak veya sürükleyerek işaretleyin.
+            </p>
+          </div>
+          <a
+            href={mapsPreviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl border border-white/15 bg-[#06080D] px-3 py-2 font-mono text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8]/60"
+          >
+            Google Maps Önizle →
+          </a>
+        </div>
+
+        <div
+          ref={mapRef}
+          onPointerDown={(e) => {
+            draggingRef.current = true;
+            updateFromPointer(e.clientX, e.clientY);
+          }}
+          onPointerMove={(e) => {
+            if (draggingRef.current) updateFromPointer(e.clientX, e.clientY);
+          }}
+          onPointerUp={() => {
+            draggingRef.current = false;
+          }}
+          onPointerLeave={() => {
+            draggingRef.current = false;
+          }}
+          class="relative h-64 w-full select-none overflow-hidden rounded-2xl border border-white/15 bg-[#06080D] cursor-crosshair"
+        >
+          {/* Dark topographic grid & Palandöken reference landmarks */}
+          <svg viewBox="0 0 600 260" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 h-full w-full opacity-45">
+            <path d="M0,210 Q150,150 320,175 T600,120" fill="none" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.2" />
+            <path d="M0,150 Q180,95 360,120 T600,65" fill="none" stroke="#F4F6FA" stroke-opacity="0.2" stroke-width="1" />
+            <path d="M0,90 Q200,45 410,65 T600,25" fill="none" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="0.9" />
+            <line x1="300" y1="0" x2="300" y2="260" stroke="#FFFFFF" stroke-opacity="0.06" />
+            <line x1="0" y1="130" x2="600" y2="130" stroke="#FFFFFF" stroke-opacity="0.06" />
+          </svg>
+          <span class="pointer-events-none absolute top-3 start-3 rounded-lg bg-[#06080D]/80 px-2.5 py-1 font-mono text-[10px] text-slate-400">
+            EJDER 3,176M · GONDOLA AXIS
+          </span>
+
+          {/* Draggable / Clickable Pin */}
+          <div
+            class="pointer-events-none absolute -translate-x-1/2 -translate-y-full flex flex-col items-center"
+            style={{ left: `${pinPercentX}%`, top: `${pinPercentY}%` }}
+          >
+            <span class="rounded-full bg-[#38BDF8] px-2 py-0.5 font-mono text-[10px] font-bold text-[#06080D] shadow-lg">
+              {shop.name}
+            </span>
+            <span class="mt-1 h-4 w-4 rounded-full border-2 border-[#F4F6FA] bg-[#38BDF8] shadow-[0_0_14px_#38BDF8]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1 text-xs text-slate-400">
+            <span>Enlem (Latitude)</span>
+            <input
+              type="number"
+              step="0.000001"
+              disabled={!isOwner}
+              value={lat}
+              onInput={(e) => setLat(Number((e.currentTarget as HTMLInputElement).value))}
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm tabular-nums text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400">
+            <span>Boylam (Longitude)</span>
+            <input
+              type="number"
+              step="0.000001"
+              disabled={!isOwner}
+              value={lng}
+              onInput={(e) => setLng(Number((e.currentTarget as HTMLInputElement).value))}
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm tabular-nums text-[#F4F6FA]"
+            />
+          </label>
+        </div>
+      </section>
+
+      {/* 2. Contact, Hours & Social */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5 text-xs text-slate-400 sm:col-span-2">
+          <span>Mağaza Adresi</span>
+          <input
+            type="text"
+            disabled={!isOwner}
+            value={address}
+            onInput={(e) => setAddress((e.currentTarget as HTMLInputElement).value)}
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+          <span>WhatsApp / Telefon</span>
+          <input
+            type="text"
+            disabled={!isOwner}
+            value={whatsapp}
+            onInput={(e) => setWhatsapp((e.currentTarget as HTMLInputElement).value)}
+            placeholder="05XX XXX XX XX"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm text-[#F4F6FA]"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+          <span>Instagram Kullanıcı Adı</span>
+          <input
+            type="text"
+            disabled={!isOwner}
+            value={instagram}
+            onInput={(e) => setInstagram((e.currentTarget as HTMLInputElement).value)}
+            placeholder="snowpeakpalandoken"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm text-[#F4F6FA]"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+          <span>Çalışma Saatleri</span>
+          <input
+            type="text"
+            disabled={!isOwner}
+            value={hours}
+            onInput={(e) => setHours((e.currentTarget as HTMLInputElement).value)}
+            placeholder="08:00 – 19:00"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm text-[#F4F6FA]"
+          />
+        </label>
+      </section>
+
+      {/* 3. Visual Media Manager (Hero & Atelier) */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+        {(
+          [
+            ['hero', 'Ana Sayfa Hero Görseli', heroUrl, setHeroUrl, EDITORIAL_IMAGES.heroRidge],
+            ['atelier', 'Atölye / Showroom Görseli', atelierUrl, setAtelierUrl, EDITORIAL_IMAGES.loungeAtelier],
+          ] as const
+        ).map(([slot, title, val, setter, fallback]) => (
+          <div key={slot} class="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#06080D] p-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm font-bold text-[#F4F6FA]">{title}</span>
+              <button
+                type="button"
+                disabled={!isOwner}
+                onClick={() => setter('')}
+                class="text-[11px] font-semibold text-slate-400 hover:text-[#38BDF8] cursor-pointer"
+              >
+                Varsayılana Sıfırla
+              </button>
+            </div>
+            <div class="aspect-[16/9] w-full overflow-hidden rounded-lg border border-white/10 bg-[#0D111A]">
+              <img
+                src={val || fallback}
+                alt={title}
+                class="h-full w-full object-cover"
+              />
+            </div>
+            <input
+              type="url"
+              disabled={!isOwner}
+              value={val}
+              onInput={(e) => setter((e.currentTarget as HTMLInputElement).value)}
+              placeholder={fallback}
+              class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-xs text-[#F4F6FA]"
+            />
+            {isOwner && (
+              <label class="inline-flex items-center justify-center min-h-10 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer">
+                <span>
+                  {uploadingSlot === slot ? 'Yükleniyor...' : 'Dosya Yükle (JPG/PNG/WebP ≤ 3MB)'}
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="hidden"
+                  onChange={(e) => handleUpload(slot, (e.currentTarget as HTMLInputElement).files?.[0])}
+                />
+              </label>
+            )}
+          </div>
+        ))}
+      </section>
+
+      {isOwner && (
+        <div class="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving}
+            class="transition-colors duration-150 min-h-12 rounded-xl border border-[#38BDF8]/60 bg-[#38BDF8]/20 px-6 font-display text-sm font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/30 disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? 'Kaydediliyor...' : 'Mağaza Ayarlarını Kaydet'}
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}

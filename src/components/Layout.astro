@@ -4,6 +4,7 @@ import type { CampaignRecord, Lang, ShopPublic } from '../lib/types';
 import { getDir, getHreflangLinks, sanitizeText } from '../lib/i18n';
 import { buildThemeCssVars } from '../lib/tenant';
 import { getPublicEnv } from '../lib/env';
+import { normalizeWhatsAppPhone } from '../lib/whatsapp';
 import AnnouncementBar from './AnnouncementBar.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -17,6 +18,7 @@ interface Props {
   shop?: ShopPublic;
   campaigns?: CampaignRecord[];
   noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
@@ -26,16 +28,59 @@ const {
   shop = Astro.locals.shop,
   campaigns = [],
   noindex = false,
+  jsonLd,
 } = Astro.props;
 
 const dir = getDir(lang);
 const shopName = shop ? sanitizeText(shop.name) || 'SnowPeak' : 'SnowPeak';
 const fullTitle = title.includes(shopName) ? title : `${title} — ${shopName}`;
 const themeVars = shop ? buildThemeCssVars(shop.theme_config) : '';
+const origin = Astro.url.origin.replace(/\/+$/, '');
+const canonicalUrl = `${origin}${Astro.url.pathname}`;
+const ogImageUrl = `${origin}/images/og-snowpeak.jpg`;
+const ogLocale =
+  lang === 'en' ? 'en_US' : lang === 'ru' ? 'ru_RU' : lang === 'ar' ? 'ar_AR' : 'tr_TR';
+
 const hreflangs = shop
   ? getHreflangLinks(Astro.url.pathname, Astro.url.origin, shop.features.arabic)
   : [];
 const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
+
+const tc = shop?.theme_config;
+const lat = typeof tc?.latitude === 'number' ? tc.latitude : 39.8528;
+const lng = typeof tc?.longitude === 'number' ? tc.longitude : 41.2836;
+const igHandle = tc?.instagramHandle ? sanitizeText(tc.instagramHandle).replace(/^@+/, '') : 'snowpeakpalandoken';
+const waDigits = normalizeWhatsAppPhone(shop?.whatsapp_number);
+
+const localBusinessLd = !noindex && shop
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'SportsActivityLocation',
+      name: shopName,
+      url: canonicalUrl,
+      image: ogImageUrl,
+      priceRange: '$$',
+      ...(waDigits ? { telephone: `+${waDigits}` } : {}),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: tc?.address || 'Palandöken Kayak Merkezi Yolu',
+        addressLocality: 'Erzurum',
+        addressCountry: 'TR',
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: lat,
+        longitude: lng,
+      },
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: '08:00',
+        closes: '19:00',
+      },
+      sameAs: [`https://www.instagram.com/${igHandle}/`],
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -45,13 +90,38 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     {description && <meta name="description" content={description} />}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {hreflangs.map((item) => (
+    <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
+    {!noindex && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={fullTitle} />
+        {description && <meta property="og:description" content={description} />}
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:locale" content={ogLocale} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={fullTitle} />
+        {description && <meta name="twitter:description" content={description} />}
+        <meta name="twitter:image" content={ogImageUrl} />
+      </>
+    )}
+    {!noindex && hreflangs.map((item) => (
       <link rel="alternate" hreflang={item.lang} href={item.href} />
     ))}
     {themeVars && (
       <style is:inline set:html={`:root{${themeVars}}`} />
+    )}
+    {localBusinessLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(localBusinessLd)} />
+    )}
+    {!noindex && jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
   </head>
   <body class="min-h-dvh flex flex-col bg-[#06080D] text-[#F4F6FA] antialiased">

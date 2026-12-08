@@ -2,6 +2,7 @@
 import type { Lang, ShopPublic } from '../lib/types';
 import { sanitizeText, t } from '../lib/i18n';
 import Icon from './Icon.astro';
+import BrandLogo from './BrandLogo.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 
 interface Props {
@@ -48,7 +49,7 @@ const isCurrent = (href: string) => {
         {safeLogoUrl ? (
           <img src={safeLogoUrl} alt={shopName} class="h-full w-full object-cover" loading="eager" />
         ) : (
-          <Icon name="snowflake" size={18} />
+          <BrandLogo size={20} />
         )}
       </span>
       <span class="font-display text-sm sm:text-lg font-extrabold tracking-tight truncate">

@@ -33,11 +33,12 @@ function applyResponseHeaders(
   isAdmin: boolean,
   refCookieHeader: string | null
 ): Response {
-  if (!isAdmin && !refCookieHeader) {
-    return response;
-  }
-
   const headers = new Headers(response.headers);
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
   if (isAdmin) {
     headers.set('X-Robots-Tag', 'noindex, nofollow');
     headers.set('Cache-Control', 'private, no-store');
@@ -78,6 +79,25 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const existingRef = cookies[REF_COOKIE_NAME]?.trim();
     if (existingRef && REF_CODE_REGEX.test(existingRef)) {
       context.locals.refSource = existingRef;
+    }
+  }
+
+  if (
+    pathname.startsWith('/api/') &&
+    (context.request.method === 'POST' ||
+      context.request.method === 'PATCH' ||
+      context.request.method === 'DELETE')
+  ) {
+    const reqOrigin = context.request.headers.get('origin');
+    if (reqOrigin && reqOrigin !== url.origin) {
+      return applyResponseHeaders(
+        new Response(JSON.stringify({ error: 'csrf_origin_mismatch' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        }),
+        adminRoute,
+        refCookieHeader
+      );
     }
   }
 

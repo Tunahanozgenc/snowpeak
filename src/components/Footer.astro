@@ -2,6 +2,7 @@
 import type { Lang, ShopPublic } from '../lib/types';
 import { sanitizeText, t } from '../lib/i18n';
 import { normalizeWhatsAppPhone } from '../lib/whatsapp';
+import BrandLogo from './BrandLogo.astro';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -22,7 +23,7 @@ const year = new Date().getFullYear();
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div class="flex flex-col gap-2">
         <div class="flex items-center gap-2.5 text-[#F8FAFC]">
-          <Icon name="snowflake" size={18} class="text-[#38BDF8]" />
+          <BrandLogo size={20} className="text-[#F4F6FA]" />
           <span class="font-display text-lg font-extrabold tracking-tight">{shopName}</span>
           <span class="hidden sm:inline-flex items-center rounded-full border border-[#38BDF8]/25 bg-[#0F172A]/80 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#38BDF8]">
             3,176M · 39.85°N 41.28°E
@@ -57,8 +58,13 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[var(--color-border)]/40 pt-4 text-xs text-[var(--color-muted)]">
-      <p>© {year} {shopName}</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
+      <div class="flex flex-wrap items-center gap-4">
+        <p>© {year} {shopName}</p>
+        <a href={`/${lang}/gizlilik`} class="hover:text-[#38BDF8] sp-transition">
+          {dict.navPrivacy}
+        </a>
+      </div>
       <p>{dict.noTcNote}</p>
     </div>
   </div>

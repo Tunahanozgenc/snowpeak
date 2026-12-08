@@ -1,0 +1,35 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import StorefrontPanel from '../../islands/admin/StorefrontPanel.tsx';
+import { appendCookiesToResponse, requireAdminSession } from '../../lib/auth.ts';
+
+const shop = Astro.locals.shop;
+if (!shop) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const auth = await requireAdminSession(Astro.request, shop.id);
+if (!auth.session) {
+  return Astro.redirect('/admin', 302);
+}
+
+const html = undefined;
+void html;
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+const setCookies = auth.session.setCookies;
+for (const c of setCookies) {
+  Astro.response.headers.append('Set-Cookie', c);
+}
+void appendCookiesToResponse;
+---
+
+<AdminLayout
+  title="Mağaza & Harita Ayarları"
+  pageTitle="Mağaza, Harita & Görseller"
+  shop={shop}
+  activeTab="settings"
+  role={auth.session.role}
+>
+  <StorefrontPanel client:load shop={shop} role={auth.session.role} />
+</AdminLayout>

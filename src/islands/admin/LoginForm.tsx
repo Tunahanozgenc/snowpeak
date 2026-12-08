@@ -49,8 +49,12 @@ export default function LoginForm() {
     <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
       <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-7 shadow-2xl">
         <div class="mb-6 flex items-center gap-3 text-start">
-          <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#06080D] text-[#38BDF8]">
-            <AdminIcon name="lock" size={22} />
+          <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#06080D] text-[#F4F6FA]">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M3 24L11.5 9L17.5 19.5L22.5 12L29 24H3Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+              <path d="M8.5 24L19.5 6" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" />
+              <circle cx="22.5" cy="7" r="1.75" fill="#38BDF8" />
+            </svg>
           </span>
           <div>
             <h1 class="font-display text-xl font-extrabold text-[var(--color-text)]">

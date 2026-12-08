@@ -1,43 +1,44 @@
-# Astro Starter Kit: Minimal
+# SnowPeak Palandöken — Multi-Tenant Ski Rental & Pro Shop Platform
 
-```sh
-npm create astro@latest -- --template minimal
+White-label, multi-tenant alpine equipment rental & pro-shop platform built with **Astro 7 (SSR)**, **Cloudflare Workers**, **Preact Islands**, **Tailwind CSS v4** (logical RTL-safe utilities), and **Supabase** (Postgres + RLS + Storage + Auth).
+
+## Architecture
+- **Multi-Language & RTL:** Full localization in Turkish (`tr`), English (`en`), Russian (`ru`), and Arabic (`ar` with `dir="rtl"` and Western digits `0-9`).
+- **Storefront Routes (`src/pages/[lang]/`):**
+  - `/` — Editorial Swiss Alpine landing page, live Yr.no weather telemetry, interactive quick configurator, FAQ & Hygiene standard, Palandöken location & Instagram strip.
+  - `/urunler` — Multipurpose Rental & Pro Shop catalog with live DB variant stock & WhatsApp quick inquiry.
+  - `/paket` — 3-step package configurator with live ski/snowboard sizing telemetry, Turnstile protection, and KVKK consent.
+  - `/fiyatlar` — Transparent 1–7 day rental pricing matrix + interactive Alpine Sizing Calculator.
+  - `/kupon` — Interactive 3D Digital Alpine Ski Pass & instant coupon generator.
+  - `/gizlilik` — Localized Privacy & KVKK notice.
+- **Shop Owner Command Center (`/admin`):**
+  - `noindex, nofollow` protected PWA dashboard for managing Leads (1-click WhatsApp reply), Products & Stock, Campaigns, Coupons, Push Notifications, and Storefront Map Pin + Media Settings (`/admin/ayarlar`).
+- **Technical SEO & Security:**
+  - Bidirectional `hreflang`, canonical URLs, OpenGraph/Twitter cards, `SportsActivityLocation` & `FAQPage` JSON-LD, `/sitemap.xml`, `/robots.txt`.
+  - Strict RLS on all Supabase tables, server-side `/api/*` validation with Zod, Turnstile + rate-limiting, magic-byte upload validation, and HTTP security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Origin CSRF check).
+
+## Environment Variables
+Create a local `.env` file (never commit real secrets):
+
+```env
+PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+PUBLIC_TURNSTILE_SITE_KEY=your-turnstile-site-key
+TURNSTILE_SECRET_KEY=your-turnstile-secret-key
+LEAD_TOKEN_SECRET=your-random-hmac-secret
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+## Local Development & Verification
+```bash
+npm install
+npm run dev
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Run checks and unit tests:
+```bash
+npx astro check
+npx tsc --noEmit
+npm run build
+node --test tests/unit/*.test.ts
+```

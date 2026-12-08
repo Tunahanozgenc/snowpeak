@@ -277,6 +277,25 @@ export interface UiDictionary {
   adminTabCampaigns: string;
   adminTabCoupons: string;
   adminTabPush: string;
+  navPrivacy: string;
+  privacyTitle: string;
+  privacyBody: string;
+  faqTitle: string;
+  faqSubtitle: string;
+  faqItems: ReadonlyArray<{ q: string; a: string }>;
+  hygieneBadge: string;
+  hygieneDetail: string;
+  contactCallLabel: string;
+  contactHoursLabel: string;
+  contactGondolaBadge: string;
+  saleBadge: string;
+  rentalBadge: string;
+  whatsappAsk: string;
+  heroStatsPeak: string;
+  heroStatsGondola: string;
+  heroStatsStock: string;
+  closingHeadline: string;
+  closingSub: string;
 }
 
 const TR_DICT: UiDictionary = {
@@ -388,6 +407,31 @@ const TR_DICT: UiDictionary = {
   adminTabCampaigns: 'Kampanya',
   adminTabCoupons: 'Kuponlar',
   adminTabPush: 'Bildirim',
+  navPrivacy: 'Gizlilik & KVKK',
+  privacyTitle: 'Gizlilik ve KVKK Aydınlatma Metni',
+  privacyBody: 'Rezervasyon ve indirim taleplerinizde yalnızca adınız ve telefon numaranız işlenir; T.C. Kimlik Numarası kesinlikle talep edilmez ve saklanmaz. Verileriniz üçüncü taraflarla paylaşılmaz.',
+  faqTitle: 'Sıkça Sorulan Sorular & Hijyen Standardı',
+  faqSubtitle: 'Palandöken’de sıfır bekleme ve üst düzey hijyenle piste çıkmanız için bilmeniz gerekenler.',
+  faqItems: [
+    { q: 'Ön ödeme veya kimlik depozitosu gerekiyor mu?', a: 'Hayır. Online ön ödeme alınmaz ve T.C. Kimlik kartı alıkonulmaz. Ödeme dükkanda teslimat sırasında yapılır.' },
+    { q: 'Botlar ve kasklar nasıl dezenfekte ediliyor?', a: 'Her kiralama sonrasında tüm botlar ozonlu sıcak hava kabinlerinde kurutulur ve medikal düzeyde hijyen spreyiyle dezenfekte edilir.' },
+    { q: 'Pistte beden uymazsa değişim yapabilir miyim?', a: 'Evet. Tüm kiralamalarda ücretsiz ve anında beden değişim garantisi sunuyoruz.' },
+    { q: 'Gondola / teleferiğe ne kadar yakınsınız?', a: 'Atölyemiz Palandöken Gondola istasyonuna yalnızca 350 metre (yaklaşık 7 dakika yürüme) mesafededir.' },
+    { q: 'Önceden rezervasyon yaptığımda sıra bekler miyim?', a: 'Boy, kilo ve ayak ölçünüze göre ekipmanınız önceden hazırlanır; dükkanda ortalama 2 dakikada teslim alıp piste çıkarsınız.' },
+  ],
+  hygieneBadge: 'OZON HİJYEN STANDARDI',
+  hygieneDetail: 'Her kullanımdan sonra 45°C ozonlu kurutma, bakteri/koku giderme ve seramik kenar bakımı.',
+  contactCallLabel: 'Hemen Ara',
+  contactHoursLabel: 'Çalışma Saatleri',
+  contactGondolaBadge: 'Gondola İstasyonu · 350m / 7 dk',
+  saleBadge: 'Satılık',
+  rentalBadge: 'Kiralık',
+  whatsappAsk: 'WhatsApp ile Sor',
+  heroStatsPeak: 'Zirve Rakımı',
+  heroStatsGondola: 'Piste Mesafe',
+  heroStatsStock: 'Hazır Stok',
+  closingHeadline: 'İlk Teleferiğe Hazır mısın?',
+  closingSub: 'Bedenini 30 saniyede ayırt, dükkanda beklemeden pistlere çık.',
 };
 
 const EN_DICT: UiDictionary = {
@@ -499,6 +543,31 @@ const EN_DICT: UiDictionary = {
   adminTabCampaigns: 'Campaigns',
   adminTabCoupons: 'Coupons',
   adminTabPush: 'Push',
+  navPrivacy: 'Privacy & GDPR',
+  privacyTitle: 'Privacy & Data Protection Notice',
+  privacyBody: 'Only your name and phone number are used to process your ski rental or coupon request. National ID numbers are never requested or stored.',
+  faqTitle: 'Frequently Asked Questions & Hygiene Standard',
+  faqSubtitle: 'Everything you need to know for zero-queue fitting and sanitized alpine gear in Palandöken.',
+  faqItems: [
+    { q: 'Is online prepayment or an ID deposit required?', a: 'No. We never charge upfront online and never hold your passport or ID card. You pay at the shop upon pickup.' },
+    { q: 'How are ski boots and helmets sanitized?', a: 'Every boot liner and helmet goes through medical-grade ozone warm-air drying and sanitization after each rental.' },
+    { q: 'Can I swap sizes on the mountain if needed?', a: 'Yes. Free instant size swaps are included with every rental package.' },
+    { q: 'How close are you to the Gondola lift?', a: 'Our fitting studio is 350 meters (about a 7-minute walk) from the Palandöken Gondola station.' },
+    { q: 'Do I have to wait in line if I reserve ahead?', a: 'No. We pre-tune your skis and boots to your exact height, weight, and EU shoe size for 2-minute pickup.' },
+  ],
+  hygieneBadge: 'OZONE HYGIENE STANDARD',
+  hygieneDetail: '45°C ozone boot drying, antimicrobial sanitization, and ceramic edge tuning after every session.',
+  contactCallLabel: 'Call Shop',
+  contactHoursLabel: 'Opening Hours',
+  contactGondolaBadge: 'Gondola Lift · 350m / 7 min',
+  saleBadge: 'For Sale',
+  rentalBadge: 'Rental',
+  whatsappAsk: 'Ask on WhatsApp',
+  heroStatsPeak: 'Peak Elevation',
+  heroStatsGondola: 'To Gondola',
+  heroStatsStock: 'Ready in Stock',
+  closingHeadline: 'Ready for First Chair?',
+  closingSub: 'Reserve your exact size in 30 seconds and pick up straight at Palandöken.',
 };
 
 const AR_DICT: UiDictionary = {
@@ -610,6 +679,31 @@ const AR_DICT: UiDictionary = {
   adminTabCampaigns: 'الحملات',
   adminTabCoupons: 'الكوبونات',
   adminTabPush: 'الإشعارات',
+  navPrivacy: 'الخصوصية وحماية البيانات',
+  privacyTitle: 'إشعار الخصوصية وحماية البيانات',
+  privacyBody: 'نستخدم الاسم ورقم الهاتف فقط لمعالجة طلبك. لا نطلب ولا نحتفظ بأرقام الهوية أو جواز السفر إطلاقاً.',
+  faqTitle: 'الأسئلة الشائعة ومعايير التعقيم',
+  faqSubtitle: 'كل ما تحتاج معرفته لاستلام سريع ومعدات معقمة بالكامل في بالاندوكن.',
+  faqItems: [
+    { q: 'هل يلزم الدفع المسبق أو ترك الهوية كضمان؟', a: 'لا، لا يوجد دفع مسبق عبر الإنترنت ولا نحتجز الهوية أو جواز السفر. يتم الدفع عند الاستلام في المتجر.' },
+    { q: 'كيف يتم تعقيم الأحذية والخوذات؟', a: 'يتم تجفيف وتعقيم جميع الأحذية والخوذات بتقنية الأوزون الحراري بعد كل استخدام.' },
+    { q: 'هل يمكنني تغيير المقاس مجاناً إذا لم يناسبني؟', a: 'نعم، نضمن لك تبديل المقاس مجاناً وفوراً في المتجر.' },
+    { q: 'كم يبعد المتجر عن التلفريك؟', a: 'يبعد المتجر 350 متراً فقط (حوالي 7 دقائق سيراً) عن محطة تلفريك بالاندوكن.' },
+    { q: 'هل سأنتظر في الطابور عند الحجز المسبق؟', a: 'لا، نجهز معداتك مسبقاً حسب طولك ووزنك لتستلمها خلال دقيقتين فقط.' },
+  ],
+  hygieneBadge: 'معيار التعقيم بالأوزون',
+  hygieneDetail: 'تجفيف وتعقيم بالأوزون بدرجة 45 مئوية وصقل حواف الزلاجات بعد كل استخدام.',
+  contactCallLabel: 'اتصل بنا',
+  contactHoursLabel: 'ساعات العمل',
+  contactGondolaBadge: 'محطة التلفريك · 350م / 7 دقائق',
+  saleBadge: 'للبيع',
+  rentalBadge: 'للإيجار',
+  whatsappAsk: 'اسأل عبر واتساب',
+  heroStatsPeak: 'ارتفاع القمة',
+  heroStatsGondola: 'إلى التلفريك',
+  heroStatsStock: 'معدات جاهزة',
+  closingHeadline: 'هل أنت مستعد لأول جولة؟',
+  closingSub: 'احجز مقاسك الدقيق خلال 30 ثانية واستلم معداتك مباشرة.',
 };
 
 const RU_DICT: UiDictionary = {
@@ -721,6 +815,31 @@ const RU_DICT: UiDictionary = {
   adminTabCampaigns: 'Акции',
   adminTabCoupons: 'Купоны',
   adminTabPush: 'Уведомления',
+  navPrivacy: 'Конфиденциальность',
+  privacyTitle: 'Политика конфиденциальности и защита данных',
+  privacyBody: 'Для обработки заявки используются только ваше имя и номер телефона. Паспортные данные и ИНН никогда не запрашиваются и не хранятся.',
+  faqTitle: 'Частые вопросы и стандарт гигиены',
+  faqSubtitle: 'Всё, что нужно знать для быстрой выдачи и идеальной подготовки снаряжения в Паландокене.',
+  faqItems: [
+    { q: 'Нужна ли предоплата или паспорт в залог?', a: 'Нет. Онлайн-предоплата не требуется, и мы не берём паспорт в залог. Оплата производится на месте при получении.' },
+    { q: 'Как проходит дезинфекция ботинок и шлемов?', a: 'После каждого проката вся обувь проходит озоновую сушку при 45°C и антибактериальную обработку.' },
+    { q: 'Можно ли бесплатно поменять размер на склоне?', a: 'Да, бесплатная и мгновенная замена размера включена в любой тариф проката.' },
+    { q: 'Насколько далеко вы от подъёмника (гондолы)?', a: 'Наша студия находится всего в 350 метрах (около 7 минут пешком) от главной гондольной станции Паландокена.' },
+    { q: 'Придётся ли стоять в очереди при онлайн-бронировании?', a: 'Нет. Мы заранее настраиваем крепления и длину под ваш рост и вес — выдача занимает около 2 минут.' },
+  ],
+  hygieneBadge: 'СТАНДАРТ ОЗОНОВОЙ ГИГИЕНЫ',
+  hygieneDetail: 'Озоновая сушка при 45°C, антибактериальная обработка и заточка кантов после каждого клиента.',
+  contactCallLabel: 'Позвонить',
+  contactHoursLabel: 'Часы работы',
+  contactGondolaBadge: 'До гондолы · 350м / 7 мин',
+  saleBadge: 'Продажа',
+  rentalBadge: 'Прокат',
+  whatsappAsk: 'Спросить в WhatsApp',
+  heroStatsPeak: 'Высота пика',
+  heroStatsGondola: 'До подъёмника',
+  heroStatsStock: 'В наличии',
+  closingHeadline: 'Готовы к первому подъёму?',
+  closingSub: 'Забронируйте точный размер за 30 секунд и заберите комплект без очереди.',
 };
 
 export const UI_DICT: Record<Lang, UiDictionary> = {

@@ -71,12 +71,33 @@ function sanitizeThemeConfig(raw: Record<string, unknown> | null | undefined): S
   const result: ShopThemeConfig = { ...DEFAULT_THEME };
   if (!raw || typeof raw !== 'object') return result;
 
-  const keys: Array<keyof ShopThemeConfig> = ['bg', 'surface', 'accent', 'cta', 'text', 'muted'];
-  for (const key of keys) {
+  const colorKeys = ['bg', 'surface', 'accent', 'cta', 'text', 'muted'] as const;
+  for (const key of colorKeys) {
     const val = raw[key];
     if (typeof val === 'string' && HEX_COLOR_REGEX.test(val.trim())) {
       result[key] = val.trim();
     }
+  }
+  if (typeof raw.latitude === 'number' && Number.isFinite(raw.latitude)) {
+    result.latitude = raw.latitude;
+  }
+  if (typeof raw.longitude === 'number' && Number.isFinite(raw.longitude)) {
+    result.longitude = raw.longitude;
+  }
+  if (typeof raw.address === 'string' && raw.address.trim()) {
+    result.address = raw.address.trim().slice(0, 240);
+  }
+  if (typeof raw.instagramHandle === 'string' && raw.instagramHandle.trim()) {
+    result.instagramHandle = raw.instagramHandle.trim().slice(0, 64);
+  }
+  if (typeof raw.workingHours === 'string' && raw.workingHours.trim()) {
+    result.workingHours = raw.workingHours.trim().slice(0, 64);
+  }
+  if (typeof raw.heroImageUrl === 'string' && (raw.heroImageUrl.startsWith('https://') || raw.heroImageUrl.startsWith('/'))) {
+    result.heroImageUrl = raw.heroImageUrl.trim().slice(0, 500);
+  }
+  if (typeof raw.atelierImageUrl === 'string' && (raw.atelierImageUrl.startsWith('https://') || raw.atelierImageUrl.startsWith('/'))) {
+    result.atelierImageUrl = raw.atelierImageUrl.trim().slice(0, 500);
   }
   return result;
 }

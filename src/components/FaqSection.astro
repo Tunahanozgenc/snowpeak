@@ -1,0 +1,50 @@
+---
+import type { Lang } from '../lib/types';
+import { t } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = t(lang);
+---
+
+<section class="flex flex-col gap-6">
+  <div class="rounded-3xl border border-[#38BDF8]/25 bg-[#0D111A] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-col gap-1.5">
+      <span class="inline-flex w-fit items-center gap-2 font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+        <Icon name="shield" size={14} />
+        <span>{dict.hygieneBadge}</span>
+      </span>
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl">{dict.hygieneDetail}</p>
+    </div>
+    <span class="shrink-0 rounded-full border border-white/15 bg-[#06080D] px-4 py-2 font-mono text-xs font-bold tabular-nums text-[#F4F6FA]">
+      45°C OZONE · UV-C
+    </span>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
+      {dict.faqTitle}
+    </h2>
+    <p class="text-sm text-slate-400">{dict.faqSubtitle}</p>
+  </div>
+
+  <div class="divide-y divide-white/[0.08] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A]">
+    {dict.faqItems.map((item) => (
+      <details class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-6 text-start font-display text-base font-bold text-[#F4F6FA] hover:bg-white/[0.02] sp-transition">
+          <span>{item.q}</span>
+          <span class="shrink-0 text-[#38BDF8] group-open:rotate-180 sp-transition">
+            <Icon name="chevron-down" size={18} />
+          </span>
+        </summary>
+        <div class="px-5 sm:px-6 pb-5 sm:pb-6 text-sm text-slate-300 leading-relaxed">
+          {item.a}
+        </div>
+      </details>
+    ))}
+  </div>
+</section>

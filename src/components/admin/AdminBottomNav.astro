@@ -1,7 +1,7 @@
 ---
 import { ICON_PATHS, type IconName } from '../../lib/icons.ts';
 
-export type AdminTabKey = 'leads' | 'products' | 'campaigns' | 'coupons' | 'push';
+export type AdminTabKey = 'leads' | 'products' | 'campaigns' | 'coupons' | 'push' | 'settings';
 
 interface Props {
   activeTab?: AdminTabKey;
@@ -20,6 +20,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { key: 'campaigns', href: '/admin/kampanya', label: 'Kampanya', icon: 'megaphone' },
   { key: 'coupons', href: '/admin/kuponlar', label: 'Kuponlar', icon: 'ticket' },
   { key: 'push', href: '/admin/bildirim', label: 'Bildirim', icon: 'bell' },
+  { key: 'settings', href: '/admin/ayarlar', label: 'Ayarlar', icon: 'map-pin' },
 ];
 
 const { activeTab } = Astro.props;
@@ -29,7 +30,7 @@ const { activeTab } = Astro.props;
   aria-label="Yönetim Gezinmesi"
   class="fixed bottom-0 start-0 z-50 w-full border-t border-white/[0.08] bg-[#0D111A]/95 backdrop-blur-md md:static md:border-t-0 md:border-b md:bg-[#06080D]"
 >
-  <div class="mx-auto grid max-w-6xl grid-cols-5 gap-1 px-2 py-1.5 md:flex md:items-center md:gap-2 md:px-4 md:py-2">
+  <div class="mx-auto grid max-w-6xl grid-cols-6 gap-1 px-2 py-1.5 md:flex md:items-center md:gap-2 md:px-4 md:py-2">
     {
       NAV_ITEMS.map((item) => {
         const isActive = activeTab === item.key;

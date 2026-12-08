@@ -3,6 +3,7 @@ dist/
 .astro/
 .env
 .env.*
+.dev.vars
 !.env.example
 .supabase/
 .wrangler/
