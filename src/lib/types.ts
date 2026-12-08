@@ -1,4 +1,4 @@
-export type Lang = 'tr' | 'en' | 'ar';
+export type Lang = 'tr' | 'en' | 'ru' | 'ar';
 export type ShopRole = 'owner' | 'staff';
 
 export interface ShopFeatures {

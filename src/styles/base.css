@@ -384,6 +384,10 @@ html[dir="rtl"] .sp-marquee-track {
   transition: opacity 750ms cubic-bezier(0.16, 1, 0.3, 1), transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.sp-snowcap-layer.is-regrowing {
+  transition: opacity 13000ms cubic-bezier(0.16, 1, 0.3, 1), transform 13000ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .sp-frost-card {
   --mx: 50%;
   --my: 50%;

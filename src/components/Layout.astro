@@ -7,6 +7,7 @@ import { getPublicEnv } from '../lib/env';
 import AnnouncementBar from './AnnouncementBar.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import QuickActionDock from './QuickActionDock.astro';
 import SnowPhysicsLayer from '../islands/SnowPhysicsLayer';
 
 interface Props {
@@ -66,6 +67,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       <slot />
     </main>
     <Footer shop={shop} lang={lang} />
+    {!noindex && shop && <QuickActionDock shop={shop} lang={lang} />}
     {shop && !turnstileSiteKey && (
       <script
         is:inline

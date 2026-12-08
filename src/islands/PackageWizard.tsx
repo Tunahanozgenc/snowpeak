@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Lang, ProductCategory } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
 import { calculateRentalTotal } from '../lib/pricing';
+import { calculateAlpineSizing, type AlpineSkillLevel } from '../lib/sizing';
 import { triggerSnowPuff } from '../lib/snowPhysics';
 import Icon from './Icon';
 import FrostMeltCard from './ui/FrostMeltCard';
@@ -138,6 +139,7 @@ export default function PackageWizard({
   const [heightCm, setHeightCm] = useState<string>('');
   const [weightKg, setWeightKg] = useState<string>('');
   const [shoeSize, setShoeSize] = useState<string>('');
+  const [skillLevel, setSkillLevel] = useState<AlpineSkillLevel>('intermediate');
   const [couponCode, setCouponCode] = useState<string>('');
 
   const [customerName, setCustomerName] = useState<string>('');
@@ -847,8 +849,8 @@ export default function PackageWizard({
                 {dict.wizardMeasurementsLabel}
               </h3>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label class="flex flex-col gap-1.5 text-xs font-medium text-[var(--color-muted)]">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
                 <span>{dict.wizardHeightLabel}</span>
                 <input
                   id="wizard-height"
@@ -859,10 +861,10 @@ export default function PackageWizard({
                   placeholder="175"
                   value={heightCm}
                   onInput={(e) => setHeightCm((e.currentTarget as HTMLInputElement).value)}
-                  class="min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-sm text-[var(--color-text)]"
+                  class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm tabular-nums text-[#F4F6FA]"
                 />
               </label>
-              <label class="flex flex-col gap-1.5 text-xs font-medium text-[var(--color-muted)]">
+              <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
                 <span>{dict.wizardWeightLabel}</span>
                 <input
                   id="wizard-weight"
@@ -873,10 +875,10 @@ export default function PackageWizard({
                   placeholder="72"
                   value={weightKg}
                   onInput={(e) => setWeightKg((e.currentTarget as HTMLInputElement).value)}
-                  class="min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-sm text-[var(--color-text)]"
+                  class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm tabular-nums text-[#F4F6FA]"
                 />
               </label>
-              <label class="flex flex-col gap-1.5 text-xs font-medium text-[var(--color-muted)]">
+              <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
                 <span>{dict.wizardShoeLabel}</span>
                 <input
                   id="wizard-shoe"
@@ -887,10 +889,58 @@ export default function PackageWizard({
                   placeholder="42"
                   value={shoeSize}
                   onInput={(e) => setShoeSize((e.currentTarget as HTMLInputElement).value)}
-                  class="min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-sm text-[var(--color-text)]"
+                  class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm tabular-nums text-[#F4F6FA]"
                 />
               </label>
+              <div class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-slate-400">
+                  {lang === 'en' ? 'Skill' : lang === 'ru' ? 'Уровень' : lang === 'ar' ? 'المستوى' : 'Seviye'}
+                </span>
+                <div class="grid grid-cols-3 gap-1">
+                  {(['beginner', 'intermediate', 'advanced'] as const).map((sk) => (
+                    <button
+                      key={sk}
+                      type="button"
+                      onClick={() => setSkillLevel(sk)}
+                      class={`min-h-11 rounded-xl border text-[10px] font-bold uppercase cursor-pointer ${
+                        skillLevel === sk
+                          ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
+                          : 'border-white/10 bg-[#06080D] text-slate-400'
+                      }`}
+                    >
+                      {sk === 'beginner' ? '1' : sk === 'intermediate' ? '2' : '3'}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
+            {(() => {
+              const rec = calculateAlpineSizing({
+                heightCm: Number(heightCm) || 175,
+                weightKg: Number(weightKg) || 72,
+                bootEu: Number(shoeSize) || 42,
+                skill: skillLevel,
+                discipline: 'ski',
+              });
+              return (
+                <div class="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/25 bg-[#06080D] px-4 py-2.5 font-mono text-xs tabular-nums">
+                  <span class="text-slate-400">
+                    {lang === 'en'
+                      ? 'Recommended Fit:'
+                      : lang === 'ru'
+                        ? 'Рекомендация:'
+                        : lang === 'ar'
+                          ? 'المقاس المقترح:'
+                          : 'Önerilen Kurulum:'}
+                  </span>
+                  <div class="flex flex-wrap items-center gap-4 text-[#F4F6FA]">
+                    <span>Ski: <strong class="text-[#38BDF8]">{rec.skiLengthCm} cm</strong></span>
+                    <span>Board: <strong class="text-[#38BDF8]">{rec.boardLengthCm} cm</strong></span>
+                    <span>Flex: <strong class="text-[#38BDF8]">{rec.bootFlex}</strong></span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Optional Coupon Code */}

@@ -47,9 +47,9 @@ export default function LoginForm() {
 
   return (
     <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
-      <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-lg)]">
+      <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-7 shadow-2xl">
         <div class="mb-6 flex items-center gap-3 text-start">
-          <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-accent-container)]/35 text-[var(--color-accent)]">
+          <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#06080D] text-[#38BDF8]">
             <AdminIcon name="lock" size={22} />
           </span>
           <div>
@@ -111,7 +111,7 @@ export default function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            class="cta-target sp-transition mt-1 inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-cta)] px-4 py-3 text-sm font-bold text-[var(--color-cta-text)] hover:brightness-110 disabled:opacity-60"
+            class="transition-colors duration-150 mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#38BDF8]/60 bg-[#38BDF8]/15 px-4 py-3 text-sm font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/25 disabled:opacity-60 cursor-pointer"
           >
             <span>{loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}</span>
             {!loading && <AdminIcon name="arrow-right" size={18} />}

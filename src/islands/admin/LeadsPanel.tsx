@@ -162,8 +162,54 @@ export default function LeadsPanel({
     }
   }
 
+  const estimatedPipeline = useMemo(() => {
+    let total = 0;
+    for (const l of leads) {
+      if (l.status !== 'cancelled' && typeof l.estimated_total === 'number') {
+        total += l.estimated_total;
+      }
+    }
+    return total;
+  }, [leads]);
+
   return (
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-5">
+      {/* Executive Command Center KPI Strip */}
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+            TOPLAM TALEP
+          </div>
+          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
+            {counts.all}
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400">
+            BEKLEYEN ONAY
+          </div>
+          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
+            {counts.pending}
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#38BDF8]">
+            AKTİF KİRADA
+          </div>
+          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#38BDF8]">
+            {counts.active}
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+            TAHMİNİ HACİM
+          </div>
+          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
+            {showPrices ? formatCurrencyTRY(estimatedPipeline, 'tr') : '—'}
+          </div>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           {FILTER_ORDER.map((key) => {

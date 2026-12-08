@@ -1,0 +1,60 @@
+---
+import type { Lang, ShopPublic } from '../lib/types';
+import { t } from '../lib/i18n';
+import { normalizeWhatsAppPhone } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+
+interface Props {
+  shop?: ShopPublic;
+  lang: Lang;
+}
+
+const { shop, lang } = Astro.props;
+const dict = t(lang);
+const waDigits = normalizeWhatsAppPhone(shop?.whatsapp_number);
+const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
+const telHref = waDigits ? `tel:+${waDigits}` : null;
+const mapsUrl =
+  shop?.google_maps_url && shop.google_maps_url.startsWith('https://')
+    ? shop.google_maps_url
+    : null;
+---
+
+{(waHref || mapsUrl || telHref) && (
+  <aside
+    aria-label={dict.navContact}
+    class="fixed end-4 bottom-4 z-40 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D111A]/90 p-1.5 backdrop-blur-xl shadow-2xl"
+  >
+    {waHref && (
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/40 px-3.5 py-2 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+      >
+        <Icon name="message" size={14} class="text-[#38BDF8]" />
+        <span>WhatsApp</span>
+      </a>
+    )}
+    {mapsUrl && (
+      <a
+        href={mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={dict.mapDirections}
+        class="inline-flex items-center justify-center h-9 w-9 rounded-full border border-white/10 bg-[#06080D]/80 text-slate-300 hover:text-[#38BDF8] hover:border-[#38BDF8]/40 sp-transition"
+      >
+        <Icon name="map-pin" size={15} />
+      </a>
+    )}
+    {telHref && (
+      <a
+        href={telHref}
+        aria-label="Call"
+        class="inline-flex items-center justify-center h-9 w-9 rounded-full border border-white/10 bg-[#06080D]/80 text-slate-300 hover:text-[#38BDF8] hover:border-[#38BDF8]/40 sp-transition"
+      >
+        <Icon name="phone" size={15} />
+      </a>
+    )}
+  </aside>
+)}

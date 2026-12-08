@@ -12,37 +12,94 @@ interface Props {
 const { lang, arabicEnabled, pathname, search = '' } = Astro.props;
 
 const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-const stripped = normalizedPath.replace(/^\/(?:tr|en|ar)(?=\/|$)/, '') || '/';
+const stripped = normalizedPath.replace(/^\/(?:tr|en|ru|ar)(?=\/|$)/, '') || '/';
 const suffix = stripped === '/' ? '/' : stripped;
 
-const options: Array<{ code: Lang; label: string; ariaLabel: string }> = [
-  { code: 'tr', label: 'TR', ariaLabel: 'Türkçe' },
-  { code: 'en', label: 'EN', ariaLabel: 'English' },
-  ...(arabicEnabled ? [{ code: 'ar' as const, label: 'AR', ariaLabel: 'العربية' }] : []),
+const options: Array<{ code: Lang; short: string; label: string }> = [
+  { code: 'tr', short: 'TR', label: 'Türkçe' },
+  { code: 'en', short: 'EN', label: 'English' },
+  { code: 'ru', short: 'RU', label: 'Русский' },
+  ...(arabicEnabled ? [{ code: 'ar' as const, short: 'AR', label: 'العربية' }] : []),
 ];
+
+const current = options.find((o) => o.code === lang) ?? options[0];
 ---
 
-<nav aria-label="Language" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl bg-[var(--color-surface-low)] p-0.5 sm:p-1 border border-[var(--color-border)]/60 shrink-0">
-  <span class="ps-2 pe-1 text-[var(--color-muted)] hidden sm:inline-flex items-center" aria-hidden="true">
-    <Icon name="globe" size={15} />
-  </span>
-  {options.map((opt) => {
-    const active = opt.code === lang;
-    const href = `/${opt.code}${suffix}${search}`;
-    return (
-      <a
-        href={href}
-        hreflang={opt.code}
-        aria-label={opt.ariaLabel}
-        aria-current={active ? 'true' : undefined}
-        class={`inline-flex items-center justify-center rounded-lg px-2 sm:px-2.5 min-h-11 min-w-11 text-xs font-bold sp-transition ${
-          active
-            ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)]'
-            : 'text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]'
-        }`}
-      >
-        {opt.label}
-      </a>
-    );
-  })}
-</nav>
+<div class="relative shrink-0" data-sp-lang-dropdown>
+  <button
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="Language"
+    data-sp-lang-trigger
+    class="inline-flex items-center gap-1.5 min-h-10 rounded-xl border border-white/15 bg-[#0D111A]/90 px-3 text-xs font-bold tracking-wider text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition cursor-pointer"
+  >
+    <Icon name="globe" size={14} class="text-[#38BDF8]" />
+    <span>{current.short}</span>
+    <Icon name="chevron-down" size={13} class="text-slate-400" />
+  </button>
+
+  <div
+    role="menu"
+    data-sp-lang-menu
+    class="hidden absolute end-0 mt-2 w-40 overflow-hidden rounded-2xl border border-white/15 bg-[#0D111A]/95 p-1.5 backdrop-blur-xl shadow-2xl z-50"
+  >
+    {options.map((opt) => {
+      const active = opt.code === lang;
+      const href = `/${opt.code}${suffix}${search}`;
+      return (
+        <a
+          role="menuitem"
+          href={href}
+          hreflang={opt.code}
+          aria-current={active ? 'true' : undefined}
+          class={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold sp-transition ${
+            active
+              ? 'bg-[#38BDF8]/15 text-[#38BDF8]'
+              : 'text-slate-300 hover:bg-white/[0.06] hover:text-[#F4F6FA]'
+          }`}
+        >
+          <span>{opt.label}</span>
+          <span class="font-mono text-[10px] text-slate-400">{opt.short}</span>
+        </a>
+      );
+    })}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const roots = document.querySelectorAll('[data-sp-lang-dropdown]');
+    for (const root of roots) {
+      if (root.getAttribute('data-bound') === '1') continue;
+      root.setAttribute('data-bound', '1');
+      const trigger = root.querySelector('[data-sp-lang-trigger]');
+      const menu = root.querySelector('[data-sp-lang-menu]');
+      if (!trigger || !menu) continue;
+
+      const close = () => {
+        menu.classList.add('hidden');
+        trigger.setAttribute('aria-expanded', 'false');
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menu.classList.contains('hidden');
+        if (isOpen) {
+          close();
+        } else {
+          menu.classList.remove('hidden');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!root.contains(e.target)) close();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+    }
+  })();
+</script>

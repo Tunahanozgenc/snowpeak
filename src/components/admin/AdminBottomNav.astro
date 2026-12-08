@@ -27,7 +27,7 @@ const { activeTab } = Astro.props;
 
 <nav
   aria-label="Yönetim Gezinmesi"
-  class="fixed bottom-0 start-0 z-50 w-full border-t border-[var(--color-border)]/70 bg-[var(--color-surface)]/95 backdrop-blur-md shadow-[var(--shadow-lg)] md:static md:border-t-0 md:border-b md:bg-[var(--color-surface-low)] md:shadow-none"
+  class="fixed bottom-0 start-0 z-50 w-full border-t border-white/[0.08] bg-[#0D111A]/95 backdrop-blur-md md:static md:border-t-0 md:border-b md:bg-[#06080D]"
 >
   <div class="mx-auto grid max-w-6xl grid-cols-5 gap-1 px-2 py-1.5 md:flex md:items-center md:gap-2 md:px-4 md:py-2">
     {
@@ -39,10 +39,10 @@ const { activeTab } = Astro.props;
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
             class:list={[
-              'sp-transition flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-1.5 py-1.5 text-center md:flex-row md:gap-2 md:px-3.5 md:py-2',
+              'transition-colors duration-150 flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-center md:flex-row md:gap-2 md:px-3.5 md:py-2',
               isActive
-                ? 'bg-[var(--color-accent-container)]/35 text-[var(--color-accent)] font-semibold'
-                : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)] font-medium',
+                ? 'border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8] font-semibold'
+                : 'text-slate-400 hover:bg-white/[0.04] hover:text-[#F4F6FA] font-medium',
             ]}
           >
             <svg

@@ -2,6 +2,7 @@
 import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, pickLocalized, slugifyProduct, t } from '../lib/i18n';
 import { resolveProductImages } from '../lib/media';
+import { normalizeWhatsAppPhone } from '../lib/whatsapp';
 import Icon from './Icon.astro';
 import StatusBadge from './StatusBadge.astro';
 
@@ -11,16 +12,28 @@ interface Props {
   lang: Lang;
   showPrices: boolean;
   wizardEnabled: boolean;
+  shopWhatsapp?: string | null;
+  shopName?: string;
 }
 
-const { product, variants, lang, showPrices, wizardEnabled } = Astro.props;
+const { product, variants, lang, showPrices, wizardEnabled, shopWhatsapp, shopName = 'SnowPeak' } = Astro.props;
 const dict = t(lang);
+const waDigits = normalizeWhatsAppPhone(shopWhatsapp);
 
 const title = pickLocalized(product.title, lang);
 const description = pickLocalized(product.description, lang);
 const slug = slugifyProduct(product.title, product.id);
 const detailHref = `/${lang}/urunler/${slug}`;
 const wizardHref = `/${lang}/paket?product=${product.id}`;
+const waMsg =
+  lang === 'en'
+    ? `Hello ${shopName}, I would like info/reservation for: ${title}`
+    : lang === 'ru'
+      ? `Здравствуйте, ${shopName}! Интересует товар: ${title}`
+      : lang === 'ar'
+        ? `مرحباً ${shopName}، أود الاستفسار عن: ${title}`
+        : `Merhaba ${shopName}, şu ürün hakkında bilgi/rezervasyon almak istiyorum: ${title}`;
+const waHref = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}` : null;
 
 const totalStock = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
 const hasVariants = variants.length > 0;
@@ -163,15 +176,25 @@ const categoryIcon =
       >
         <span>{dict.viewDetails}</span>
       </a>
-      {wizardEnabled && product.category !== 'sale' && inStock && (
+      {wizardEnabled && product.category !== 'sale' && inStock ? (
         <a
           href={wizardHref}
-          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/60 bg-gradient-to-b from-[#111C33] to-[#050811] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F8FAFC] shadow-[0_0_20px_rgba(56,189,248,0.18)] hover:border-[#38BDF8] sp-transition"
+          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
         >
           <span>{dict.selectInWizard}</span>
           <Icon name="arrow-right" size={14} />
         </a>
-      )}
+      ) : waHref ? (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
+        >
+          <Icon name="message" size={14} class="text-[#38BDF8]" />
+          <span>WhatsApp</span>
+        </a>
+      ) : null}
     </div>
   </div>
 </article>

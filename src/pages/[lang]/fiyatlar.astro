@@ -1,0 +1,253 @@
+---
+import Layout from '../../components/Layout.astro';
+import AlpineSizingCalculator from '../../islands/AlpineSizingCalculator';
+import SnowCapButton from '../../islands/ui/SnowCapButton';
+import type { CampaignRecord } from '../../lib/types';
+import { formatCurrencyTRY, parseLang, t } from '../../lib/i18n';
+import { requirePageFeature } from '../../lib/flags';
+import { EDITORIAL_IMAGES } from '../../lib/media';
+import { getAnonClient } from '../../lib/supabase';
+import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const dict = t(lang);
+const anon = getAnonClient();
+let campaigns: CampaignRecord[] = [];
+try {
+  campaigns = await anon.select<CampaignRecord>('campaigns', {
+    eq: { shop_id: shop.id, is_active: true },
+  });
+} catch {
+  campaigns = [];
+}
+
+const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
+const rentalMatrix = [
+  {
+    tier:
+      lang === 'en'
+        ? 'Economy Ski / Board Set'
+        : lang === 'ru'
+          ? 'Эконом комплект (лыжи / борд)'
+          : lang === 'ar'
+            ? 'طقم تزلج اقتصادي'
+            : 'Ekonomi Kayak / Board Seti',
+    note: 'All-Mountain · Flex 75',
+    d1: 850,
+    d3: 2300,
+    d5: 3600,
+    d7: 4700,
+  },
+  {
+    tier:
+      lang === 'en'
+        ? 'Performance Carving Set'
+        : lang === 'ru'
+          ? 'Комфорт / Перформанс сет'
+          : lang === 'ar'
+            ? 'طقم أداء متقدم'
+            : 'Performans Carving Seti',
+    note: 'Titanium Core · Flex 95',
+    d1: 1200,
+    d3: 3250,
+    d5: 5100,
+    d7: 6700,
+  },
+  {
+    tier:
+      lang === 'en'
+        ? 'Pro VIP Carbon Set'
+        : lang === 'ru'
+          ? 'Pro VIP Карбон сет'
+          : lang === 'ar'
+            ? 'طقم Pro VIP كربون'
+            : 'Pro VIP Karbon Seti',
+    note: 'Carbon Freeride · Flex 115',
+    d1: 1650,
+    d3: 4450,
+    d5: 6950,
+    d7: 8900,
+    featured: true,
+  },
+  {
+    tier:
+      lang === 'en'
+        ? 'Junior / Kids Complete Set'
+        : lang === 'ru'
+          ? 'Детский полный комплект'
+          : lang === 'ar'
+            ? 'طقم أطفال متكامل'
+            : 'Çocuk Komple Set (Kask Dahil)',
+    note: '90–140 cm · Safe Flex',
+    d1: 600,
+    d3: 1600,
+    d5: 2500,
+    d7: 3300,
+  },
+];
+
+const workshopAndClothing = [
+  {
+    name:
+      lang === 'en'
+        ? 'Helmet + Photochromic Goggles'
+        : lang === 'ru'
+          ? 'Шлем + горнолыжная маска'
+          : lang === 'ar'
+            ? 'خوذة + نظارة تزلج'
+            : 'Kask + Kar Gözlüğü Seti',
+    price: 350,
+    unit: dict.perDay,
+  },
+  {
+    name:
+      lang === 'en'
+        ? 'Waterproof Jacket & Pants'
+        : lang === 'ru'
+          ? 'Куртка и штаны (мембрана)'
+          : lang === 'ar'
+            ? 'سترة وبنطال تزلج مقاوم للماء'
+            : 'Su Geçirmez Mont & Pantolon',
+    price: 550,
+    unit: dict.perDay,
+  },
+  {
+    name:
+      lang === 'en'
+        ? 'Infrared Hot Wax & Ceramic Edge Tune'
+        : lang === 'ru'
+          ? 'Горячий парафин и заточка кантов'
+          : lang === 'ar'
+            ? 'تشميع حراري وصقل الحواف'
+            : 'Sıcak Wax & Seramik Çelik Bakımı',
+    price: 650,
+    unit: lang === 'en' ? 'one-time' : lang === 'ru' ? 'разово' : lang === 'ar' ? 'مرة واحدة' : 'tek sefer',
+  },
+];
+---
+
+<Layout
+  title={dict.navPriceList}
+  description={dict.brandTagline}
+  lang={lang}
+  shop={shop}
+  campaigns={campaigns}
+>
+  <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-10">
+    <!-- Photographic Sub-Hero -->
+    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+      <img
+        src={EDITORIAL_IMAGES.loungeAtelier}
+        alt=""
+        aria-hidden="true"
+        fetchpriority="high"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
+        loading="eager"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+      />
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#F4F6FA]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+            <span>PALANDÖKEN · TRANSPARENT RATES</span>
+          </span>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA]">
+            {dict.navPriceList}
+          </h1>
+        </div>
+        {shop.features.wizard && (
+          <SnowCapButton
+            client:only="preact"
+            label={dict.heroCta}
+            href={`/${lang}/paket`}
+            variant="primary"
+            icon="ski"
+          />
+        )}
+      </div>
+    </section>
+
+    <!-- Rental Pricing Matrix -->
+    <section class="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A]">
+      <div class="overflow-x-auto">
+        <table class="w-full text-start border-collapse">
+          <thead>
+            <tr class="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <th class="p-4 sm:p-5 text-start">{dict.categoryRental}</th>
+              <th class="p-4 sm:p-5 text-end">1 {dict.leadDaysLabel}</th>
+              <th class="p-4 sm:p-5 text-end">3 {dict.leadDaysLabel}</th>
+              <th class="p-4 sm:p-5 text-end">5 {dict.leadDaysLabel}</th>
+              <th class="p-4 sm:p-5 text-end text-[#38BDF8]">7 {dict.leadDaysLabel}</th>
+              <th class="p-4 sm:p-5 text-end"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/[0.08]">
+            {rentalMatrix.map((row) => (
+              <tr class={row.featured ? 'bg-[#38BDF8]/[0.04]' : 'hover:bg-white/[0.02]'}>
+                <td class="p-4 sm:p-5">
+                  <div class="font-display text-base font-bold text-[#F4F6FA]">{row.tier}</div>
+                  <div class="font-mono text-[11px] text-slate-400">{row.note}</div>
+                </td>
+                <td class="p-4 sm:p-5 text-end font-mono text-sm tabular-nums text-[#F4F6FA]">
+                  {shop.features.show_prices ? formatCurrencyTRY(row.d1, lang) : '—'}
+                </td>
+                <td class="p-4 sm:p-5 text-end font-mono text-sm tabular-nums text-[#F4F6FA]">
+                  {shop.features.show_prices ? formatCurrencyTRY(row.d3, lang) : '—'}
+                </td>
+                <td class="p-4 sm:p-5 text-end font-mono text-sm tabular-nums text-[#F4F6FA]">
+                  {shop.features.show_prices ? formatCurrencyTRY(row.d5, lang) : '—'}
+                </td>
+                <td class="p-4 sm:p-5 text-end font-mono text-sm font-bold tabular-nums text-[#38BDF8]">
+                  {shop.features.show_prices ? formatCurrencyTRY(row.d7, lang) : '—'}
+                </td>
+                <td class="p-4 sm:p-5 text-end">
+                  <a
+                    href={shop.features.wizard ? `/${lang}/paket` : waDigits ? `https://wa.me/${waDigits}` : `/${lang}/urunler`}
+                    class="inline-flex items-center justify-center rounded-full border border-white/15 bg-[#06080D] px-3.5 py-2 text-xs font-bold text-[#F4F6FA] hover:border-[#38BDF8]/60 sp-transition"
+                  >
+                    {dict.selectInWizard}
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Clothing & Workshop Add-ons -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {workshopAndClothing.map((item) => (
+        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 flex flex-col justify-between gap-3">
+          <div class="font-display text-base font-bold text-[#F4F6FA]">{item.name}</div>
+          <div class="font-mono text-lg font-extrabold tabular-nums text-[#38BDF8]">
+            {shop.features.show_prices ? `${formatCurrencyTRY(item.price, lang)} ${item.unit}` : dict.priceOnRequest}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- Smart Sizing Calculator -->
+    <AlpineSizingCalculator
+      client:load
+      lang={lang}
+      shopName={shop.name}
+      shopWhatsapp={shop.whatsapp_number}
+      wizardEnabled={shop.features.wizard}
+    />
+  </div>
+</Layout>

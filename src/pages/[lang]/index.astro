@@ -23,6 +23,7 @@ import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
 import { DEFAULT_HERO_IMAGE, EDITORIAL_IMAGES, resolveProductImages } from '../../lib/media';
 import { getAnonClient } from '../../lib/supabase';
 import { getPalandokenWeather } from '../../lib/weather';
+import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
 
 const lang = parseLang(Astro.params.lang);
 const shop = Astro.locals.shop;
@@ -570,8 +571,67 @@ const closingSub =
         </div>
       </section>
 
-      <div data-sp-reveal data-sp-delay="160" class="sp-scroll-reveal">
+      <div id="iletisim" data-sp-reveal data-sp-delay="160" class="sp-scroll-reveal flex flex-col gap-6 scroll-mt-24">
         <MapSection shop={shop} lang={lang} />
+
+        {/* Instagram & Social Trust Strip */}
+        <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-7 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#38BDF8]">
+                PALANDÖKEN LIVE FEED
+              </span>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6FA]">
+                @snowpeakpalandoken
+              </h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              {(() => {
+                const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
+                const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
+                return waHref ? (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-2 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 sp-transition"
+                  >
+                    <Icon name="message" size={14} class="text-[#38BDF8]" />
+                    <span>WhatsApp</span>
+                  </a>
+                ) : null;
+              })()}
+              <a
+                href={`/${lang}/fiyatlar`}
+                class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#06080D] px-4 py-2 text-xs font-bold text-slate-300 hover:text-[#F4F6FA] sp-transition"
+              >
+                <span>{dict.navPriceList}</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { img: EDITORIAL_IMAGES.heroRidge, label: 'Ejder 3,176M Dusk' },
+              { img: EDITORIAL_IMAGES.storyPowder, label: 'Dry Powder Edge' },
+              { img: EDITORIAL_IMAGES.gearSkis, label: 'Titanium Tuning' },
+              { img: EDITORIAL_IMAGES.loungeAtelier, label: 'Base Atelier 2,200M' },
+            ].map((shot) => (
+              <div class="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06080D] aspect-square">
+                <img
+                  src={shot.img}
+                  alt={shot.label}
+                  class="h-full w-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
+                  loading="lazy"
+                />
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D]/80 via-transparent to-transparent" />
+                <span class="absolute bottom-2.5 start-3 font-mono text-[10px] tracking-wider uppercase text-slate-300">
+                  {shot.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
 

@@ -10,7 +10,13 @@ export interface WhatsAppBookingInput {
   items: Array<{ title: string; size?: string; quantity: number }>;
   days: number;
   estimatedTotal: number | null;
-  measurements?: { heightCm?: number; weightKg?: number; shoeSize?: number } | null;
+  measurements?: {
+    heightCm?: number;
+    weightKg?: number;
+    shoeSize?: number;
+    skillLevel?: string;
+    groupCount?: number;
+  } | null;
   refSource?: string | null;
 }
 
@@ -69,6 +75,12 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
   if (input.measurements?.shoeSize) {
     measurementParts.push(`EU ${input.measurements.shoeSize}`);
   }
+  if (input.measurements?.skillLevel) {
+    measurementParts.push(sanitizeText(input.measurements.skillLevel));
+  }
+  if (input.measurements?.groupCount && input.measurements.groupCount > 1) {
+    measurementParts.push(`${input.measurements.groupCount}x`);
+  }
 
   const lines: string[] = [];
   if (input.lang === 'en') {
@@ -85,6 +97,21 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     }
     if (input.refSource) {
       lines.push(`Ref: ${sanitizeText(input.refSource)}`);
+    }
+  } else if (input.lang === 'ru') {
+    lines.push(`Здравствуйте, ${shopName}! Я оформил(а) заявку на прокат (#${shortRef}).`);
+    lines.push(`Имя: ${customerName}`);
+    lines.push(`Срок: ${days} дн.`);
+    lines.push('Снаряжение:');
+    lines.push(...itemLines);
+    if (input.estimatedTotal !== null) {
+      lines.push(`Ориентировочная сумма: ${formatCurrencyTRY(input.estimatedTotal, 'ru')}`);
+    }
+    if (measurementParts.length > 0) {
+      lines.push(`Параметры: ${measurementParts.join(', ')}`);
+    }
+    if (input.refSource) {
+      lines.push(`Источник: ${sanitizeText(input.refSource)}`);
     }
   } else if (input.lang === 'ar') {
     lines.push(`مرحباً ${shopName}، قمت بإنشاء طلب تأجير (#${shortRef}).`);
@@ -139,6 +166,8 @@ export function buildAdminReplyWhatsAppUrl(params: {
   let message: string;
   if (lang === 'en') {
     message = `Hello ${customerName}, this is ${shopName} regarding your rental request #${shortRef}.`;
+  } else if (lang === 'ru') {
+    message = `Здравствуйте, ${customerName}! Это ${shopName} по поводу вашей заявки на прокат #${shortRef}.`;
   } else if (lang === 'ar') {
     message = `مرحباً ${customerName}، نتواصل معك من ${shopName} بخصوص طلب التأجير #${shortRef}.`;
   } else {

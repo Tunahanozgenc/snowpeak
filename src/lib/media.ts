@@ -2,8 +2,7 @@ import type { ProductCategory, ProductRecord } from './types.ts';
 import { pickLocalized } from './i18n.ts';
 
 export const EDITORIAL_IMAGES = {
-  // hero-ridge 503 kapasite hatası nedeniyle 16:9 dramatik powder macro fotoğrafı hero fallback olarak eşlendi
-  heroRidge: '/images/editorial/story-powder.jpg',
+  heroRidge: '/images/editorial/hero-ridge.jpg',
   storyPowder: '/images/editorial/story-powder.jpg',
   gearSkis: '/images/editorial/gear-skis.jpg',
   gearSnowboard: '/images/editorial/gear-snowboard.jpg',

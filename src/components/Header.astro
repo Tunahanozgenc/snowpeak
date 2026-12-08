@@ -23,11 +23,11 @@ const safeLogoUrl =
   rawLogo.startsWith('https://') || rawLogo.startsWith('/') ? rawLogo : null;
 
 const navLinks = [
-  { href: `/${lang}/`, label: dict.navHome, show: true },
-  { href: `/${lang}/urunler`, label: dict.navCatalog, show: Boolean(shop) },
   { href: `/${lang}/paket`, label: dict.navWizard, show: Boolean(shop && wizardEnabled) },
+  { href: `/${lang}/urunler`, label: dict.navCatalog, show: Boolean(shop) },
+  { href: `/${lang}/fiyatlar`, label: dict.navPriceList, show: Boolean(shop) },
   { href: `/${lang}/kupon`, label: dict.navCoupons, show: Boolean(shop && couponsEnabled) },
-  { href: `/${lang}/lab`, label: lang === 'ar' ? 'المختبر' : 'Gear Lab', show: Boolean(shop) },
+  { href: `/${lang}/#iletisim`, label: dict.navContact, show: Boolean(shop) },
 ].filter((l) => l.show);
 
 const isCurrent = (href: string) => {

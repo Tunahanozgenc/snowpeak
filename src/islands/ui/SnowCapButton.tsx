@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { triggerPowderBurst, triggerSnowDrop } from '../../lib/snowPhysics';
+import { triggerPowderBurst, triggerSnowDrop, triggerSnowPuff } from '../../lib/snowPhysics';
 
 export interface SnowCapButtonProps {
   label?: string;
@@ -104,36 +104,63 @@ export default function SnowCapButton({
 }: SnowCapButtonProps) {
   const elRef = useRef<HTMLAnchorElement | HTMLButtonElement | null>(null);
   const lastPointerRef = useRef<{ x: number; t: number }>({ x: 0, t: 0 });
-  const regrowTimerRef = useRef<number | null>(null);
+  const pauseTimerRef = useRef<number | null>(null);
+  const completeTimerRef = useRef<number | null>(null);
+  const flakeIntervalRef = useRef<number | null>(null);
 
-  const [snowIntact, setSnowIntact] = useState(true);
+  const [snowState, setSnowState] = useState<'intact' | 'shed' | 'regrowing'>('intact');
+
+  const clearSnowTimers = () => {
+    if (pauseTimerRef.current) window.clearTimeout(pauseTimerRef.current);
+    if (completeTimerRef.current) window.clearTimeout(completeTimerRef.current);
+    if (flakeIntervalRef.current) window.clearInterval(flakeIntervalRef.current);
+    pauseTimerRef.current = null;
+    completeTimerRef.current = null;
+    flakeIntervalRef.current = null;
+  };
 
   const scheduleRegrow = () => {
-    if (regrowTimerRef.current) window.clearTimeout(regrowTimerRef.current);
-    regrowTimerRef.current = window.setTimeout(() => {
-      setSnowIntact(true);
-    }, 10000);
+    clearSnowTimers();
+    pauseTimerRef.current = window.setTimeout(() => {
+      setSnowState('regrowing');
+      flakeIntervalRef.current = window.setInterval(() => {
+        const el = elRef.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.top >= 0 && r.bottom <= window.innerHeight) {
+          triggerSnowPuff({
+            x: r.left + 14 + Math.random() * Math.max(r.width - 28, 12),
+            y: r.top - 4,
+            count: 2,
+          });
+        }
+      }, 2200);
+      completeTimerRef.current = window.setTimeout(() => {
+        clearSnowTimers();
+        setSnowState('intact');
+      }, 13000);
+    }, 3000);
   };
 
   useEffect(() => {
     if (regrowSignal > 0) {
-      if (regrowTimerRef.current) window.clearTimeout(regrowTimerRef.current);
-      setSnowIntact(true);
+      clearSnowTimers();
+      setSnowState('intact');
     }
   }, [regrowSignal]);
 
   useEffect(() => {
     return () => {
-      if (regrowTimerRef.current) window.clearTimeout(regrowTimerRef.current);
+      clearSnowTimers();
     };
   }, []);
 
   const shedSnow = (swipeVx: number) => {
     if (disabled) return;
     const el = elRef.current;
-    if (!el || !snowIntact) return;
+    if (!el || snowState === 'shed') return;
     const rect = el.getBoundingClientRect();
-    setSnowIntact(false);
+    setSnowState('shed');
 
     triggerSnowDrop({
       x: rect.left + 10,
@@ -156,7 +183,7 @@ export default function SnowCapButton({
     const dt = Math.max(1, now - lastPointerRef.current.t);
     const vx = ((e.clientX - lastPointerRef.current.x) / dt) * 10;
     lastPointerRef.current = { x: e.clientX, t: now };
-    if (snowIntact) {
+    if (snowState === 'intact') {
       shedSnow(vx);
     }
   };
@@ -168,7 +195,7 @@ export default function SnowCapButton({
     const cx = e.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
     const cy = e.clientY || (rect ? rect.top + rect.height / 2 : window.innerHeight / 2);
 
-    if (snowIntact) {
+    if (snowState !== 'shed') {
       shedSnow(0);
     } else {
       scheduleRegrow();
@@ -205,7 +232,7 @@ export default function SnowCapButton({
       <span
         aria-hidden="true"
         class={`pointer-events-none absolute -top-[7px] inset-x-2 h-[15px] overflow-visible sp-snowcap-layer ${
-          snowIntact ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 -translate-y-1'
+          snowState === 'regrowing' ? 'is-regrowing opacity-100 scale-y-100' : snowState === 'intact' ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 -translate-y-1'
         }`}
       >
         <svg

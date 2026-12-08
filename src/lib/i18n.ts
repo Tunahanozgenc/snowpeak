@@ -1,11 +1,11 @@
 import type { Lang, LocalizedText } from './types.ts';
 
-export const SUPPORTED_LANGS = ['tr', 'en', 'ar'] as const;
+export const SUPPORTED_LANGS = ['tr', 'en', 'ru', 'ar'] as const;
 
 export function parseLang(raw: string | undefined): Lang | null {
   if (!raw) return null;
   const normalized = raw.trim().toLowerCase();
-  if (normalized === 'tr' || normalized === 'en' || normalized === 'ar') {
+  if (normalized === 'tr' || normalized === 'en' || normalized === 'ru' || normalized === 'ar') {
     return normalized;
   }
   return null;
@@ -51,6 +51,7 @@ export function pickLocalized(
     jsonb[lang],
     jsonb.tr,
     jsonb.en,
+    jsonb.ru,
     jsonb.ar,
     ...Object.values(jsonb),
   ];
@@ -105,6 +106,7 @@ export function slugifyProduct(
 
 function getNumberLocale(lang: Lang): string {
   if (lang === 'ar') return 'ar-u-nu-latn';
+  if (lang === 'ru') return 'ru-RU';
   if (lang === 'en') return 'en-US';
   return 'tr-TR';
 }
@@ -122,13 +124,20 @@ export function formatCurrencyTRY(value: number, lang: Lang): string {
     minimumFractionDigits: safeValue % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(safeValue);
-  return lang === 'en' ? `${formatted} TRY` : `${formatted} TL`;
+  return lang === 'en' || lang === 'ru' ? `${formatted} TRY` : `${formatted} TL`;
 }
 
 export function formatDateTime(iso: string | Date, lang: Lang): string {
   const date = iso instanceof Date ? iso : new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  const locale = lang === 'ar' ? 'ar-u-nu-latn' : lang === 'en' ? 'en-GB' : 'tr-TR';
+  const locale =
+    lang === 'ar'
+      ? 'ar-u-nu-latn'
+      : lang === 'ru'
+        ? 'ru-RU'
+        : lang === 'en'
+          ? 'en-GB'
+          : 'tr-TR';
   return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -148,10 +157,10 @@ export function getHreflangLinks(
 ): HreflangLink[] {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  const stripped = normalizedPath.replace(/^\/(?:tr|en|ar)(?=\/|$)/, '') || '/';
+  const stripped = normalizedPath.replace(/^\/(?:tr|en|ru|ar)(?=\/|$)/, '') || '/';
   const suffix = stripped === '/' ? '/' : stripped;
 
-  const langs: Lang[] = arabicEnabled ? ['tr', 'en', 'ar'] : ['tr', 'en'];
+  const langs: Lang[] = arabicEnabled ? ['tr', 'en', 'ru', 'ar'] : ['tr', 'en', 'ru'];
   const links: HreflangLink[] = langs.map((lang) => ({
     lang,
     href: `${cleanOrigin}/${lang}${suffix === '/' ? '/' : suffix}`,
@@ -170,7 +179,9 @@ export interface UiDictionary {
   navHome: string;
   navCatalog: string;
   navWizard: string;
+  navPriceList: string;
   navCoupons: string;
+  navContact: string;
   heroBadge: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -271,9 +282,11 @@ export interface UiDictionary {
 const TR_DICT: UiDictionary = {
   brandTagline: 'Palandöken Kayak & Snowboard Kiralama',
   navHome: 'Ana Sayfa',
-  navCatalog: 'Ekipmanlar',
-  navWizard: 'Paket Oluştur',
-  navCoupons: 'İndirim Kuponu',
+  navCatalog: 'Kiralık & Satılık',
+  navWizard: 'Kiralama & Paketler',
+  navPriceList: 'Fiyat Listesi',
+  navCoupons: 'İndirim & Kupon',
+  navContact: 'Konum & İletişim',
   heroBadge: 'Palandöken · 3125m',
   heroTitle: 'Piste Çıkmaya Hazır Ekipman',
   heroSubtitle: 'Bakımlı kayak ve snowboard setlerini 60 saniyede seçin, dükkanda sıra beklemeden teslim alın.',
@@ -380,9 +393,11 @@ const TR_DICT: UiDictionary = {
 const EN_DICT: UiDictionary = {
   brandTagline: 'Palandöken Ski & Snowboard Rental',
   navHome: 'Home',
-  navCatalog: 'Equipment',
-  navWizard: 'Build Package',
+  navCatalog: 'Rent & Buy',
+  navWizard: 'Rentals & Packages',
+  navPriceList: 'Price List',
   navCoupons: 'Coupons',
+  navContact: 'Location & Contact',
   heroBadge: 'Palandöken · 3125m',
   heroTitle: 'Slope-Ready Rental Gear',
   heroSubtitle: 'Configure your serviced ski or snowboard setup in 60 seconds and skip the queue at pickup.',
@@ -489,9 +504,11 @@ const EN_DICT: UiDictionary = {
 const AR_DICT: UiDictionary = {
   brandTagline: 'تأجير معدات التزلج والسنوبورد في بالاندوكن',
   navHome: 'الرئيسية',
-  navCatalog: 'المعدات',
-  navWizard: 'صمم باقتك',
-  navCoupons: 'كوبونات الخصم',
+  navCatalog: 'تأجير وشراء',
+  navWizard: 'الباقات والتأجير',
+  navPriceList: 'قائمة الأسعار',
+  navCoupons: 'قسيمة الخصم',
+  navContact: 'الموقع والتواصل',
   heroBadge: 'بالاندوكن · 3125م',
   heroTitle: 'معدات تزلج جاهزة للمنحدرات',
   heroSubtitle: 'اختر طقم التزلج أو السنوبورد خلال 60 ثانية واستلمه من المتجر دون انتظار.',
@@ -595,9 +612,121 @@ const AR_DICT: UiDictionary = {
   adminTabPush: 'الإشعارات',
 };
 
+const RU_DICT: UiDictionary = {
+  brandTagline: 'Прокат лыж и сноубордов в Паландокене',
+  navHome: 'Главная',
+  navCatalog: 'Прокат и магазин',
+  navWizard: 'Аренда и пакеты',
+  navPriceList: 'Прайс-лист',
+  navCoupons: 'Скидки и купоны',
+  navContact: 'Адрес и контакты',
+  heroBadge: 'Паландокен · 3125м',
+  heroTitle: 'Снаряжение, готовое к склонам',
+  heroSubtitle: 'Подберите подготовленные лыжи и сноуборды за 60 секунд и заберите в прокате без очереди.',
+  heroCta: 'Собрать пакет',
+  heroSecondaryCta: 'Смотреть каталог',
+  weatherTitle: 'Погода на трассах Паландокена',
+  weatherPisteOpen: 'Трассы открыты',
+  weatherPisteCaution: 'Ветреная погода',
+  weatherTempLabel: 'Температура',
+  weatherWindLabel: 'Ветер',
+  weatherUpdatedLabel: 'Обновлено',
+  weatherFallbackNotice: 'Временные ориентировочные данные погоды.',
+  categoriesTitle: 'Категории',
+  categoryRental: 'Аренда комплектов',
+  categorySale: 'В продаже (Pro Shop)',
+  categoryAddon: 'Аксессуары и шлемы',
+  categoryAll: 'Все',
+  featuredTitle: 'Популярное снаряжение',
+  perDay: '/ день',
+  priceOnRequest: 'Цена уточняется в WhatsApp',
+  inStock: 'В наличии',
+  outOfStock: 'Нет в наличии',
+  viewDetails: 'Подробнее',
+  selectInWizard: 'В пакет',
+  trustNoPrepayment: 'Без предоплаты',
+  trustSizeGuarantee: 'Гарантия замены размера',
+  trustNearSlope: '7 мин до подъёмника',
+  mapTitle: 'Локация и контакты',
+  mapSubtitle: 'На дороге к горнолыжному центру Паландокен',
+  mapDirections: 'Маршрут в Google Картах',
+  mapPending: 'Ссылка на карту скоро появится.',
+  whatsappButton: 'Подтвердить в WhatsApp',
+  whatsappPending: 'Линия WhatsApp скоро заработает. Заявка сохранена.',
+  whatsappSoon: 'WhatsApp скоро будет доступен',
+  demoDisclaimer: 'Демонстрационные цены и наличие; итоговый расчёт подтверждается в магазине.',
+  kvkkTitle: 'Согласие на обработку данных',
+  kvkkConsentLabel: 'Я согласен(на) на использование имени и телефона для обработки заявки.',
+  marketingConsentLabel: 'Хочу получать акции и спецпредложения (необязательно).',
+  noTcNote: 'Для вашей безопасности паспортные данные и ИНН не запрашиваются.',
+  wizardTitle: 'Конструктор аренды',
+  wizardSubtitle: 'Подберите идеальный комплект за 3 шага.',
+  wizardStep1: 'Выбор снаряжения',
+  wizardStep2: 'Срок, опции и параметры',
+  wizardStep3: 'Контакты и подтверждение',
+  wizardNext: 'Далее',
+  wizardBack: 'Назад',
+  wizardSubmit: 'Оформить заявку',
+  wizardSubmitting: 'Отправка...',
+  wizardDaysLabel: 'Срок аренды (дней)',
+  wizardAddonsLabel: 'Дополнительное снаряжение',
+  wizardMeasurementsLabel: 'Параметры для подбора (по желанию)',
+  wizardHeightLabel: 'Рост (см)',
+  wizardWeightLabel: 'Вес (кг)',
+  wizardShoeLabel: 'Размер обуви (EU)',
+  wizardCouponLabel: 'Промокод (если есть)',
+  wizardCouponPlaceholder: 'SNOW-XXXXX',
+  wizardNameLabel: 'Имя и фамилия',
+  wizardPhoneLabel: 'Телефон',
+  wizardStudentLabel: 'Я студент (скидка 20%)',
+  wizardSummaryTitle: 'Итого',
+  wizardEstimatedTotal: 'Ориентировочная сумма',
+  couponPageTitle: 'Получить купон на скидку',
+  couponPageSubtitle: 'Создайте персональный код для проката или магазина за пару секунд.',
+  couponSubmit: 'Создать купон',
+  couponCodeLabel: 'Ваш купон',
+  couponDiscountLabel: 'Скидка',
+  couponValidUntilLabel: 'Действителен до',
+  leadConfirmTitle: 'Заявка принята',
+  leadConfirmSubtitle: 'Подтвердите бронь в один клик через WhatsApp для быстрой подготовки комплекта.',
+  leadReferenceLabel: 'Код заявки',
+  leadDaysLabel: 'Дней',
+  leadItemsLabel: 'Выбранное снаряжение',
+  leadTotalLabel: 'Ориентировочная сумма',
+  leadStatusLabels: {
+    pending: 'Ожидает',
+    contacted: 'Связались',
+    active: 'В прокате',
+    returned: 'Возвращено',
+    cancelled: 'Отменено',
+  },
+  notFoundTitle: 'Страница не найдена',
+  notFoundMessage: 'Запрошенная страница или магазин не найдены.',
+  notFoundCta: 'На главную',
+  errGeneric: 'Произошла ошибка. Попробуйте ещё раз.',
+  errRateLimited: 'Слишком много запросов. Подождите несколько минут.',
+  errTurnstile: 'Ошибка проверки безопасности. Попробуйте снова.',
+  errValidation: 'Проверьте введённые данные.',
+  errKvkkRequired: 'Для продолжения необходимо согласие на обработку данных.',
+  errFeatureDisabled: 'Эта функция отключена для данного магазина.',
+  errUnauthorized: 'Нет доступа. Войдите в систему.',
+  adminTitle: 'Панель владельца',
+  adminLoginTitle: 'Вход в панель',
+  adminEmailLabel: 'Email',
+  adminPasswordLabel: 'Пароль',
+  adminLoginButton: 'Войти',
+  adminLogoutButton: 'Выйти',
+  adminTabLeads: 'Заявки',
+  adminTabProducts: 'Товары',
+  adminTabCampaigns: 'Акции',
+  adminTabCoupons: 'Купоны',
+  adminTabPush: 'Уведомления',
+};
+
 export const UI_DICT: Record<Lang, UiDictionary> = {
   tr: TR_DICT,
   en: EN_DICT,
+  ru: RU_DICT,
   ar: AR_DICT,
 };
 
