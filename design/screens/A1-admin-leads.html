@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnowPeak Palandöken Patron Paneli — Talepler</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#dee3ea",
+            "secondary-fixed": "#c0e8ff",
+            "tertiary-fixed-dim": "#fcba5e",
+            "outline": "#899298",
+            "surface-tint": "#ffb690",
+            "on-secondary": "#003547",
+            "inverse-primary": "#9d4300",
+            "background": "#0f1419",
+            "on-tertiary-container": "#754b00",
+            "secondary": "#7bd1fa",
+            "surface-container": "#1b2025",
+            "tertiary": "#ffdfba",
+            "primary-container": "#ffb995",
+            "error-container": "#93000a",
+            "on-surface-variant": "#bec8ce",
+            "surface-container-low": "#171c21",
+            "on-primary-container": "#8d3b00",
+            "tertiary-fixed": "#ffddb5",
+            "primary": "#ffdece",
+            "on-tertiary": "#452b00",
+            "surface": "#0f1419",
+            "on-tertiary-fixed": "#2a1800",
+            "on-error-container": "#ffdad6",
+            "tertiary-container": "#febc60",
+            "surface-variant": "#30353b",
+            "on-secondary-fixed-variant": "#004d66",
+            "on-primary-fixed": "#341100",
+            "surface-dim": "#0f1419",
+            "primary-fixed": "#ffdbca",
+            "on-background": "#dee3ea",
+            "surface-container-lowest": "#0a0f14",
+            "surface-bright": "#353a3f",
+            "surface-container-high": "#252a30",
+            "secondary-container": "#00799e",
+            "on-primary-fixed-variant": "#783200",
+            "inverse-surface": "#dee3ea",
+            "on-error": "#690005",
+            "outline-variant": "#3f484e",
+            "secondary-fixed-dim": "#7bd1fa",
+            "inverse-on-surface": "#2c3136",
+            "on-secondary-fixed": "#001e2b",
+            "on-secondary-container": "#e9f6ff",
+            "primary-fixed-dim": "#ffb690",
+            "on-primary": "#552100",
+            "surface-container-highest": "#30353b",
+            "on-tertiary-fixed-variant": "#633f00",
+            "error": "#ffb4ab"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md shadow-sm">
+<div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-h-[44px]">
+<h1 class="font-headline text-xl font-extrabold tracking-tight text-on-surface text-start">
+          Talepler
+        </h1>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/40 min-h-[44px]">
+<span class="material-symbols-outlined text-secondary text-lg" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+<span class="font-label text-xs font-semibold text-secondary whitespace-nowrap">SnowPeak Palandöken</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-6xl mx-auto px-4 pt-3 pb-28 flex flex-col gap-4">
+<!-- Horizontal Scrollable Status Filter Chips -->
+<section aria-label="Durum Filtreleri" class="w-full">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="filter-chips">
+<button class="filter-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-secondary-container text-on-secondary-container font-label text-xs font-semibold whitespace-nowrap min-h-[44px] transition-transform active:scale-95" data-filter="bekliyor" type="button">
+<span class="material-symbols-outlined text-base" style="font-variation-settings: 'FILL' 1;">schedule</span>
+<span>Bekliyor (3)</span>
+</button>
+<button class="filter-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-xs font-medium whitespace-nowrap min-h-[44px] transition-transform active:scale-95" data-filter="iletisimde" type="button">
+<span class="material-symbols-outlined text-base">call</span>
+<span>İletişimde (2)</span>
+</button>
+<button class="filter-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-xs font-medium whitespace-nowrap min-h-[44px] transition-transform active:scale-95" data-filter="kirada" type="button">
+<span class="material-symbols-outlined text-base">downhill_skiing</span>
+<span>Kirada (4)</span>
+</button>
+<button class="filter-chip inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-xs font-medium whitespace-nowrap min-h-[44px] transition-transform active:scale-95" data-filter="iade" type="button">
+<span class="material-symbols-outlined text-base">assignment_return</span>
+<span>İade (1)</span>
+</button>
+</div>
+</section>
+<!-- Request Cards Grid (Modular 1-col mobile, 2-col tablet/desktop) -->
+<section aria-label="Talep Kartları" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Kart 1 -->
+<article class="request-card bg-surface-container rounded-xl p-4 border border-outline-variant/30 flex flex-col justify-between gap-4 shadow-sm" data-status="bekliyor">
+<div class="flex flex-col gap-3">
+<!-- Top Row: Title & Status Badge -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex flex-col gap-1 text-start">
+<h2 class="font-headline text-base font-bold text-on-surface leading-snug">Demo Müşteri 1</h2>
+<p class="font-body text-sm text-on-surface-variant">Kayak Seti • 2 gün</p>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-tertiary-container/15 text-tertiary-container font-label text-xs font-semibold whitespace-nowrap">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">schedule</span>
+<span>Bekliyor</span>
+</span>
+</div>
+<!-- Meta Row: Source Tag & Time -->
+<div class="flex items-center justify-between gap-2 pt-1">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-high text-secondary font-label text-xs font-medium">
+<span class="material-symbols-outlined text-xs">link</span>
+<span>?ref=polat_otel</span>
+</span>
+<span class="font-label text-xs text-on-surface-variant">10 dk önce</span>
+</div>
+</div>
+<!-- Card Actions -->
+<div class="grid grid-cols-2 gap-2.5 pt-2">
+<button class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label text-xs font-semibold min-h-[44px] transition-transform active:scale-95" onclick="showToast('Demo Müşteri 1 için WhatsApp açılıyor...')" type="button">
+<span class="material-symbols-outlined text-base text-secondary">chat</span>
+<span>WhatsApp'a yaz</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-tertiary-container hover:bg-tertiary-fixed-dim text-on-primary-fixed font-label text-xs font-bold min-h-[44px] transition-transform active:scale-95" onclick="showToast('Demo Müşteri 1 durumu güncellendi')" type="button">
+<span class="material-symbols-outlined text-base">sync_alt</span>
+<span>Durum Değiştir</span>
+</button>
+</div>
+</article>
+<!-- Kart 2 -->
+<article class="request-card bg-surface-container rounded-xl p-4 border border-outline-variant/30 flex flex-col justify-between gap-4 shadow-sm" data-status="iletisimde">
+<div class="flex flex-col gap-3">
+<!-- Top Row: Title & Status Badge -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex flex-col gap-1 text-start">
+<h2 class="font-headline text-base font-bold text-on-surface leading-snug">Demo Müşteri 2</h2>
+<p class="font-body text-sm text-on-surface-variant">Snowboard Seti • 3 gün</p>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-secondary/15 text-secondary font-label text-xs font-semibold whitespace-nowrap">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">call</span>
+<span>İletişimde</span>
+</span>
+</div>
+<!-- Meta Row: Source Tag & Time -->
+<div class="flex items-center justify-between gap-2 pt-1">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-high text-secondary font-label text-xs font-medium">
+<span class="material-symbols-outlined text-xs">link</span>
+<span>?ref=insta_bio</span>
+</span>
+<span class="font-label text-xs text-on-surface-variant">45 dk önce</span>
+</div>
+</div>
+<!-- Card Actions -->
+<div class="grid grid-cols-2 gap-2.5 pt-2">
+<button class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label text-xs font-semibold min-h-[44px] transition-transform active:scale-95" onclick="showToast('Demo Müşteri 2 için WhatsApp açılıyor...')" type="button">
+<span class="material-symbols-outlined text-base text-secondary">chat</span>
+<span>WhatsApp'a yaz</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-tertiary-container hover:bg-tertiary-fixed-dim text-on-primary-fixed font-label text-xs font-bold min-h-[44px] transition-transform active:scale-95" onclick="showToast('Demo Müşteri 2 durumu güncellendi')" type="button">
+<span class="material-symbols-outlined text-base">sync_alt</span>
+<span>Durum Değiştir</span>
+</button>
+</div>
+</article>
+</section>
+</main>
+<!-- Toast Feedback -->
+<div class="fixed bottom-24 start-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-surface-container-highest text-on-surface font-label text-xs font-medium shadow-lg border border-outline-variant/40 whitespace-nowrap" id="toast">
+</div>
+<!-- Fixed 5-Tab Bottom Navigation Bar -->
+<nav aria-label="Alt Gezinme" class="fixed bottom-0 start-0 w-full z-50 bg-surface-container shadow-[0_-4px_20px_rgba(0,0,0,0.35)]">
+<div class="max-w-6xl mx-auto px-2 py-2 grid grid-cols-5 gap-1">
+<a class="flex flex-col items-center justify-center gap-1 rounded-xl bg-secondary-container/25 text-secondary px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform active:scale-95" href="#talepler">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">inbox</span>
+<span class="font-label text-[11px] font-semibold">Talepler</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform active:scale-95" href="#urunler">
+<span class="material-symbols-outlined text-xl">downhill_skiing</span>
+<span class="font-label text-[11px] font-medium">Ürünler</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform active:scale-95" href="#kampanya">
+<span class="material-symbols-outlined text-xl">campaign</span>
+<span class="font-label text-[11px] font-medium">Kampanya</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform active:scale-95" href="#kuponlar">
+<span class="material-symbols-outlined text-xl">confirmation_number</span>
+<span class="font-label text-[11px] font-medium">Kuponlar</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform active:scale-95" href="#bildirim">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="font-label text-[11px] font-medium">Bildirim</span>
+</a>
+</div>
+</nav>
+<script>
+    const chips = document.querySelectorAll('.filter-chip');
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => {
+          c.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+          c.classList.add('bg-surface-container', 'text-on-surface-variant', 'font-medium');
+        });
+        chip.classList.remove('bg-surface-container', 'text-on-surface-variant', 'font-medium');
+        chip.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+      });
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+  </script>
+</body></html>
