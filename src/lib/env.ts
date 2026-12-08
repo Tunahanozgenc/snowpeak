@@ -5,6 +5,14 @@ export type PublicEnvKey =
   | 'PUBLIC_SUPABASE_ANON_KEY'
   | 'PUBLIC_TURNSTILE_SITE_KEY';
 
+let cfRuntimeEnv: Record<string, unknown> | null = null;
+
+export function setCloudflareRuntimeEnv(env: Record<string, unknown> | null | undefined): void {
+  if (env && typeof env === 'object') {
+    cfRuntimeEnv = env;
+  }
+}
+
 function normalizeEnvValue(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
@@ -37,6 +45,11 @@ export function getServerEnv(
 ): string | undefined {
   if (overrides && Object.prototype.hasOwnProperty.call(overrides, key)) {
     return normalizeEnvValue(overrides[key]);
+  }
+
+  if (cfRuntimeEnv) {
+    const cfVal = normalizeEnvValue(cfRuntimeEnv[key]);
+    if (cfVal !== undefined) return cfVal;
   }
 
   try {

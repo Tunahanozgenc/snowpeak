@@ -1,5 +1,5 @@
 import type { ShopFeatures, ShopPublic, ShopThemeConfig } from './types.ts';
-import { isProductionRuntime } from './env.ts';
+import { getPublicEnv, isProductionRuntime } from './env.ts';
 import { getAnonClient, getServiceClient, hasServiceRoleKey } from './supabase.ts';
 
 const DEFAULT_FEATURES: ShopFeatures = {
@@ -52,7 +52,12 @@ export function normalizeHostname(hostHeader: string | null): string {
     }
   }
 
-  return host.replace(/\.+$/, '');
+  return host.replace(/\.+$/, '').replace(/^www\./, '');
+}
+
+export function isCloudflarePreviewHost(hostname: string): boolean {
+  if (!hostname) return false;
+  return hostname.endsWith('.workers.dev') || hostname.endsWith('.pages.dev');
 }
 
 export function isLocalDevHost(hostname: string): boolean {
@@ -63,7 +68,7 @@ export function isLocalDevHost(hostname: string): boolean {
     hostname === '[::1]' ||
     hostname === '::1' ||
     hostname.endsWith('.localhost') ||
-    hostname.endsWith('.workers.dev')
+    isCloudflarePreviewHost(hostname)
   );
 }
 
@@ -150,6 +155,25 @@ function extractRequestHostname(
   }
 }
 
+function logTenantFailure(
+  hostname: string,
+  isProd: boolean,
+  reason: string,
+  envOverrides?: Record<string, string | undefined>
+): void {
+  console.error(
+    '[tenant]',
+    JSON.stringify({
+      hostname,
+      isProd,
+      hasSupabaseUrl: Boolean(getPublicEnv('PUBLIC_SUPABASE_URL', envOverrides)),
+      hasAnonKey: Boolean(getPublicEnv('PUBLIC_SUPABASE_ANON_KEY', envOverrides)),
+      hasServiceRoleKey: hasServiceRoleKey(envOverrides),
+      reason,
+    })
+  );
+}
+
 export async function resolveTenant(
   request: Request,
   envOverrides?: Record<string, string | undefined>
@@ -158,9 +182,10 @@ export async function resolveTenant(
   const hostname = extractRequestHostname(request, isProd);
   if (!hostname) return null;
 
-  const allowDevFallback = !isProd && isLocalDevHost(hostname);
+  const allowFallback = (!isProd && isLocalDevHost(hostname)) || isCloudflarePreviewHost(hostname);
+  const serviceAvailable = hasServiceRoleKey(envOverrides);
 
-  if (hasServiceRoleKey(envOverrides)) {
+  if (serviceAvailable) {
     try {
       const service = getServiceClient(envOverrides);
       const byDomain = await service.selectSingle<RawShopRow>('shops', {
@@ -171,32 +196,56 @@ export async function resolveTenant(
         return toShopPublic(byDomain);
       }
 
-      if (allowDevFallback) {
+      if (allowFallback) {
         const demo = await service.selectSingle<RawShopRow>('shops', {
           columns: PUBLIC_COLUMNS,
           eq: { slug: DEMO_SLUG },
         });
-        return demo ? toShopPublic(demo) : null;
+        if (demo) return toShopPublic(demo);
+
+        const firstActive = await service.selectSingle<RawShopRow>('shops', {
+          columns: PUBLIC_COLUMNS,
+          order: 'created_at.asc',
+        });
+        if (firstActive) return toShopPublic(firstActive);
       }
 
+      logTenantFailure(hostname, isProd, 'domain_not_found', envOverrides);
       return null;
-    } catch {
-      if (!allowDevFallback) {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'service_lookup_error';
+      logTenantFailure(hostname, isProd, msg, envOverrides);
+      if (!allowFallback) {
         return null;
       }
     }
   }
 
-  if (!allowDevFallback) {
+  if (!allowFallback) {
+    logTenantFailure(hostname, isProd, 'no_service_key_and_no_fallback', envOverrides);
     return null;
   }
 
-  const anon = getAnonClient(envOverrides);
-  const demoPublic = await anon.selectSingle<RawShopRow>('shops_public', {
-    columns: PUBLIC_COLUMNS,
-    eq: { slug: DEMO_SLUG },
-  });
-  return demoPublic ? toShopPublic(demoPublic) : null;
+  try {
+    const anon = getAnonClient(envOverrides);
+    const demoPublic = await anon.selectSingle<RawShopRow>('shops_public', {
+      columns: PUBLIC_COLUMNS,
+      eq: { slug: DEMO_SLUG },
+    });
+    if (demoPublic) return toShopPublic(demoPublic);
+
+    const firstPublic = await anon.selectSingle<RawShopRow>('shops_public', {
+      columns: PUBLIC_COLUMNS,
+    });
+    if (firstPublic) return toShopPublic(firstPublic);
+
+    logTenantFailure(hostname, isProd, 'public_fallback_empty', envOverrides);
+    return null;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'anon_lookup_error';
+    logTenantFailure(hostname, isProd, msg, envOverrides);
+    return null;
+  }
 }
 
 export function buildThemeCssVars(theme: ShopThemeConfig): string {

@@ -9,7 +9,12 @@ import {
   requirePageFeature,
 } from '../../src/lib/flags.ts';
 import { checkRateLimit, getClientIp } from '../../src/lib/rate-limit.ts';
-import { isLocalDevHost, normalizeHostname, resolveTenant } from '../../src/lib/tenant.ts';
+import {
+  isCloudflarePreviewHost,
+  isLocalDevHost,
+  normalizeHostname,
+  resolveTenant,
+} from '../../src/lib/tenant.ts';
 import { verifyTurnstileToken } from '../../src/lib/turnstile.ts';
 import type { ShopPublic } from '../../src/lib/types.ts';
 
@@ -33,6 +38,54 @@ function makeShop(overrides: Partial<ShopPublic['features']> = {}): ShopPublic {
     google_maps_url: null,
   };
 }
+
+test('tenant: normalizeHostname strips www and isCloudflarePreviewHost detects workers.dev / pages.dev', () => {
+  assert.equal(normalizeHostname('WWW.SnowPeak.com:443'), 'snowpeak.com');
+  assert.equal(isCloudflarePreviewHost('snowpeak.ozgenctunahan.workers.dev'), true);
+  assert.equal(isCloudflarePreviewHost('snowpeak.pages.dev'), true);
+  assert.equal(isCloudflarePreviewHost('custom-domain.com'), false);
+});
+
+test('tenant: resolveTenant falls back to default store on workers.dev in production without exact domain match', async () => {
+  const originalFetch = globalThis.fetch;
+  const demoRow = {
+    id: '11111111-1111-4111-8111-111111111111',
+    slug: 'snowpeak-palandoken',
+    name: 'SnowPeak Palandöken',
+    logo_url: null,
+    theme_config: {},
+    features: { arabic: true, wizard: true, coupons: true, weather: true, push: true, show_prices: true },
+    whatsapp_number: null,
+    google_maps_url: null,
+  };
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes('domain=eq.')) {
+      return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (url.includes('slug=eq.snowpeak-palandoken')) {
+      return new Response(JSON.stringify([demoRow]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }) as typeof fetch;
+
+  try {
+    const req = new Request('https://snowpeak.ozgenctunahan.workers.dev/tr/', {
+      headers: { host: 'snowpeak.ozgenctunahan.workers.dev' },
+    });
+    const shop = await resolveTenant(req, {
+      PUBLIC_SUPABASE_URL: 'https://mock.supabase.co',
+      PUBLIC_SUPABASE_ANON_KEY: 'mock-anon-key',
+      SUPABASE_SERVICE_ROLE_KEY: 'mock-service-key',
+      NODE_ENV: 'production',
+    });
+    assert.ok(shop);
+    assert.equal(shop.slug, 'snowpeak-palandoken');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test('tenant: normalizeHostname and isLocalDevHost handle ports, IPv6, trailing dots, and evil hosts', () => {
   assert.equal(normalizeHostname('LocalHost:4322'), 'localhost');

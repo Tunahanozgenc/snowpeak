@@ -1,7 +1,21 @@
 import { defineMiddleware } from 'astro:middleware';
 import { parseCookies } from './lib/auth.ts';
-import { isProductionRuntime } from './lib/env.ts';
+import { isProductionRuntime, setCloudflareRuntimeEnv } from './lib/env.ts';
 import { resolveTenant } from './lib/tenant.ts';
+
+let cfEnvHydrated = false;
+async function hydrateCloudflareEnv(): Promise<void> {
+  if (cfEnvHydrated) return;
+  cfEnvHydrated = true;
+  try {
+    const mod = (await import('cloudflare:workers')) as { env?: Record<string, unknown> };
+    if (mod?.env) {
+      setCloudflareRuntimeEnv(mod.env);
+    }
+  } catch {
+    // Non-Cloudflare runtime (Node unit tests / local Vite)
+  }
+}
 
 const STATIC_PREFIXES = ['/_astro/', '/fonts/', '/icons/'];
 const STATIC_EXACT = new Set([
@@ -60,6 +74,7 @@ function buildRefCookieHeader(refCode: string): string {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  await hydrateCloudflareEnv();
   const url = new URL(context.request.url);
   const { pathname } = url;
 
