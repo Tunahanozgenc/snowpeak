@@ -162,9 +162,22 @@ export default function AlpineScrollEngine() {
           heroRidge.style.transform = `translate3d(0, ${(p * -38).toFixed(1)}px, 0)`;
         }
         if (heroHeadline) {
-          heroHeadline.style.transform = `scale(${(1 + p * 0.08).toFixed(4)})`;
-          heroHeadline.style.opacity = `${(1 - p * 0.78).toFixed(3)}`;
-          heroHeadline.style.filter = `blur(${(p * 5).toFixed(2)}px)`;
+          const isMobile = width < 768;
+          if (isMobile) {
+            heroHeadline.style.transform = 'none';
+            heroHeadline.style.filter = 'none';
+            const fadeP = clamp((p - 0.5) / 0.5, 0, 1);
+            heroHeadline.style.opacity = `${(1 - fadeP * 0.75).toFixed(3)}`;
+          } else {
+            const delayedP = clamp((p - 0.4) / 0.6, 0, 1);
+            heroHeadline.style.transform = `scale(${(1 + delayedP * 0.05).toFixed(4)})`;
+            heroHeadline.style.opacity = `${(1 - delayedP * 0.75).toFixed(3)}`;
+            heroHeadline.style.filter = delayedP > 0 ? `blur(${(delayedP * 3.5).toFixed(2)}px)` : 'none';
+          }
+        }
+        if (canvas) {
+          const heroFade = clamp(1 - (scrollY - heroH * 0.55) / Math.max(heroH * 0.45, 200), 0, 1);
+          canvas.style.opacity = `${heroFade.toFixed(3)}`;
         }
         if (scrollCue) {
           scrollCue.style.opacity = `${clamp(1 - p * 5, 0, 1).toFixed(3)}`;

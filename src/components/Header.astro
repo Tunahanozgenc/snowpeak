@@ -52,8 +52,15 @@ const isCurrent = (href: string) => {
           <BrandLogo size={20} />
         )}
       </span>
-      <span class="font-display text-sm sm:text-lg font-extrabold tracking-tight truncate">
-        {shopName}
+      <span class="font-display text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap">
+        {shopName.toLowerCase().includes('snowpeak') ? (
+          <>
+            <span>SnowPeak</span>
+            <span class="hidden min-[380px]:inline"> {shopName.replace(/^snowpeak\s*/i, '')}</span>
+          </>
+        ) : (
+          shopName
+        )}
       </span>
     </a>
 

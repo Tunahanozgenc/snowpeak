@@ -116,7 +116,9 @@ const categoryIcon =
         <div class="space-y-1.5 pt-1">
           <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400">
             <span class="uppercase tracking-wider">{dict.inStock}</span>
-            <span class="text-[#38BDF8] font-semibold">{formatNumber(totalStock, lang)} units</span>
+            <span class="text-[#38BDF8] font-semibold">
+              {formatNumber(totalStock, lang)} {lang === 'en' ? 'units' : lang === 'ru' ? 'шт.' : lang === 'ar' ? 'قطعة' : 'adet'}
+            </span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
@@ -172,14 +174,16 @@ const categoryIcon =
     <div class="flex flex-wrap items-center gap-2.5">
       <a
         href={detailHref}
-        class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#050811]/80 px-4 text-xs font-bold tracking-wide uppercase text-[#F8FAFC] hover:border-[#38BDF8]/60 hover:text-[#38BDF8] sp-transition"
+        data-sp-frost-btn
+        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#050811]/80 px-4 text-xs font-bold tracking-wide uppercase text-[#F8FAFC] hover:border-[#38BDF8]/60 hover:text-[#38BDF8] sp-transition"
       >
         <span>{dict.viewDetails}</span>
       </a>
       {wizardEnabled && product.category !== 'sale' && inStock ? (
         <a
           href={wizardHref}
-          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
+          data-sp-frost-btn
+          class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
         >
           <span>{dict.selectInWizard}</span>
           <Icon name="arrow-right" size={14} />
@@ -189,7 +193,8 @@ const categoryIcon =
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
+          data-sp-frost-btn
+          class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
         >
           <Icon name="message" size={14} class="text-[#38BDF8]" />
           <span>WhatsApp</span>

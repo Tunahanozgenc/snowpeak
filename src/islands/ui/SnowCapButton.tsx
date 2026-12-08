@@ -188,6 +188,23 @@ export default function SnowCapButton({
     }
   };
 
+  const handleTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    lastPointerRef.current = { x: t.clientX, t: performance.now() };
+    shedSnow(0.35);
+  };
+
+  const handleTouchMove = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (!t) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - lastPointerRef.current.t);
+    const vx = ((t.clientX - lastPointerRef.current.x) / dt) * 10;
+    lastPointerRef.current = { x: t.clientX, t: now };
+    if (snowState === 'intact') shedSnow(vx);
+  };
+
   const handleClick = (e: MouseEvent) => {
     if (disabled) return;
     const el = elRef.current;
@@ -275,6 +292,8 @@ export default function SnowCapButton({
         aria-label={ariaLabel || label}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onClick={handleClick}
         class={combinedClass}
       >
@@ -293,6 +312,8 @@ export default function SnowCapButton({
       aria-label={ariaLabel || label}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
       onClick={handleClick}
       class={combinedClass}
     >

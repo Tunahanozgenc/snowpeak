@@ -8,6 +8,12 @@ export const EDITORIAL_IMAGES = {
   gearSnowboard: '/images/editorial/gear-snowboard.jpg',
   gearBoots: '/images/editorial/gear-boots.jpg',
   loungeAtelier: '/images/editorial/lounge-atelier.jpg',
+  actionCarving: '/images/editorial/action-carving.jpg',
+  nightSkiing: '/images/editorial/night-skiing.jpg',
+  gearHelmetGoggles: '/images/editorial/gear-helmet-goggles.jpg',
+  gearOuterwear: '/images/editorial/gear-outerwear.jpg',
+  waxAtelier: '/images/editorial/lounge-atelier.jpg',
+  palandokenGondola: '/images/editorial/palandoken-gondola.jpg',
 } as const;
 
 export const DEFAULT_HERO_IMAGE = EDITORIAL_IMAGES.heroRidge;
@@ -39,8 +45,15 @@ export function getDefaultProductImage(input: {
     input.category === 'addon' ||
     title.includes('kask') ||
     title.includes('gözlük') ||
-    title.includes('bot')
+    title.includes('helmet') ||
+    title.includes('goggle')
   ) {
+    return EDITORIAL_IMAGES.gearHelmetGoggles;
+  }
+  if (title.includes('mont') || title.includes('pantolon') || title.includes('jacket')) {
+    return EDITORIAL_IMAGES.gearOuterwear;
+  }
+  if (title.includes('bot') || title.includes('boot')) {
     return EDITORIAL_IMAGES.gearBoots;
   }
   if (title.includes('snowboard') || title.includes('board')) {

@@ -121,3 +121,46 @@ export function calculateAlpineSizing(input: AlpineSizingInput): AlpineSizingRes
     recommendedTier,
   };
 }
+
+export function getLocalizedBootFlex(
+  skill: AlpineSkillLevel,
+  discipline: AlpineDiscipline,
+  wideBoardAlert: boolean,
+  lang: 'tr' | 'en' | 'ru' | 'ar'
+): string {
+  const wide = wideBoardAlert ? ' (Wide)' : '';
+  if (discipline === 'kids') {
+    return lang === 'en'
+      ? '45–60 Junior'
+      : lang === 'ru'
+        ? '45–60 Детский'
+        : lang === 'ar'
+          ? '45–60 أطفال'
+          : '45–60 Çocuk';
+  }
+  if (skill === 'beginner') {
+    return lang === 'en'
+      ? '60–80 Comfort'
+      : lang === 'ru'
+        ? '60–80 Начинающий'
+        : lang === 'ar'
+          ? '60–80 مريح'
+          : '60–80 Başlangıç';
+  }
+  if (skill === 'advanced') {
+    return lang === 'en'
+      ? `110–130 Pro${wide}`
+      : lang === 'ru'
+        ? `110–130 Профи${wide}`
+        : lang === 'ar'
+          ? `110–130 احترافي${wide}`
+          : `110–130 İleri${wide}`;
+  }
+  return lang === 'en'
+    ? `90–105 All-Mtn${wide}`
+    : lang === 'ru'
+      ? `90–105 Средний${wide}`
+      : lang === 'ar'
+        ? `90–105 متوسط${wide}`
+        : `90–105 Orta${wide}`;
+}

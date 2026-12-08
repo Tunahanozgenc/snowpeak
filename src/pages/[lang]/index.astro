@@ -275,7 +275,8 @@ const descentBeats = [
               {shop.features.wizard && (
                 <a
                   href={`/${lang}/urunler`}
-                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#06080D]/75 px-6 text-xs font-semibold tracking-[0.16em] uppercase text-[#F4F6FA] backdrop-blur-md hover:border-[#38BDF8]/55 sp-transition"
+                  data-sp-frost-btn
+                  class="sp-frost-btn inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#06080D]/75 px-6 text-xs font-semibold tracking-[0.16em] uppercase text-[#F4F6FA] backdrop-blur-md hover:border-[#38BDF8]/55 sp-transition"
                 >
                   <span>{dict.heroSecondaryCta}</span>
                 </a>
@@ -453,10 +454,17 @@ const descentBeats = [
             href: `/${lang}/urunler?category=rental`,
           },
           {
-            img: EDITORIAL_IMAGES.gearBoots,
-            tag: 'OPTICS & FIT',
-            title: lang === 'en' ? 'Thermo Boots & Photochromic Optics' : lang === 'ar' ? 'أحذية ونظارات جبلية' : 'Termal Bot & Optik Ekipman',
-            spec: 'CUSTOM SHELL · UV400',
+            img: EDITORIAL_IMAGES.gearHelmetGoggles,
+            tag: 'MIPS & OTG OPTICS',
+            title: lang === 'en' ? 'MIPS Helmets & S1–S3 Goggles' : lang === 'ru' ? 'Шлемы MIPS и маски S1–S3' : lang === 'ar' ? 'خوذات MIPS ونظارات ثلج' : 'MIPS Kask & S1–S3 Gözlük',
+            spec: '51–63 CM · ANTI-FOG',
+            href: `/${lang}/urunler?category=addon`,
+          },
+          {
+            img: EDITORIAL_IMAGES.gearOuterwear,
+            tag: '20K SHELL & BOOTS',
+            title: lang === 'en' ? '20K Alpine Shells & Thermo Boots' : lang === 'ru' ? 'Мембрана 20K и термоботинки' : lang === 'ar' ? 'ملابس 20K وأحذية حرارية' : '20K Teknik Kıyafet & Bot',
+            spec: '20K/20K · EU 26–48',
             href: `/${lang}/urunler?category=addon`,
           },
         ].map((item) => (
@@ -617,15 +625,18 @@ const descentBeats = [
 
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { img: EDITORIAL_IMAGES.heroRidge, label: 'Ejder 3,176M Dusk' },
-              { img: EDITORIAL_IMAGES.storyPowder, label: 'Dry Powder Edge' },
-              { img: EDITORIAL_IMAGES.gearSkis, label: 'Titanium Tuning' },
-              { img: EDITORIAL_IMAGES.loungeAtelier, label: 'Base Atelier 2,200M' },
+              { img: EDITORIAL_IMAGES.actionCarving, label: 'Ejder 3,176M Dusk' },
+              { img: EDITORIAL_IMAGES.nightSkiing, label: 'Night Floodlight Runs' },
+              { img: EDITORIAL_IMAGES.palandokenGondola, label: 'Gondola Lift 350m' },
+              { img: EDITORIAL_IMAGES.gearSkis, label: 'Ceramic Edge Lab' },
             ].map((shot) => (
               <div class="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06080D] aspect-square">
                 <img
                   src={shot.img}
                   alt={shot.label}
+                  width="640"
+                  height="640"
+                  decoding="async"
                   class="h-full w-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
                   loading="lazy"
                 />

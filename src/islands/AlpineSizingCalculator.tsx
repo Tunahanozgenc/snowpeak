@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import type { Lang } from '../lib/types';
 import {
   calculateAlpineSizing,
+  getLocalizedBootFlex,
   HELMET_SIZES,
   type AlpineDiscipline,
   type AlpineSkillLevel,
@@ -404,7 +405,7 @@ export default function AlpineSizingCalculator({
                 {c.recFlex}
               </div>
               <div class="mt-1 font-display text-sm sm:text-base font-bold tabular-nums text-[#F4F6FA]">
-                {result.bootFlex}
+                {getLocalizedBootFlex(skill, discipline, result.wideBoardAlert, lang)}
               </div>
               <div class="font-mono text-[10px] text-slate-400">
                 {bootEu} EU / {result.mondoPoint} MP

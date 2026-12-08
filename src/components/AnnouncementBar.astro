@@ -2,7 +2,6 @@
 import type { CampaignRecord, Lang } from '../lib/types';
 import { pickLocalized } from '../lib/i18n';
 import { isWithinValidityWindow } from '../lib/pricing';
-import Icon from './Icon.astro';
 
 interface Props {
   campaigns: CampaignRecord[];
@@ -15,25 +14,27 @@ const activeCampaigns = campaigns.filter(
   (c) => c.is_active && isWithinValidityWindow(c.valid_until)
 );
 
-const items = activeCampaigns.map((c) => ({
-  id: c.id,
-  text: pickLocalized(c.title, lang),
-})).filter((item) => item.text.length > 0);
+const items = activeCampaigns
+  .map((c) => ({
+    id: c.id,
+    text: pickLocalized(c.title, lang),
+  }))
+  .filter((item) => item.text.length > 0);
 ---
 
 {items.length > 0 && (
   <div
     role="region"
     aria-label={items[0]?.text ?? 'Announcement'}
-    class="w-full border-b border-[var(--color-border)]/50 bg-[var(--color-surface-low)] py-2"
+    class="w-full border-b border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-md py-2"
   >
     <div class="sp-marquee-viewport">
-      <div class="sp-marquee-track text-xs sm:text-sm font-medium text-[var(--color-accent)]">
+      <div class="sp-marquee-track font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#F4F6FA]">
         {[0, 1, 2, 3].map((dupIdx) => (
-          <div class="inline-flex items-center gap-6 px-3" aria-hidden={dupIdx > 0 ? 'true' : undefined}>
+          <div class="inline-flex items-center gap-8 px-4" aria-hidden={dupIdx > 0 ? 'true' : undefined}>
             {items.map((item) => (
               <span class="inline-flex items-center gap-2 whitespace-nowrap">
-                <Icon name="megaphone" size={15} />
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span>{item.text}</span>
               </span>
             ))}

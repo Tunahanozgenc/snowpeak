@@ -97,6 +97,24 @@ export default function FrostMeltCard({
     }
   };
 
+  const handleTouchMove = (e: TouchEvent) => {
+    const t = e.touches[0];
+    const el = cardRef.current;
+    if (!t || !el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${(t.clientX - rect.left).toFixed(1)}px`);
+    el.style.setProperty('--my', `${(t.clientY - rect.top).toFixed(1)}px`);
+    el.style.setProperty('--melt', '1');
+    if (!hovering) setHovering(true);
+    if (hasSnowTop && t.clientY - rect.top <= 24) {
+      const now = performance.now();
+      if (now - lastPuffAtRef.current > 520) {
+        lastPuffAtRef.current = now;
+        triggerSnowPuff({ x: t.clientX, y: rect.top + 2, count: 5 });
+      }
+    }
+  };
+
   const handlePointerLeave = () => {
     const el = cardRef.current;
     if (el) {
@@ -112,6 +130,9 @@ export default function FrostMeltCard({
     <div
       ref={cardRef}
       onPointerMove={handlePointerMove}
+      onTouchStart={handleTouchMove}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handlePointerLeave}
       onPointerLeave={handlePointerLeave}
       class={`sp-frost-card relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-xl p-5 sm:p-6 ${
         crystallineRim ? 'sp-frost-card--crystalline' : ''

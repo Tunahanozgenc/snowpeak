@@ -191,8 +191,34 @@ export default function SnowPhysicsLayer() {
 
     const unsubscribe = subscribeSnowPhysics(spawnEvent);
 
+    // Delegated frost-rim micro-powder shedding for [data-sp-frost-btn] across all public pages
+    let lastDelegatedAt = 0;
+    const handleDelegated = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest<HTMLElement>('[data-sp-frost-btn]');
+      if (!btn) return;
+      const now = performance.now();
+      if (now - lastDelegatedAt < 180) return;
+      lastDelegatedAt = now;
+      const rect = btn.getBoundingClientRect();
+      const pe = e as PointerEvent;
+      spawnEvent({
+        type: 'drop',
+        x: rect.left + 8,
+        y: rect.top + 1,
+        width: Math.max(rect.width - 16, 20),
+        swipeVx: pe.movementX ? pe.movementX * 0.25 : 0.2,
+        count: 8,
+      });
+    };
+
+    document.addEventListener('pointerenter', handleDelegated, true);
+    document.addEventListener('pointerdown', handleDelegated, { passive: true });
+
     return () => {
       unsubscribe();
+      document.removeEventListener('pointerenter', handleDelegated, true);
+      document.removeEventListener('pointerdown', handleDelegated);
       window.removeEventListener('resize', resize);
       if (rafId) window.cancelAnimationFrame(rafId);
       setActiveParticleCount(0);

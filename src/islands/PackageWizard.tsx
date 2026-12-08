@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Lang, ProductCategory } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
 import { calculateRentalTotal } from '../lib/pricing';
-import { calculateAlpineSizing, euToMondoPoint, HELMET_SIZES, type AlpineSkillLevel } from '../lib/sizing';
+import { calculateAlpineSizing, euToMondoPoint, getLocalizedBootFlex, HELMET_SIZES, type AlpineSkillLevel } from '../lib/sizing';
 import { triggerSnowPuff } from '../lib/snowPhysics';
 import { normalizeWhatsAppPhone } from '../lib/whatsapp';
 import Icon from './Icon';
@@ -960,7 +960,9 @@ export default function PackageWizard({
                 <div class="mt-1 flex flex-col gap-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-[11px] font-mono text-slate-400">Kask:</span>
+                      <span class="text-[11px] font-mono text-slate-400">
+                        {lang === 'en' ? 'Helmet:' : lang === 'ru' ? 'Шлем:' : lang === 'ar' ? 'الخوذة:' : 'Kask:'}
+                      </span>
                       {HELMET_SIZES.map((h) => (
                         <button
                           key={h.code}
@@ -1010,7 +1012,7 @@ export default function PackageWizard({
                       <span>Ski: <strong class="text-[#38BDF8]">{rec.skiLengthCm} cm</strong></span>
                       <span>Board: <strong class="text-[#38BDF8]">{rec.boardLengthCm}{rec.wideBoardAlert ? 'W' : ''} cm</strong></span>
                       <span>Boot: <strong class="text-[#38BDF8]">{bootNum} EU / {mp} MP</strong></span>
-                      <span>Flex: <strong class="text-[#38BDF8]">{rec.bootFlex}</strong></span>
+                      <span>Flex: <strong class="text-[#38BDF8]">{getLocalizedBootFlex(skillLevel, 'ski', rec.wideBoardAlert, lang)}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -1217,8 +1219,10 @@ export default function PackageWizard({
               {(() => {
                 const waDigits = normalizeWhatsAppPhone(shopWhatsapp);
                 if (!waDigits) return null;
-                const prodTitle = rentalProducts.find((p) => p.id === primaryProductId)?.title ?? 'Kayak/Board';
-                const quickMsg = `${shopName}: ${prodTitle} (${days} gün, ${riderCount} kişi, Boy:${heightCm || '175'}, Kilo:${weightKg || '72'}, Bot:${shoeSize || '42'} EU, Kask:${helmetCode})`;
+                const prodTitle = rentalProducts.find((p) => p.id === primaryProductId)?.title ?? 'Ski/Board';
+                const unitDay = lang === 'en' ? 'days' : lang === 'ru' ? 'дн.' : lang === 'ar' ? 'أيام' : 'gün';
+                const unitRider = lang === 'en' ? 'riders' : lang === 'ru' ? 'чел.' : lang === 'ar' ? 'أشخاص' : 'kişi';
+                const quickMsg = `${shopName}: ${prodTitle} (${days} ${unitDay}, ${riderCount} ${unitRider}, ${heightCm || '175'}cm, ${weightKg || '72'}kg, ${shoeSize || '42'} EU, ${helmetCode})`;
                 return (
                   <a
                     href={`https://wa.me/${waDigits}?text=${encodeURIComponent(quickMsg)}`}

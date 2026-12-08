@@ -265,7 +265,136 @@ export async function getShopPackages(shopId: string): Promise<ShopPackageRecord
   return DEFAULT_PACKAGES;
 }
 
-export async function getShopPriceMatrix(shopId: string): Promise<PriceMatrixConfig> {
+export function localizePriceMatrix(
+  matrix: PriceMatrixConfig,
+  lang: 'tr' | 'en' | 'ru' | 'ar'
+): PriceMatrixConfig {
+  if (lang === 'tr') return matrix;
+
+  const dayUnit =
+    lang === 'en' ? 'Day(s)' : lang === 'ru' ? 'Дн.' : 'يوم';
+
+  const sectionTitleMap: Record<string, Record<'en' | 'ru' | 'ar', string>> = {
+    'Kayak & Snowboard Setleri': {
+      en: 'Ski & Snowboard Sets',
+      ru: 'Комплекты лыж и сноубордов',
+      ar: 'أطقم التزلج والسنوبورد',
+    },
+    'Kıyafet & Koruma Ekipmanları': {
+      en: 'Outerwear & Safety Gear',
+      ru: 'Одежда и защита',
+      ar: 'الملابس ومعدات الحماية',
+    },
+    'Atölye Wax & Çelik Bakımı': {
+      en: 'Workshop Wax & Edge Tuning',
+      ru: 'Сервис: парафин и канты',
+      ar: 'صيانة الشمع والحواف',
+    },
+  };
+
+  const rowTitleMap: Record<string, Record<'en' | 'ru' | 'ar', string>> = {
+    'Rossignol Experience 82 — Ekonomi Kayak': {
+      en: 'Rossignol Experience 82 — Economy Ski',
+      ru: 'Rossignol Experience 82 — Эконом лыжи',
+      ar: 'Rossignol Experience 82 — تزلج اقتصادي',
+    },
+    'Salomon S/Max 10 — Performans Carving': {
+      en: 'Salomon S/Max 10 — Performance Carving',
+      ru: 'Salomon S/Max 10 — Перформанс карвинг',
+      ar: 'Salomon S/Max 10 — أداء متقدم',
+    },
+    'Head Supershape e-Speed — Pro VIP': {
+      en: 'Head Supershape e-Speed — Pro VIP',
+      ru: 'Head Supershape e-Speed — Pro VIP',
+      ar: 'Head Supershape e-Speed — Pro VIP',
+    },
+    'Burton Custom Camber — Snowboard': {
+      en: 'Burton Custom Camber — Snowboard',
+      ru: 'Burton Custom Camber — Сноуборд',
+      ar: 'Burton Custom Camber — سنوبورد',
+    },
+    'Junior Pro — Çocuk Komple Set': {
+      en: 'Junior Pro — Kids Complete Set',
+      ru: 'Junior Pro — Детский комплект',
+      ar: 'Junior Pro — طقم أطفال متكامل',
+    },
+    'Smith Vantage MIPS Kask': {
+      en: 'Smith Vantage MIPS Helmet',
+      ru: 'Шлем Smith Vantage MIPS',
+      ar: 'خوذة Smith Vantage MIPS',
+    },
+    'Oakley Flight Deck M / OTG Gözlük': {
+      en: 'Oakley Flight Deck M / OTG Goggles',
+      ru: 'Маска Oakley Flight Deck M / OTG',
+      ar: 'نظارة Oakley Flight Deck M / OTG',
+    },
+    '20K Su Geçirmez Mont & Pantolon': {
+      en: '20K Waterproof Jacket & Pants',
+      ru: 'Мембранная куртка и брюки 20K',
+      ar: 'سترة وبنطال مقاوم للماء 20K',
+    },
+    'İnfrared Sıcak Wax & Seramik Çelik Bileme': {
+      en: 'Infrared Hot Wax & Ceramic Edge Tune',
+      ru: 'Горячий парафин и заточка кантов',
+      ar: 'تشميع حراري وصقل الحواف',
+    },
+    'P-Tex Taban Dolgu & Tam Yarış Bakımı': {
+      en: 'P-Tex Base Repair & Full Race Tune',
+      ru: 'Ремонт скользяка P-Tex и гоночный сервис',
+      ar: 'إصلاح القاعدة وصيانة السباق',
+    },
+  };
+
+  const specTranslate = (spec: string | undefined): string | undefined => {
+    if (!spec) return undefined;
+    if (lang === 'en') {
+      return spec
+        .replace('Titanyum', 'Titanium')
+        .replace('Kask & Gözlük Dahil', 'Helmet & Goggles Included')
+        .replace('Kask Dahil', 'Helmet Included')
+        .replace('Sis &', 'Fog &')
+        .replace('Güneş', 'Sun')
+        .replace('Nefes Alabilir Membran', 'Breathable Membrane')
+        .replace('atölye işlemi', 'workshop service')
+        .replace('Derin çizik onarım + race wax', 'Base fill + race wax')
+        .replace('Boa Bot', 'Boa Boots');
+    }
+    if (lang === 'ru') {
+      return spec
+        .replace('Titanyum', 'Титан')
+        .replace('Kask & Gözlük Dahil', 'Шлем и маска включены')
+        .replace('Kask Dahil', 'Шлем включён')
+        .replace('Sis &', 'Туман и')
+        .replace('Güneş', 'Солнце')
+        .replace('Nefes Alabilir Membran', 'Дышащая мембрана')
+        .replace('dk atölye işlemi', 'мин сервис')
+        .replace('Derin çizik onarım + race wax', 'Ремонт базы + гоночный парафин')
+        .replace('Boa Bot', 'Ботинки Boa');
+    }
+    return spec;
+  };
+
+  return {
+    columns: matrix.columns.map((c) => ({
+      ...c,
+      label: `${c.days} ${dayUnit}`,
+    })),
+    sections: matrix.sections.map((sec) => ({
+      ...sec,
+      title: sectionTitleMap[sec.title]?.[lang] ?? sec.title,
+      rows: sec.rows.map((r) => ({
+        ...r,
+        title: rowTitleMap[r.title]?.[lang] ?? r.title,
+        spec: specTranslate(r.spec),
+      })),
+    })),
+  };
+}
+
+export async function getShopPriceMatrix(
+  shopId: string,
+  lang: 'tr' | 'en' | 'ru' | 'ar' = 'tr'
+): Promise<PriceMatrixConfig> {
   try {
     const anon = getAnonClient();
     const row = await anon.selectSingle<{ columns: PriceMatrixColumn[]; sections: PriceMatrixSection[] }>(
@@ -273,10 +402,10 @@ export async function getShopPriceMatrix(shopId: string): Promise<PriceMatrixCon
       { eq: { shop_id: shopId } }
     );
     if (row && Array.isArray(row.columns) && row.columns.length > 0 && Array.isArray(row.sections)) {
-      return { columns: row.columns, sections: row.sections };
+      return localizePriceMatrix({ columns: row.columns, sections: row.sections }, lang);
     }
   } catch {
     // Graceful fallback before 007_commercial_cms.sql is applied
   }
-  return DEFAULT_PRICE_MATRIX;
+  return localizePriceMatrix(DEFAULT_PRICE_MATRIX, lang);
 }
