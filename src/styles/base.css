@@ -458,7 +458,7 @@ html[dir="rtl"] .sp-scroll-progress {
 }
 
 .sp-snowcap-layer.is-regrowing {
-  transition: opacity 13000ms cubic-bezier(0.16, 1, 0.3, 1), transform 13000ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 6000ms cubic-bezier(0.22, 1, 0.36, 1), transform 6000ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sp-frost-card {
@@ -646,7 +646,7 @@ html[dir="rtl"] .sp-scroll-progress {
   box-shadow: inset 0 1.5px 0 rgba(244, 246, 250, 0.38);
 }
 
-/* ── Gradual Rooftop Snow Accumulation ([data-sp-snow-roof]) ────────────────── */
+/* ── Corner-Hugging Organic Rooftop Snow Accumulation ([data-sp-snow-roof]) ──── */
 
 [data-sp-snow-roof] {
   position: relative;
@@ -656,30 +656,40 @@ html[dir="rtl"] .sp-scroll-progress {
 [data-sp-snow-roof]::before {
   content: "";
   position: absolute;
-  top: -5px;
-  inset-inline: 10px;
-  height: 11px;
-  pointer-events: none;
-  z-index: 25;
-  border-radius: 9999px 9999px 4px 4px;
-  background-image:
-    radial-gradient(ellipse 26% 85% at 14% 72%, rgba(248, 251, 255, 0.98) 0%, rgba(248, 251, 255, 0.94) 68%, transparent 72%),
-    radial-gradient(ellipse 30% 92% at 44% 70%, rgba(244, 246, 250, 0.98) 0%, rgba(244, 246, 250, 0.92) 70%, transparent 74%),
-    radial-gradient(ellipse 24% 80% at 70% 75%, rgba(248, 251, 255, 0.96) 0%, rgba(248, 251, 255, 0.88) 66%, transparent 72%),
-    radial-gradient(ellipse 22% 76% at 90% 76%, rgba(244, 246, 250, 0.95) 0%, rgba(244, 246, 250, 0.85) 64%, transparent 70%),
-    linear-gradient(180deg, rgba(244, 246, 250, 0.72) 0%, rgba(186, 230, 253, 0.55) 75%, rgba(56, 189, 248, 0.25) 100%);
-  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.24);
-  transform-origin: bottom center;
-  transform: scaleY(var(--sp-snow-level, 0));
-  opacity: calc(var(--sp-snow-level, 0) * 0.95);
-  transition: transform 280ms linear, opacity 280ms linear;
-}
-
-[data-sp-snow-roof="inset"]::before {
   top: 0;
   inset-inline: 0;
-  height: 9px;
-  border-radius: inherit;
+  height: 11px;
+  pointer-events: none;
+  z-index: 15;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 251, 255, 0.98) 0%,
+    rgba(226, 241, 255, 0.92) 55%,
+    rgba(186, 230, 253, 0.58) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 3px 6px rgba(6, 8, 13, 0.38)) drop-shadow(0 1px 5px rgba(56, 189, 248, 0.28));
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,0 L200,0 L200,7 C185,12 172,5 156,10 C140,14 124,6 106,10 C88,14 72,5 54,10 C36,14 18,6 0,8 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,0 L200,0 L200,7 C185,12 172,5 156,10 C140,14 124,6 106,10 C88,14 72,5 54,10 C36,14 18,6 0,8 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transform-origin: top center;
+  transform: scaleY(var(--sp-snow-level, 0));
+  opacity: calc(0.15 + var(--sp-snow-level, 0) * 0.85);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-sp-snow-roof="button"]::before {
+  height: 13px;
+}
+
+[data-sp-snow-roof="card"]::before {
+  height: 10px;
+  opacity: calc(0.1 + var(--sp-snow-level, 0) * 0.78);
 }
 
 @media (prefers-reduced-motion: reduce) {

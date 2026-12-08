@@ -138,8 +138,8 @@ export default function SnowCapButton({
       completeTimerRef.current = window.setTimeout(() => {
         clearSnowTimers();
         setSnowState('intact');
-      }, 13000);
-    }, 3000);
+      }, 6000);
+    }, 1800);
   };
 
   useEffect(() => {
@@ -261,11 +261,11 @@ export default function SnowCapButton({
         <span class="sp-btn-sheen" />
       </span>
 
-      {/* Multi-layered sculpted alpine snow drift */}
+      {/* Multi-layered sculpted corner-hugging alpine snow drift */}
       <span
         aria-hidden="true"
-        class={`pointer-events-none absolute -top-[7px] inset-x-2 h-[15px] overflow-visible sp-snowcap-layer ${
-          snowState === 'regrowing' ? 'is-regrowing opacity-100 scale-y-100' : snowState === 'intact' ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 -translate-y-1'
+        class={`pointer-events-none absolute top-0 inset-x-0 h-[14px] overflow-hidden rounded-t-[inherit] sp-snowcap-layer ${
+          snowState === 'regrowing' ? 'is-regrowing opacity-100 scale-y-100' : snowState === 'intact' ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-0 -translate-y-0.5'
         }`}
       >
         <svg
@@ -305,6 +305,7 @@ export default function SnowCapButton({
       <a
         ref={elRef as { current: HTMLAnchorElement | null }}
         href={href}
+        data-sp-no-snow="1"
         aria-label={ariaLabel || label}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
@@ -325,6 +326,7 @@ export default function SnowCapButton({
       ref={elRef as { current: HTMLButtonElement | null }}
       type={type}
       disabled={disabled}
+      data-sp-no-snow="1"
       aria-label={ariaLabel || label}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
