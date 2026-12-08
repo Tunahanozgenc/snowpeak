@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import type { PisteStatusCode, ShopPublic, ShopRole } from '../../lib/types.ts';
+import type { AnnouncementMessageItem, PisteStatusCode, ShopPublic, ShopRole } from '../../lib/types.ts';
 import { EDITORIAL_IMAGES } from '../../lib/media.ts';
 import { PALANDOKEN_PISTES, PISTE_STATUS_LABELS } from '../../lib/pistes.ts';
 
@@ -64,9 +64,15 @@ export default function StorefrontPanel({
   const [heroUrl, setHeroUrl] = useState<string>(tc.heroImageUrl ?? '');
   const [atelierUrl, setAtelierUrl] = useState<string>(tc.atelierImageUrl ?? '');
   const [announcementEnabled, setAnnouncementEnabled] = useState<boolean>(Boolean(tc.announcementEnabled));
-  const [announcementText, setAnnouncementText] = useState<string>(
-    tc.announcementText ?? 'Palandöken Ejder Pisti Açık • Online Ön Kayıtta %10 İndirim'
-  );
+  const [announcementBadge, setAnnouncementBadge] = useState<string>(tc.announcementBadge ?? '');
+  const [announcementLink, setAnnouncementLink] = useState<string>(tc.announcementLink ?? '');
+  const [announcementMessages, setAnnouncementMessages] = useState<AnnouncementMessageItem[]>(() => {
+    if (Array.isArray(tc.announcementMessages) && tc.announcementMessages.length > 0) {
+      return tc.announcementMessages;
+    }
+    return tc.announcementText ? [{ tr: tc.announcementText }] : [{ tr: '' }];
+  });
+  const [announcementText, setAnnouncementText] = useState<string>(tc.announcementText ?? '');
   const [outOfStockText, setOutOfStockText] = useState<string>((tc.outOfStockSizes ?? []).join(', '));
   const [pisteStatuses, setPisteStatuses] = useState<Record<string, PisteStatusCode>>(() => {
     const initial: Record<string, PisteStatusCode> = {};
@@ -188,7 +194,10 @@ export default function StorefrontPanel({
           heroImageUrl: heroUrl.trim() || null,
           atelierImageUrl: atelierUrl.trim() || null,
           announcementEnabled,
-          announcementText,
+          announcementBadge: announcementBadge.trim() || null,
+          announcementLink: announcementLink.trim() || null,
+          announcementMessages: announcementMessages.filter((m) => m.tr.trim().length > 0),
+          announcementText: (announcementMessages[0]?.tr || announcementText).trim(),
           outOfStockSizes: outOfStockText
             .split(',')
             .map((s) => s.trim())
@@ -591,15 +600,15 @@ export default function StorefrontPanel({
         </div>
       </section>
 
-      {/* 5. Live Announcement Bar & Out-of-Stock Size Flags */}
-      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+      {/* 5. Upgraded Top Campaign Ribbon Manager & Out-of-Stock Size Flags */}
+      <section data-sp-snow-roof="inset" class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
         <div class="flex items-center justify-between gap-3">
           <div class="text-start">
             <h2 class="font-display text-base font-bold text-[#F4F6FA]">
-              Canlı Üst Duyuru Bandı &amp; Stok Bayrakları
+              Üst Kampanya Şeridi Yöneticisi &amp; Stok Bayrakları
             </h2>
             <p class="text-xs text-slate-400">
-              Vitrindeki en üst duyuru şeridini açıp kapatın ve geçici olarak tükenen bedenleri işaretleyin.
+              Rozet, hedef link ve dönen 4 dilli kampanya mesajlarını yönetin; tükenen bedenleri işaretleyin.
             </p>
           </div>
           <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#F4F6FA] cursor-pointer">
@@ -609,18 +618,113 @@ export default function StorefrontPanel({
               checked={announcementEnabled}
               onChange={(e) => setAnnouncementEnabled((e.currentTarget as HTMLInputElement).checked)}
             />
-            <span>Duyuru Aktif</span>
+            <span>Şerit Aktif</span>
           </label>
         </div>
 
-        <input
-          type="text"
-          disabled={!isOwner}
-          value={announcementText}
-          onInput={(e) => setAnnouncementText((e.currentTarget as HTMLInputElement).value)}
-          placeholder="Palandöken Ejder Pisti Açık..."
-          class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
-        />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start">
+            <span>Kısa Rozet (Opsiyonel)</span>
+            <input
+              type="text"
+              maxLength={40}
+              disabled={!isOwner}
+              value={announcementBadge}
+              onInput={(e) => setAnnouncementBadge((e.currentTarget as HTMLInputElement).value)}
+              placeholder="SEZON FIRSATI"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start">
+            <span>Tıklama Hedef Linki (Opsiyonel)</span>
+            <input
+              type="text"
+              maxLength={240}
+              disabled={!isOwner}
+              value={announcementLink}
+              onInput={(e) => setAnnouncementLink((e.currentTarget as HTMLInputElement).value)}
+              placeholder="/paket veya https://..."
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-300">Dönen Kampanya Mesajları</span>
+            {isOwner && announcementMessages.length < 8 && (
+              <button
+                type="button"
+                onClick={() => setAnnouncementMessages((prev) => [...prev, { tr: '' }])}
+                class="min-h-9 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 text-xs font-bold text-[#F4F6FA] cursor-pointer"
+              >
+                + Mesaj Ekle
+              </button>
+            )}
+          </div>
+          {announcementMessages.map((msg, idx) => (
+            <div key={idx} class="rounded-xl border border-white/[0.08] bg-[#06080D]/80 p-3 flex flex-col gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  disabled={!isOwner}
+                  value={msg.tr}
+                  onInput={(e) => {
+                    const val = (e.currentTarget as HTMLInputElement).value;
+                    setAnnouncementMessages((prev) => prev.map((m, i) => (i === idx ? { ...m, tr: val } : m)));
+                    if (idx === 0) setAnnouncementText(val);
+                  }}
+                  placeholder="Türkçe mesaj *"
+                  class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-base sm:text-xs text-[#F4F6FA]"
+                />
+                <input
+                  type="text"
+                  disabled={!isOwner}
+                  value={msg.en ?? ''}
+                  onInput={(e) => {
+                    const val = (e.currentTarget as HTMLInputElement).value;
+                    setAnnouncementMessages((prev) => prev.map((m, i) => (i === idx ? { ...m, en: val } : m)));
+                  }}
+                  placeholder="English (EN)"
+                  class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-base sm:text-xs text-[#F4F6FA]"
+                />
+                <input
+                  type="text"
+                  disabled={!isOwner}
+                  value={msg.ru ?? ''}
+                  onInput={(e) => {
+                    const val = (e.currentTarget as HTMLInputElement).value;
+                    setAnnouncementMessages((prev) => prev.map((m, i) => (i === idx ? { ...m, ru: val } : m)));
+                  }}
+                  placeholder="Русский (RU)"
+                  class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-base sm:text-xs text-[#F4F6FA]"
+                />
+                <input
+                  type="text"
+                  disabled={!isOwner}
+                  value={msg.ar ?? ''}
+                  onInput={(e) => {
+                    const val = (e.currentTarget as HTMLInputElement).value;
+                    setAnnouncementMessages((prev) => prev.map((m, i) => (i === idx ? { ...m, ar: val } : m)));
+                  }}
+                  placeholder="العربية (AR)"
+                  class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-base sm:text-xs text-[#F4F6FA]"
+                />
+              </div>
+              {isOwner && announcementMessages.length > 1 && (
+                <div class="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setAnnouncementMessages((prev) => prev.filter((_, i) => i !== idx))}
+                    class="text-[11px] font-semibold text-rose-300 hover:underline cursor-pointer"
+                  >
+                    Mesajı Kaldır
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
 
         <label class="flex flex-col gap-1.5 text-xs text-slate-400 text-start">
           <span>Geçici Stok Dışı Bedenler (virgülle ayırın: ör. 44 EU Bot, L (59-61 cm) Kask)</span>
@@ -630,7 +734,7 @@ export default function StorefrontPanel({
             value={outOfStockText}
             onInput={(e) => setOutOfStockText((e.currentTarget as HTMLInputElement).value)}
             placeholder="44 EU Bot, L Kask"
-            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
           />
         </label>
       </section>

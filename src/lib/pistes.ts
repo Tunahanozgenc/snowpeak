@@ -151,6 +151,7 @@ export const PISTE_STATUS_LABELS: Record<PisteStatusCode, Record<Lang, string>> 
   windy: { tr: 'RÜZGARLI', en: 'WINDY', ru: 'ВЕТРЕНО', ar: 'رياح' },
   maintenance: { tr: 'BAKIMDA', en: 'MAINT.', ru: 'СЕРВИС', ar: 'صيانة' },
   night: { tr: 'GECE KAYAĞI', en: 'NIGHT SKI', ru: 'НОЧЬ 16-20', ar: 'ليلي' },
+  unknown: { tr: 'KONTROL EDİLİYOR', en: 'CHECKING', ru: 'ПРОВЕРЯЕТСЯ', ar: 'قيد الفحص' },
 };
 
 export function resolvePisteStatuses(
@@ -158,7 +159,7 @@ export function resolvePisteStatuses(
 ): Array<PalandokenPisteItem & { status: PisteStatusCode }> {
   return PALANDOKEN_PISTES.map((p) => ({
     ...p,
-    status: overrides?.[p.id] ?? p.defaultStatus,
+    status: overrides?.[p.id] ?? 'unknown',
   }));
 }
 

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getHreflangLinks } from '../lib/i18n';
 
-const PAGES = ['', '/urunler', '/paket', '/fiyatlar', '/kupon', '/gizlilik', '/go'];
+const PAGES = ['', '/urunler', '/paket', '/fiyatlar', '/egitmenler', '/kupon', '/gizlilik', '/go'];
 
 function escapeXml(value: string): string {
   return value

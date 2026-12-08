@@ -10,6 +10,7 @@ export type AdminTabKey =
   | 'coupons'
   | 'push'
   | 'referrals'
+  | 'instructors'
   | 'settings';
 
 interface Props {
@@ -32,6 +33,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { key: 'coupons', href: '/admin/kuponlar', label: 'Kuponlar', icon: 'ticket' },
   { key: 'push', href: '/admin/bildirim', label: 'Bildirim', icon: 'bell' },
   { key: 'referrals', href: '/admin/referanslar', label: 'Referanslar', icon: 'globe' },
+  { key: 'instructors', href: '/admin/egitmenler', label: 'Eğitmenler', icon: 'shield' },
   { key: 'settings', href: '/admin/ayarlar', label: 'Ayarlar', icon: 'map-pin' },
 ];
 

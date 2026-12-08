@@ -59,12 +59,34 @@ export default function SnowPhysicsLayer() {
 
     const interactive: SnowParticle[] = [];
     const ambient: AmbientFlake[] = [];
+    const roofEls = new Map<HTMLElement, { level: number; pauseUntil: number }>();
     let width = window.innerWidth;
     let height = window.innerHeight;
     let rafId = 0;
     let lastTime = performance.now();
     let lastScrollY = window.scrollY;
     let scrollBoost = 0;
+    let lastRoofPaintAt = 0;
+
+    const scanRoofElements = () => {
+      const nodes = document.querySelectorAll<HTMLElement>(
+        '[data-sp-snow-roof], .sp-snow-btn, .sp-frost-btn, .sp-showroom-card'
+      );
+      const present = new Set<HTMLElement>();
+      for (const el of nodes) {
+        present.add(el);
+        if (!el.hasAttribute('data-sp-snow-roof')) {
+          el.setAttribute('data-sp-snow-roof', el.classList.contains('overflow-hidden') ? 'inset' : '1');
+        }
+        if (!roofEls.has(el)) {
+          roofEls.set(el, { level: 0, pauseUntil: performance.now() + 400 + Math.random() * 900 });
+          el.style.setProperty('--sp-snow-level', '0');
+        }
+      }
+      for (const existing of roofEls.keys()) {
+        if (!present.has(existing)) roofEls.delete(existing);
+      }
+    };
 
     const populateAmbient = () => {
       ambient.length = 0;
@@ -290,19 +312,45 @@ export default function SnowPhysicsLayer() {
 
       ctx.globalAlpha = 1;
       setActiveParticleCount(interactive.length + ambient.length);
+
+      // 3. Gradual 22s rooftop snow accumulation (~15Hz CSS var update throttle)
+      if (now - lastRoofPaintAt >= 66) {
+        const roofDt = Math.min(now - lastRoofPaintAt, 200);
+        lastRoofPaintAt = now;
+        for (const [el, state] of roofEls.entries()) {
+          if (now < state.pauseUntil) continue;
+          if (state.level < 1) {
+            state.level = Math.min(1, state.level + roofDt / 22000);
+            el.style.setProperty('--sp-snow-level', state.level.toFixed(3));
+          }
+        }
+      }
+
       rafId = window.requestAnimationFrame(tick);
     };
+
+    scanRoofElements();
+    const onPageLoad = () => scanRoofElements();
+    document.addEventListener('astro:page-load', onPageLoad);
 
     rafId = window.requestAnimationFrame(tick);
     const unsubscribe = subscribeSnowPhysics(spawnEvent);
 
-    // Universal delegated frost-rim snow shedding for buttons across all public pages
-    const BTN_SELECTOR = '[data-sp-frost-btn], .sp-snow-btn, button[type="submit"], a.sp-cta-glow';
+    // Universal delegated frost-rim snow shedding for buttons & snow roofs across all pages
+    const BTN_SELECTOR = '[data-sp-snow-roof], [data-sp-frost-btn], .sp-snow-btn, button[type="submit"], a.sp-cta-glow';
     let lastDelegatedAt = 0;
     const handleDelegated = (e: Event) => {
       const target = e.target as HTMLElement | null;
       const btn = target?.closest<HTMLElement>(BTN_SELECTOR);
       if (!btn) return;
+
+      const roofState = roofEls.get(btn);
+      if (roofState && roofState.level > 0.08) {
+        roofState.level = 0;
+        roofState.pauseUntil = performance.now() + 3000;
+        btn.style.setProperty('--sp-snow-level', '0');
+      }
+
       const now = performance.now();
       if (now - lastDelegatedAt < 160) return;
       lastDelegatedAt = now;
@@ -330,6 +378,7 @@ export default function SnowPhysicsLayer() {
 
     return () => {
       unsubscribe();
+      document.removeEventListener('astro:page-load', onPageLoad);
       document.removeEventListener('pointerenter', handleDelegated, true);
       document.removeEventListener('touchstart', handleDelegated);
       document.removeEventListener('click', handleDelegated);

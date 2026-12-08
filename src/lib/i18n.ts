@@ -180,6 +180,7 @@ export interface UiDictionary {
   navCatalog: string;
   navWizard: string;
   navPriceList: string;
+  navInstructors: string;
   navCoupons: string;
   navContact: string;
   heroBadge: string;
@@ -355,6 +356,7 @@ const TR_DICT: UiDictionary = {
   navCatalog: 'Kiralık & Satılık',
   navWizard: 'Kiralama & Paketler',
   navPriceList: 'Fiyat Listesi',
+  navInstructors: 'Eğitmenler',
   navCoupons: 'İndirim & Kupon',
   navContact: 'Konum & İletişim',
   heroBadge: 'Palandöken · 3125m',
@@ -567,6 +569,7 @@ const EN_DICT: UiDictionary = {
   navCatalog: 'Rent & Buy',
   navWizard: 'Rentals & Packages',
   navPriceList: 'Price List',
+  navInstructors: 'Instructors',
   navCoupons: 'Coupons',
   navContact: 'Location & Contact',
   heroBadge: 'Palandöken · 3125m',
@@ -779,6 +782,7 @@ const AR_DICT: UiDictionary = {
   navCatalog: 'تأجير وشراء',
   navWizard: 'الباقات والتأجير',
   navPriceList: 'قائمة الأسعار',
+  navInstructors: 'المدربون',
   navCoupons: 'قسيمة الخصم',
   navContact: 'الموقع والتواصل',
   heroBadge: 'بالاندوكن · 3125م',
@@ -991,6 +995,7 @@ const RU_DICT: UiDictionary = {
   navCatalog: 'Прокат и магазин',
   navWizard: 'Аренда и пакеты',
   navPriceList: 'Прайс-лист',
+  navInstructors: 'Инструкторы',
   navCoupons: 'Скидки и купоны',
   navContact: 'Адрес и контакты',
   heroBadge: 'Паландокен · 3125м',

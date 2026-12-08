@@ -1,6 +1,6 @@
 ---
 import type { Lang, ShopPublic } from '../lib/types';
-import { formatNumber, t } from '../lib/i18n';
+import { formatNumber, sanitizeText, t } from '../lib/i18n';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -11,75 +11,90 @@ interface Props {
 const { lang, shop } = Astro.props;
 const dict = t(lang);
 
-const ratingValue =
-  typeof shop.google_rating === 'number' && Number.isFinite(shop.google_rating)
-    ? shop.google_rating.toFixed(1)
-    : '4.9';
-const reviewCount =
-  typeof shop.google_review_count === 'number' && Number.isFinite(shop.google_review_count)
-    ? shop.google_review_count
-    : 128;
+const hasRealRating =
+  typeof shop.google_rating === 'number' && Number.isFinite(shop.google_rating) && shop.google_rating > 0;
+const hasRealCount =
+  typeof shop.google_review_count === 'number' &&
+  Number.isFinite(shop.google_review_count) &&
+  shop.google_review_count > 0;
+
 const reviewUrl =
   shop.google_review_url && shop.google_review_url.startsWith('https://')
     ? shop.google_review_url
     : null;
+
+const realReviews = Array.isArray(shop.theme_config?.realReviews)
+  ? shop.theme_config.realReviews.filter((r) => r && r.author && r.quote)
+  : [];
+
+const shouldRender = Boolean(reviewUrl || hasRealRating || realReviews.length > 0);
 ---
 
-<section
-  data-sp-reveal
-  class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-8 flex flex-col gap-6"
->
-  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
-    <div class="flex flex-col gap-1">
-      <span class="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
-        {dict.reviewsBadge}
-      </span>
-      <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
-        {dict.reviewsTitle}
-      </h2>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-2">
-        <span class="font-display text-xl font-extrabold tabular-nums text-amber-300">
-          {ratingValue} ★
+{shouldRender && (
+  <section
+    data-sp-reveal
+    data-sp-snow-roof="inset"
+    class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-8 flex flex-col gap-6"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+      <div class="flex flex-col gap-1">
+        <span class="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+          {dict.reviewsBadge}
         </span>
-        <span class="text-xs font-semibold text-slate-200">
-          {formatNumber(reviewCount, lang)} {dict.reviewsCountSuffix}
-        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
+          {dict.reviewsTitle}
+        </h2>
       </div>
 
-      {reviewUrl && (
-        <a
-          href={reviewUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#06080D] px-4 py-2 text-xs font-bold text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
-        >
-          <span>{dict.reviewsGoogleCta}</span>
-          <Icon name="external-link" size={13} class="text-[#38BDF8]" />
-        </a>
-      )}
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    {dict.reviewsItems.map((rev) => (
-      <article class="rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-5 flex flex-col justify-between gap-4">
-        <div class="flex flex-col gap-2.5">
-          <div class="flex items-center gap-1 text-amber-300 text-xs font-bold" aria-label={`${rev.rating} / 5`}>
-            <span>{'★'.repeat(Math.min(5, Math.max(1, rev.rating)))}</span>
+      <div class="flex flex-wrap items-center gap-3">
+        {hasRealRating && (
+          <div class="inline-flex items-center gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-2">
+            <span class="font-display text-xl font-extrabold tabular-nums text-amber-300">
+              {shop.google_rating!.toFixed(1)} ★
+            </span>
+            {hasRealCount && (
+              <span class="text-xs font-semibold text-slate-200">
+                {formatNumber(shop.google_review_count!, lang)} {dict.reviewsCountSuffix}
+              </span>
+            )}
           </div>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            &ldquo;{rev.quote}&rdquo;
-          </p>
-        </div>
+        )}
 
-        <div class="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
-          <span class="font-display font-bold text-[#F4F6FA]">{rev.name}</span>
-          <span class="font-mono text-[11px] text-slate-400">{rev.origin}</span>
-        </div>
-      </article>
-    ))}
-  </div>
-</section>
+        {reviewUrl && (
+          <a
+            href={reviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-sp-snow-roof="1"
+            class="sp-snow-btn inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#06080D] px-4 py-2 text-xs font-bold text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
+          >
+            <span>{dict.reviewsGoogleCta}</span>
+            <Icon name="external-link" size={13} class="text-[#38BDF8]" />
+          </a>
+        )}
+      </div>
+    </div>
+
+    {realReviews.length > 0 && (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {realReviews.map((rev) => (
+          <article class="rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-5 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center gap-1 text-amber-300 text-xs font-bold" aria-label={`${rev.rating} / 5`}>
+                <span>{'★'.repeat(Math.min(5, Math.max(1, Math.round(rev.rating || 5))))}</span>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                &ldquo;{sanitizeText(rev.quote)}&rdquo;
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
+              <span class="font-display font-bold text-[#F4F6FA]">{sanitizeText(rev.author)}</span>
+              {rev.origin && <span class="font-mono text-[11px] text-slate-400">{sanitizeText(rev.origin)}</span>}
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+)}

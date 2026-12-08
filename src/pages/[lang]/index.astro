@@ -174,7 +174,7 @@ const descentBeats = [
           : lang === 'ar'
             ? '02 · طقس المنحدرات'
             : '02 · Canlı Pist Havası',
-    metric: weather ? `${formatNumber(weather.tempC, lang)}°C` : `${formatNumber(-6, lang)}°C`,
+    metric: weather && weather.tempC !== null ? `${formatNumber(weather.tempC, lang)}°C` : '—',
     title:
       lang === 'en'
         ? 'Crisp Sub-Zero Conditions'
@@ -185,12 +185,12 @@ const descentBeats = [
             : 'Kristal Kar ve Keskin Görüş',
     sub:
       lang === 'en'
-        ? `Live mountain telemetry · Snow depth ${formatNumber(weather?.snowDepthCm ?? 185, lang)} cm · Wind ${formatNumber(weather?.windKmh ?? 16, lang)} km/h.`
+        ? `Live mountain telemetry · Snow depth ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} cm` : '—'} · Wind ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} km/h` : '—'}.`
         : lang === 'ru'
-          ? `Телеметрия склона · Снег ${formatNumber(weather?.snowDepthCm ?? 185, lang)} см · Ветер ${formatNumber(weather?.windKmh ?? 16, lang)} км/ч.`
+          ? `Телеметрия склона · Снег ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} см` : '—'} · Ветер ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} км/ч` : '—'}.`
           : lang === 'ar'
-            ? `بيانات مباشرة · الثلج ${formatNumber(weather?.snowDepthCm ?? 185, lang)} سم · الرياح ${formatNumber(weather?.windKmh ?? 16, lang)} كم/س.`
-            : `Canlı zirve verisi · Kar ${formatNumber(weather?.snowDepthCm ?? 185, lang)} cm · Rüzgar ${formatNumber(weather?.windKmh ?? 16, lang)} km/s.`,
+            ? `بيانات مباشرة · الثلج ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} سم` : '—'} · الرياح ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} كم/س` : '—'}.`
+            : `Canlı zirve verisi · Kar ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} cm` : '—'} · Rüzgar ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} km/s` : '—'}.`,
   },
   {
     kicker:
@@ -276,11 +276,11 @@ const studioLabels = {
   <AlpineScrollEngine client:only="preact" />
   <AltitudeRuler lang={lang} />
 
-  <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-4 sm:py-6 flex flex-col gap-10 sm:gap-14">
-    <!-- 1. Full-Bleed Apple × Salomon Architectural Hero -->
+  <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-0 sm:py-6 flex flex-col gap-10 sm:gap-14">
+    <!-- 1. Full-Bleed Apple × Salomon Architectural Hero (Edge-to-Edge on Mobile) -->
     <section
       data-sp-hero
-      class="relative min-h-[calc(100svh-5.75rem)] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-between p-5 sm:p-8 lg:p-11"
+      class="relative -mx-4 sm:mx-0 min-h-[92svh] sm:min-h-[calc(100svh-5.75rem)] overflow-hidden rounded-none sm:rounded-3xl border-b sm:border border-white/[0.08] bg-[#06080D] flex flex-col justify-between p-5 sm:p-8 lg:p-11"
     >
       <img
         data-sp-hero-bg
@@ -291,7 +291,7 @@ const studioLabels = {
         height="900"
         decoding="async"
         fetchpriority="high"
-        class="sp-ken-burns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-82 transition-opacity duration-300"
+        class="sp-ken-burns pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-95 transition-opacity duration-300"
         loading="eager"
       />
       <div
@@ -302,11 +302,11 @@ const studioLabels = {
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/55 to-[#06080D]/35"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/30 to-transparent"
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06080D]/80 via-[#06080D]/25 to-transparent"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06080D]/60 via-transparent to-transparent"
       />
 
       <!-- Top Bar: Badge + Live Summit Telemetry + Day/Night Switch -->
@@ -317,15 +317,23 @@ const studioLabels = {
             <span>{dict.heroBadge}</span>
           </span>
 
-          {weather && (
+          {weather && weather.tempC !== null && (
             <span class="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#06080D]/80 px-3.5 py-1.5 font-mono text-[11px] font-semibold tabular-nums text-slate-200 backdrop-blur-md">
               <span>{formatNumber(weather.tempC, lang)}°C</span>
-              <span class="text-slate-600">·</span>
-              <span>{formatNumber(weather.snowDepthCm ?? 185, lang)} cm</span>
-              <span class="text-slate-600">·</span>
-              <span class="text-[#38BDF8]">
-                {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
-              </span>
+              {weather.snowDepthCm !== null && (
+                <>
+                  <span class="text-slate-600">·</span>
+                  <span>{formatNumber(weather.snowDepthCm, lang)} cm</span>
+                </>
+              )}
+              {weather.pisteStatus !== 'unknown' && (
+                <>
+                  <span class="text-slate-600">·</span>
+                  <span class="text-[#38BDF8]">
+                    {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+                  </span>
+                </>
+              )}
             </span>
           )}
         </div>
@@ -433,10 +441,11 @@ const studioLabels = {
       <div class="p-6 flex flex-col gap-1.5">
         <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">LIVE CONDITION</span>
         <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#38BDF8]">
-          {weather ? `${formatNumber(weather.tempC, lang)}°C` : '-6°C'}
+          {weather && weather.tempC !== null ? `${formatNumber(weather.tempC, lang)}°C` : '—'}
         </span>
         <span class="text-xs text-slate-500">
-          {formatNumber(weather?.snowDepthCm ?? 185, lang)} cm · {weather?.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+          {weather && weather.snowDepthCm !== null ? `${formatNumber(weather.snowDepthCm, lang)} cm · ` : ''}
+          {weather?.pisteStatus === 'caution' ? dict.weatherPisteCaution : weather?.pisteStatus === 'open' ? dict.weatherPisteOpen : '—'}
         </span>
       </div>
       <div class="p-6 flex flex-col gap-1.5">
@@ -503,6 +512,7 @@ const studioLabels = {
       lang={lang}
       weather={weather}
       pisteStatuses={shop.theme_config.pisteStatuses}
+      pisteStatusesUpdatedAt={shop.theme_config.pisteStatusesUpdatedAt}
     />
 
     <!-- Editorial Chapter 1: Asymmetric Atelier & Powder Split -->

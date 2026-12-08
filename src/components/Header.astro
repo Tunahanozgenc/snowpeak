@@ -27,6 +27,7 @@ const navLinks = [
   { href: `/${lang}/paket`, label: dict.navWizard, show: Boolean(shop && wizardEnabled) },
   { href: `/${lang}/urunler`, label: dict.navCatalog, show: Boolean(shop) },
   { href: `/${lang}/fiyatlar`, label: dict.navPriceList, show: Boolean(shop) },
+  { href: `/${lang}/egitmenler`, label: dict.navInstructors, show: Boolean(shop) },
   { href: `/${lang}/kupon`, label: dict.navCoupons, show: Boolean(shop && couponsEnabled) },
   { href: `/${lang}/#iletisim`, label: dict.navContact, show: Boolean(shop) },
 ].filter((l) => l.show);
@@ -39,7 +40,7 @@ const isCurrent = (href: string) => {
 };
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#06080D]/85 backdrop-blur-xl">
+<header data-sp-snow-roof="inset" class="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#06080D]/85 backdrop-blur-xl">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
     <a
       href={`/${lang}/`}

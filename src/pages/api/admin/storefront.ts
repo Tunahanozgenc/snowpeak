@@ -20,10 +20,23 @@ const storefrontPatchSchema = z
     heroImageUrl: z.string().max(500).nullable().optional(),
     atelierImageUrl: z.string().max(500).nullable().optional(),
     announcementEnabled: z.boolean().optional(),
+    announcementBadge: z.string().max(40).nullable().optional(),
     announcementText: z.string().max(180).optional(),
+    announcementLink: z.string().max(240).nullable().optional(),
+    announcementMessages: z
+      .array(
+        z.object({
+          tr: z.string().min(1).max(180),
+          en: z.string().max(180).optional(),
+          ru: z.string().max(180).optional(),
+          ar: z.string().max(180).optional(),
+        })
+      )
+      .max(8)
+      .optional(),
     outOfStockSizes: z.array(z.string().max(40)).max(40).optional(),
     pisteStatuses: z
-      .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night']))
+      .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night', 'unknown']))
       .optional(),
     manualSnowDepthCm: z.number().int().min(0).max(1000).nullable().optional(),
     peakModeEnabled: z.boolean().optional(),
@@ -117,6 +130,29 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
   if (typeof d.announcementEnabled === 'boolean') {
     nextTheme.announcementEnabled = d.announcementEnabled;
   }
+  if (d.announcementBadge !== undefined) {
+    const cleanBadge = d.announcementBadge ? sanitizeText(d.announcementBadge).slice(0, 40) : '';
+    if (cleanBadge) nextTheme.announcementBadge = cleanBadge;
+    else delete nextTheme.announcementBadge;
+  }
+  if (d.announcementLink !== undefined) {
+    const rawLink = (d.announcementLink ?? '').trim();
+    if (!rawLink) {
+      delete nextTheme.announcementLink;
+    } else if (rawLink.startsWith('/') || rawLink.startsWith('https://')) {
+      nextTheme.announcementLink = rawLink.slice(0, 240);
+    }
+  }
+  if (d.announcementMessages !== undefined) {
+    nextTheme.announcementMessages = d.announcementMessages
+      .map((m) => ({
+        tr: sanitizeText(m.tr).slice(0, 180),
+        ...(m.en ? { en: sanitizeText(m.en).slice(0, 180) } : {}),
+        ...(m.ru ? { ru: sanitizeText(m.ru).slice(0, 180) } : {}),
+        ...(m.ar ? { ar: sanitizeText(m.ar).slice(0, 180) } : {}),
+      }))
+      .filter((m) => m.tr.length > 0);
+  }
   if (d.announcementText !== undefined) {
     nextTheme.announcementText = sanitizeText(d.announcementText).slice(0, 180);
   }
@@ -132,6 +168,7 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       }
     }
     nextTheme.pisteStatuses = cleanedPistes;
+    nextTheme.pisteStatusesUpdatedAt = new Date().toISOString();
   }
 
   const patchRow: Record<string, unknown> = {

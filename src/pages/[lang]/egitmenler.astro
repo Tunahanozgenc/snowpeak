@@ -1,0 +1,259 @@
+---
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import SnowCapButton from '../../islands/ui/SnowCapButton';
+import type { CampaignRecord } from '../../lib/types';
+import { formatCurrencyTRY, formatNumber, parseLang } from '../../lib/i18n';
+import { requirePageFeature } from '../../lib/flags';
+import { getActiveInstructors, INSTRUCTOR_DISCIPLINE_LABELS, pickInstructorBio } from '../../lib/instructors';
+import { getAnonClient } from '../../lib/supabase';
+import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const anon = getAnonClient();
+let campaigns: CampaignRecord[] = [];
+try {
+  campaigns = await anon.select<CampaignRecord>('campaigns', {
+    eq: { shop_id: shop.id, is_active: true },
+  });
+} catch {
+  campaigns = [];
+}
+
+const instructors = await getActiveInstructors(shop.id);
+const shopWaDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
+const shopWaLessonHref = shopWaDigits
+  ? `https://wa.me/${shopWaDigits}?text=${encodeURIComponent(
+      lang === 'en'
+        ? `Hello ${shop.name}, I would like information about private ski/snowboard lessons.`
+        : lang === 'ru'
+          ? `Здравствуйте, ${shop.name}! Интересует индивидуальное обучение катанию.`
+          : lang === 'ar'
+            ? `مرحباً ${shop.name}، أود الاستفسار عن دروس التزلج الخاصة.`
+            : `Merhaba ${shop.name}, özel kayak/snowboard dersi hakkında bilgi almak istiyorum.`
+    )}`
+  : null;
+
+const copy = {
+  tr: {
+    kicker: 'RESMİ SERTİFİKALI EĞİTMENLER',
+    title: 'Kayak & Snowboard Eğitmenlerimiz',
+    sub: 'Palandöken pistlerinde seviyenize uygun birebir veya grup dersleri için doğrudan eğitmenlerimizle planlama yapın.',
+    exp: 'yıl deneyim',
+    hourly: 'Saatlik',
+    waBook: 'WhatsApp ile Ders Planla',
+    call: 'Ara',
+    emptyTitle: 'Eğitmen Profilleri Hazırlanıyor',
+    emptySub: 'Özel kayak ve snowboard dersi planlamak için mağaza WhatsApp hattımızdan doğrudan bilgi alabilirsiniz.',
+    emptyCta: 'WhatsApp ile Ders Sor',
+  },
+  en: {
+    kicker: 'CERTIFIED ALPINE INSTRUCTORS',
+    title: 'Ski & Snowboard Instructors',
+    sub: 'Book private or small-group lessons tailored to your level on Palandöken slopes.',
+    exp: 'yrs exp.',
+    hourly: 'Hourly',
+    waBook: 'Book Lesson via WhatsApp',
+    call: 'Call',
+    emptyTitle: 'Instructor Profiles Updating',
+    emptySub: 'Reach out directly via our shop WhatsApp line to schedule a certified private lesson.',
+    emptyCta: 'Ask via WhatsApp',
+  },
+  ru: {
+    kicker: 'СЕРТИФИЦИРОВАННЫЕ ИНСТРУКТОРЫ',
+    title: 'Инструкторы по лыжам и сноуборду',
+    sub: 'Индивидуальные и групповые занятия на трассах Паландёкена под ваш уровень катания.',
+    exp: 'лет опыта',
+    hourly: 'В час',
+    waBook: 'Записаться в WhatsApp',
+    call: 'Позвонить',
+    emptyTitle: 'Профили инструкторов обновляются',
+    emptySub: 'Напишите нам в WhatsApp проката, чтобы согласовать удобное время для урока на склоне.',
+    emptyCta: 'Спросить в WhatsApp',
+  },
+  ar: {
+    kicker: 'مدربون معتمدون',
+    title: 'مدربو التزلج والسنوبورد',
+    sub: 'احجز دروساً فردية أو جماعية مخصصة لمستواك على منحدرات بالاندوكن.',
+    exp: 'سنوات خبرة',
+    hourly: 'بالساعة',
+    waBook: 'احجز عبر واتساب',
+    call: 'اتصال',
+    emptyTitle: 'جاري تحديث ملفات المدربين',
+    emptySub: 'تواصل معنا مباشرة عبر واتساب المتجر لتنسيق حصة تدريبية خاصة على المنحدر.',
+    emptyCta: 'استفسر عبر واتساب',
+  },
+}[lang];
+---
+
+<Layout
+  title={copy.title}
+  description={copy.sub}
+  lang={lang}
+  shop={shop}
+  campaigns={campaigns}
+>
+  <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12 flex flex-col gap-8">
+    <header class="flex flex-col gap-3 border-b border-white/[0.08] pb-6">
+      <span class="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+        {copy.kicker}
+      </span>
+      <h1 data-sp-snow-roof="1" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA] inline-block w-fit">
+        {copy.title}
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+        {copy.sub}
+      </p>
+    </header>
+
+    {instructors.length === 0 ? (
+      <section
+        data-sp-snow-roof="inset"
+        class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#0D111A] p-8 sm:p-10 text-center flex flex-col items-center gap-4"
+      >
+        <div class="h-12 w-12 rounded-2xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 flex items-center justify-center text-[#38BDF8]">
+          <Icon name="shield" size={22} />
+        </div>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-[#F4F6FA]">
+          {copy.emptyTitle}
+        </h2>
+        <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+          {copy.emptySub}
+        </p>
+        {shopWaLessonHref && (
+          <div class="pt-2">
+            <SnowCapButton
+              client:only="preact"
+              label={copy.emptyCta}
+              href={shopWaLessonHref}
+              variant="primary"
+              icon="compass"
+            />
+          </div>
+        )}
+      </section>
+    ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {instructors.map((inst) => {
+          const bio = pickInstructorBio(inst, lang);
+          const discLabel = INSTRUCTOR_DISCIPLINE_LABELS[inst.discipline][lang];
+          const waDigits = normalizeWhatsAppPhone(inst.whatsapp || shop.whatsapp_number);
+          const waHref = waDigits
+            ? `https://wa.me/${waDigits}?text=${encodeURIComponent(`${shop.name} — ${inst.full_name} (${discLabel})`)}`
+            : null;
+          const telHref = inst.phone ? `tel:${inst.phone.replace(/[^\d+]/g, '')}` : null;
+
+          return (
+            <article
+              data-sp-snow-roof="inset"
+              class="sp-showroom-card rounded-3xl border border-white/[0.08] bg-[#0D111A] overflow-hidden flex flex-col justify-between"
+            >
+              <div>
+                <div class="relative aspect-[4/3] w-full bg-[#06080D] overflow-hidden">
+                  {inst.photo_url ? (
+                    <img
+                      src={inst.photo_url}
+                      alt={inst.full_name}
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div class="h-full w-full flex items-center justify-center bg-gradient-to-br from-[#0D111A] to-[#06080D] font-display text-4xl font-extrabold text-[#38BDF8]/70">
+                      {inst.full_name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D111A] via-transparent to-transparent" />
+                  <span class="absolute top-3 start-3 rounded-full border border-[#38BDF8]/35 bg-[#06080D]/85 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] backdrop-blur-md">
+                    {discLabel}
+                  </span>
+                </div>
+
+                <div class="p-6 flex flex-col gap-3">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <h2 class="font-display text-xl font-extrabold text-[#F4F6FA]">
+                      {inst.full_name}
+                    </h2>
+                    {inst.experience_years > 0 && (
+                      <span class="font-mono text-xs text-slate-400 shrink-0">
+                        {formatNumber(inst.experience_years, lang)} {copy.exp}
+                      </span>
+                    )}
+                  </div>
+
+                  {inst.certification && (
+                    <p class="font-mono text-[11px] font-semibold text-[#38BDF8]">
+                      {inst.certification}
+                    </p>
+                  )}
+
+                  {inst.languages.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5">
+                      {inst.languages.map((l) => (
+                        <span class="rounded-md border border-white/10 bg-[#06080D] px-2 py-0.5 font-mono text-[10px] uppercase text-slate-300">
+                          {l}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {bio && (
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                      {bio}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div class="px-6 pb-6 pt-4 border-t border-white/[0.08] flex flex-col gap-3">
+                {shop.features.show_prices && inst.hourly_rate_try !== null && (
+                  <div class="flex items-baseline justify-between text-xs">
+                    <span class="text-slate-400">{copy.hourly}</span>
+                    <span class="font-display text-lg font-extrabold text-[#F4F6FA]">
+                      {formatCurrencyTRY(Number(inst.hourly_rate_try), lang)}
+                    </span>
+                  </div>
+                )}
+
+                <div class="flex flex-wrap gap-2">
+                  {waHref && (
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-sp-snow-roof="1"
+                      class="sp-snow-btn flex-1 inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-bold text-[#F4F6FA]"
+                    >
+                      <Icon name="message" size={14} class="text-[#38BDF8]" />
+                      <span>{copy.waBook}</span>
+                    </a>
+                  )}
+                  {telHref && (
+                    <a
+                      href={telHref}
+                      data-sp-snow-roof="1"
+                      class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-4 text-xs font-bold text-slate-200"
+                    >
+                      <Icon name="phone" size={14} class="text-[#38BDF8]" />
+                      <span>{copy.call}</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</Layout>

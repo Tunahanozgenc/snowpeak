@@ -51,6 +51,7 @@
     line-height: var(--line-height-normal);
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
@@ -643,4 +644,46 @@ html[dir="rtl"] .sp-scroll-progress {
 .sp-frost-btn {
   position: relative;
   box-shadow: inset 0 1.5px 0 rgba(244, 246, 250, 0.38);
+}
+
+/* ── Gradual Rooftop Snow Accumulation ([data-sp-snow-roof]) ────────────────── */
+
+[data-sp-snow-roof] {
+  position: relative;
+  --sp-snow-level: 0;
+}
+
+[data-sp-snow-roof]::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  inset-inline: 10px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 25;
+  border-radius: 9999px 9999px 4px 4px;
+  background-image:
+    radial-gradient(ellipse 26% 85% at 14% 72%, rgba(248, 251, 255, 0.98) 0%, rgba(248, 251, 255, 0.94) 68%, transparent 72%),
+    radial-gradient(ellipse 30% 92% at 44% 70%, rgba(244, 246, 250, 0.98) 0%, rgba(244, 246, 250, 0.92) 70%, transparent 74%),
+    radial-gradient(ellipse 24% 80% at 70% 75%, rgba(248, 251, 255, 0.96) 0%, rgba(248, 251, 255, 0.88) 66%, transparent 72%),
+    radial-gradient(ellipse 22% 76% at 90% 76%, rgba(244, 246, 250, 0.95) 0%, rgba(244, 246, 250, 0.85) 64%, transparent 70%),
+    linear-gradient(180deg, rgba(244, 246, 250, 0.72) 0%, rgba(186, 230, 253, 0.55) 75%, rgba(56, 189, 248, 0.25) 100%);
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.24);
+  transform-origin: bottom center;
+  transform: scaleY(var(--sp-snow-level, 0));
+  opacity: calc(var(--sp-snow-level, 0) * 0.95);
+  transition: transform 280ms linear, opacity 280ms linear;
+}
+
+[data-sp-snow-roof="inset"]::before {
+  top: 0;
+  inset-inline: 0;
+  height: 9px;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sp-snow-roof]::before {
+    display: none;
+  }
 }

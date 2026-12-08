@@ -17,8 +17,8 @@ const YR_NO_URL = `https://api.met.no/weatherapi/locationforecast/2.0/compact?la
 const USER_AGENT = 'SnowPeakPalandoken/1.0 (+https://snowpeak.ozgenctunahan.workers.dev)';
 const CACHE_TTL_SECONDS = 900; // 15 minutes
 const CACHE_TTL_MS = CACHE_TTL_SECONDS * 1000;
-const KV_CACHE_KEY = 'weather:palandoken:v3';
-const CACHE_KEY_URL = 'https://weather-cache.internal/palandoken-v3';
+const KV_CACHE_KEY = 'weather:palandoken:v4';
+const CACHE_KEY_URL = 'https://weather-cache.internal/palandoken-v4';
 
 let memoryCache: { data: WeatherData; expiresAt: number } | null = null;
 
@@ -70,7 +70,7 @@ function getDefaultCache(): Cache | null {
 }
 
 function mapWmoToSymbol(code: number | undefined): string {
-  if (code === undefined) return 'snow';
+  if (code === undefined) return 'cloudy';
   if (code === 0 || code === 1) return 'clearsky_day';
   if (code === 2 || code === 3) return 'cloudy';
   if (code === 45 || code === 48) return 'fog';
@@ -79,60 +79,74 @@ function mapWmoToSymbol(code: number | undefined): string {
   return 'partlycloudy_day';
 }
 
-function buildFallbackWeather(): WeatherData {
+function buildUnavailableWeather(): WeatherData {
   return {
-    tempC: -6,
-    summitTempC: -6,
-    baseTempC: -1,
-    snowDepthCm: 185,
-    freshSnow24hCm: 14,
-    windKmh: 16,
-    visibilityKm: 12,
-    symbolCode: 'snow',
-    weatherCode: 73,
-    pisteStatus: 'open',
+    tempC: null,
+    summitTempC: null,
+    baseTempC: null,
+    snowDepthCm: null,
+    freshSnow24hCm: null,
+    windKmh: null,
+    visibilityKm: null,
+    symbolCode: 'cloudy',
+    pisteStatus: 'unknown',
     forecast3d: [],
     forecast5d: [],
     ejderLiveUrl: EJDER_3200_LIVE_URL,
     updatedAt: new Date().toISOString(),
-    source: 'fallback',
+    source: 'unavailable',
   };
 }
 
 function parseOpenMeteo(summit: OpenMeteoPayload, base?: OpenMeteoPayload | null): WeatherData | null {
   const cur = summit.current;
-  if (!cur || typeof cur.temperature_2m !== 'number') return null;
+  if (!cur || typeof cur.temperature_2m !== 'number' || !Number.isFinite(cur.temperature_2m)) {
+    return null;
+  }
 
   const summitTempC = Math.round(cur.temperature_2m * 10) / 10;
   const baseTempC =
-    base?.current && typeof base.current.temperature_2m === 'number'
+    base?.current && typeof base.current.temperature_2m === 'number' && Number.isFinite(base.current.temperature_2m)
       ? Math.round(base.current.temperature_2m * 10) / 10
-      : Math.round((summitTempC + 4.5) * 10) / 10;
+      : null;
 
-  // Open-Meteo snow_depth is in meters; convert to cm with sensible alpine floor when station reports 0 in shoulder periods
-  const rawDepthM = typeof cur.snow_depth === 'number' ? cur.snow_depth : 0;
-  const snowDepthCm = rawDepthM > 0 ? Math.round(rawDepthM * 100) : 145;
+  const snowDepthCm =
+    typeof cur.snow_depth === 'number' && Number.isFinite(cur.snow_depth) && cur.snow_depth >= 0
+      ? Math.round(cur.snow_depth * 100)
+      : null;
+
   const dailySnow0 = summit.daily?.snowfall_sum?.[0];
-  const freshSnow24hCm = Math.max(
-    0,
-    Math.round(typeof cur.snowfall === 'number' && cur.snowfall > 0 ? cur.snowfall : (dailySnow0 ?? 0))
-  );
-  const windKmh = Math.round(typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : 14);
-  const weatherCode = typeof cur.weather_code === 'number' ? cur.weather_code : 73;
+  const rawFresh =
+    typeof cur.snowfall === 'number' && Number.isFinite(cur.snowfall)
+      ? cur.snowfall
+      : typeof dailySnow0 === 'number' && Number.isFinite(dailySnow0)
+        ? dailySnow0
+        : null;
+  const freshSnow24hCm = rawFresh !== null ? Math.max(0, Math.round(rawFresh)) : null;
+
+  const windKmh =
+    typeof cur.wind_speed_10m === 'number' && Number.isFinite(cur.wind_speed_10m)
+      ? Math.round(cur.wind_speed_10m)
+      : null;
+
+  const weatherCode = typeof cur.weather_code === 'number' ? cur.weather_code : undefined;
   const visibilityKm =
     typeof cur.visibility === 'number' && Number.isFinite(cur.visibility) && cur.visibility >= 0
       ? Math.round((cur.visibility / 1000) * 10) / 10
-      : 12;
+      : null;
 
   const forecast5d: WeatherForecastDay[] = [];
   const dates = summit.daily?.time ?? [];
   for (let i = 0; i < Math.min(dates.length, 5); i++) {
+    const minVal = summit.daily?.temperature_2m_min?.[i];
+    const maxVal = summit.daily?.temperature_2m_max?.[i];
+    if (typeof minVal !== 'number' || typeof maxVal !== 'number') continue;
     forecast5d.push({
       date: dates[i]!,
-      minC: Math.round(summit.daily?.temperature_2m_min?.[i] ?? summitTempC - 3),
-      maxC: Math.round(summit.daily?.temperature_2m_max?.[i] ?? summitTempC + 2),
+      minC: Math.round(minVal),
+      maxC: Math.round(maxVal),
       snowCm: Math.max(0, Math.round(summit.daily?.snowfall_sum?.[i] ?? 0)),
-      weatherCode: summit.daily?.weather_code?.[i] ?? weatherCode,
+      weatherCode: summit.daily?.weather_code?.[i] ?? weatherCode ?? 3,
     });
   }
 
@@ -146,7 +160,7 @@ function parseOpenMeteo(summit: OpenMeteoPayload, base?: OpenMeteoPayload | null
     visibilityKm,
     symbolCode: mapWmoToSymbol(weatherCode),
     weatherCode,
-    pisteStatus: windKmh >= 55 ? 'caution' : 'open',
+    pisteStatus: windKmh === null ? 'unknown' : windKmh >= 55 ? 'caution' : 'open',
     forecast3d: forecast5d.slice(0, 3),
     forecast5d,
     ejderLiveUrl: EJDER_3200_LIVE_URL,
@@ -163,8 +177,8 @@ function parseYrPayload(payload: YrCompactPayload): WeatherData | null {
   }
 
   const tempC = Math.round(details.air_temperature * 10) / 10;
-  const windMs = typeof details.wind_speed === 'number' ? details.wind_speed : 0;
-  const windKmh = Math.round(windMs * 3.6);
+  const windMs = typeof details.wind_speed === 'number' ? details.wind_speed : null;
+  const windKmh = windMs !== null ? Math.round(windMs * 3.6) : null;
   const symbolCode =
     first?.data?.next_1_hours?.summary?.symbol_code ??
     first?.data?.next_6_hours?.summary?.symbol_code ??
@@ -173,13 +187,13 @@ function parseYrPayload(payload: YrCompactPayload): WeatherData | null {
   return {
     tempC,
     summitTempC: tempC,
-    baseTempC: Math.round((tempC + 4) * 10) / 10,
-    snowDepthCm: 165,
-    freshSnow24hCm: 8,
+    baseTempC: null,
+    snowDepthCm: null,
+    freshSnow24hCm: null,
     windKmh,
-    visibilityKm: 12,
+    visibilityKm: null,
     symbolCode,
-    pisteStatus: windKmh >= 55 ? 'caution' : 'open',
+    pisteStatus: windKmh === null ? 'unknown' : windKmh >= 55 ? 'caution' : 'open',
     forecast3d: [],
     forecast5d: [],
     ejderLiveUrl: EJDER_3200_LIVE_URL,
@@ -236,12 +250,11 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
     return memoryCache.data;
   }
 
-  // 1. Cloudflare SESSION KV (15-min TTL)
   const kv = getCloudflareKv('SESSION');
   if (kv) {
     try {
       const kvVal = (await kv.get(KV_CACHE_KEY, 'json')) as WeatherData | null;
-      if (kvVal && typeof kvVal.tempC === 'number') {
+      if (kvVal && kvVal.source !== 'unavailable') {
         memoryCache = { data: kvVal, expiresAt: now + CACHE_TTL_MS };
         return kvVal;
       }
@@ -250,22 +263,22 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
     }
   }
 
-  // 2. Cloudflare Edge Cache
   const cfCache = getDefaultCache();
   if (cfCache) {
     try {
       const cachedRes = await cfCache.match(CACHE_KEY_URL);
       if (cachedRes) {
         const cachedData = (await cachedRes.json()) as WeatherData;
-        memoryCache = { data: cachedData, expiresAt: now + CACHE_TTL_MS };
-        return cachedData;
+        if (cachedData.source !== 'unavailable') {
+          memoryCache = { data: cachedData, expiresAt: now + CACHE_TTL_MS };
+          return cachedData;
+        }
       }
     } catch {
       // Ignore cache read error
     }
   }
 
-  // 3. Open-Meteo Summit + Base live fetch
   try {
     const [summitRes, baseRes] = await Promise.all([
       fetch(OPEN_METEO_SUMMIT_URL, { signal: AbortSignal.timeout(3200) }),
@@ -286,7 +299,6 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
     // Fall through to Yr.no
   }
 
-  // 4. Yr.no fallback
   try {
     const res = await fetch(YR_NO_URL, {
       method: 'GET',
@@ -313,5 +325,5 @@ export async function getPalandokenWeather(): Promise<WeatherData> {
     return memoryCache.data;
   }
 
-  return buildFallbackWeather();
+  return buildUnavailableWeather();
 }

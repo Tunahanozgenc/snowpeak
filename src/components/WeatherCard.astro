@@ -13,6 +13,7 @@ const { weather, lang } = Astro.props;
 const dict = t(lang);
 
 const isCaution = weather.pisteStatus === 'caution';
+const isUnknown = weather.pisteStatus === 'unknown';
 const symbolLower = weather.symbolCode.toLowerCase();
 const weatherIcon = symbolLower.includes('snow')
   ? 'snowflake'
@@ -21,10 +22,17 @@ const weatherIcon = symbolLower.includes('snow')
     : 'cloud';
 
 const updatedFormatted = formatDateTime(weather.updatedAt, lang);
+const checkingLabel = {
+  tr: 'Canlı veri bekleniyor',
+  en: 'Awaiting live feed',
+  ru: 'Ожидание данных',
+  ar: 'بانتظار البيانات الحية',
+}[lang];
 ---
 
 <aside
   aria-label={dict.weatherTitle}
+  data-sp-snow-roof="inset"
   class="sp-glass-card sp-bento-card h-full rounded-2xl border border-[var(--color-border)]/70 p-5 sm:p-6 flex flex-col justify-between gap-5"
 >
   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -35,10 +43,10 @@ const updatedFormatted = formatDateTime(weather.updatedAt, lang);
       <span class="font-display">{dict.weatherTitle}</span>
     </div>
     <StatusBadge
-      tone={isCaution ? 'warning' : 'success'}
-      icon={isCaution ? 'alert' : 'check'}
-      label={isCaution ? dict.weatherPisteCaution : dict.weatherPisteOpen}
-      pulse={!isCaution}
+      tone={isUnknown ? 'neutral' : isCaution ? 'warning' : 'success'}
+      icon={isUnknown ? 'clock' : isCaution ? 'alert' : 'check'}
+      label={isUnknown ? checkingLabel : isCaution ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+      pulse={!isCaution && !isUnknown}
     />
   </div>
 
@@ -48,7 +56,7 @@ const updatedFormatted = formatDateTime(weather.updatedAt, lang);
       <div class="flex items-center gap-2">
         <Icon name="snowflake" size={18} class="text-[var(--color-accent)] shrink-0" />
         <span class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-text)]">
-          {formatNumber(weather.tempC, lang)}°C
+          {weather.tempC !== null ? `${formatNumber(weather.tempC, lang)}°C` : '—'}
         </span>
       </div>
     </div>
@@ -58,7 +66,13 @@ const updatedFormatted = formatDateTime(weather.updatedAt, lang);
       <div class="flex items-center gap-2">
         <Icon name="wind" size={18} class="text-[var(--color-accent)] shrink-0" />
         <span class="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text)]">
-          {formatNumber(weather.windKmh, lang)} <span class="text-xs font-medium text-[var(--color-muted)]">km/h</span>
+          {weather.windKmh !== null ? (
+            <>
+              {formatNumber(weather.windKmh, lang)} <span class="text-xs font-medium text-[var(--color-muted)]">km/h</span>
+            </>
+          ) : (
+            '—'
+          )}
         </span>
       </div>
     </div>
@@ -71,8 +85,8 @@ const updatedFormatted = formatDateTime(weather.updatedAt, lang);
         <span>{dict.weatherUpdatedLabel}: {updatedFormatted}</span>
       </div>
     )}
-    {weather.source === 'fallback' && (
-      <p class="text-[var(--color-warning)]">{dict.weatherFallbackNotice}</p>
+    {weather.source === 'unavailable' && (
+      <p class="text-[var(--color-warning)]">{checkingLabel}</p>
     )}
   </div>
 </aside>

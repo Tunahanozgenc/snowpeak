@@ -62,6 +62,9 @@ const year = new Date().getFullYear();
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
       <div class="flex flex-wrap items-center gap-4">
         <p>© {year} {shopName}</p>
+        <a href={`/${lang}/egitmenler`} class="hover:text-[#38BDF8] sp-transition">
+          {dict.navInstructors}
+        </a>
         <a href={`/${lang}/gizlilik`} class="hover:text-[#38BDF8] sp-transition">
           {dict.navPrivacy}
         </a>

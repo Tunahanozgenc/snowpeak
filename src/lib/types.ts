@@ -10,7 +10,23 @@ export interface ShopFeatures {
   show_prices: boolean;
 }
 
-export type PisteStatusCode = 'open' | 'windy' | 'maintenance' | 'night';
+export type PisteStatusCode = 'open' | 'windy' | 'maintenance' | 'night' | 'unknown';
+
+export interface ShopReviewItem {
+  id: string;
+  author: string;
+  origin?: string;
+  rating: number;
+  quote: string;
+  date?: string;
+}
+
+export interface AnnouncementMessageItem extends Record<string, string | undefined> {
+  tr: string;
+  en?: string;
+  ru?: string;
+  ar?: string;
+}
 
 export interface ShopThemeConfig {
   bg?: string;
@@ -27,9 +43,14 @@ export interface ShopThemeConfig {
   heroImageUrl?: string;
   atelierImageUrl?: string;
   announcementEnabled?: boolean;
+  announcementBadge?: string;
   announcementText?: string;
+  announcementMessages?: AnnouncementMessageItem[];
+  announcementLink?: string;
   outOfStockSizes?: string[];
   pisteStatuses?: Record<string, PisteStatusCode>;
+  pisteStatusesUpdatedAt?: string;
+  realReviews?: ShopReviewItem[];
 }
 
 export interface HotelDeliveryInfo {
@@ -229,20 +250,20 @@ export interface WeatherForecastDay {
 }
 
 export interface WeatherData {
-  tempC: number;
-  summitTempC?: number;
-  baseTempC?: number;
-  snowDepthCm?: number;
+  tempC: number | null;
+  summitTempC: number | null;
+  baseTempC: number | null;
+  snowDepthCm: number | null;
   manualSnowDepthCm?: number | null;
-  freshSnow24hCm?: number;
-  windKmh: number;
-  visibilityKm?: number;
+  freshSnow24hCm: number | null;
+  windKmh: number | null;
+  visibilityKm: number | null;
   symbolCode: string;
   weatherCode?: number;
-  pisteStatus: 'open' | 'caution';
+  pisteStatus: 'open' | 'caution' | 'unknown';
   forecast3d?: WeatherForecastDay[];
   forecast5d?: WeatherForecastDay[];
   ejderLiveUrl?: string;
   updatedAt: string;
-  source: 'open-meteo' | 'yr.no' | 'fallback';
+  source: 'open-meteo' | 'yr.no' | 'unavailable';
 }

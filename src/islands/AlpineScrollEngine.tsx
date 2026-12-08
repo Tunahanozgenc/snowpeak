@@ -35,9 +35,23 @@ export default function AlpineScrollEngine() {
               }
             }
           },
-          { threshold: 0.12 }
+          { threshold: 0.04, rootMargin: '0px 0px 80px 0px' }
         );
-        for (const el of revealEls) observer.observe(el);
+        for (const el of revealEls) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 1.15) {
+            el.classList.add('is-visible');
+          } else {
+            observer.observe(el);
+          }
+        }
+        window.setTimeout(() => {
+          for (const el of revealEls) {
+            if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < window.innerHeight * 1.35) {
+              el.classList.add('is-visible');
+            }
+          }
+        }, 900);
       } else {
         for (const el of revealEls) el.classList.add('is-visible');
       }

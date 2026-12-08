@@ -72,14 +72,18 @@ const passClientConfig = {
           <h1 class="font-display text-2xl font-extrabold text-[#F4F6FA]">{shop.name}</h1>
           <p class="text-xs text-slate-400">{dict.brandTagline}</p>
 
-          {weather && (
+          {weather && weather.tempC !== null && (
             <div class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#06080D] px-3.5 py-1.5 font-mono text-xs text-[#F4F6FA]">
               <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
               <span>{formatNumber(weather.tempC, lang)}°C</span>
-              <span class="text-slate-600">·</span>
-              <span class="text-[#38BDF8]">
-                {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
-              </span>
+              {weather.pisteStatus !== 'unknown' && (
+                <>
+                  <span class="text-slate-600">·</span>
+                  <span class="text-[#38BDF8]">
+                    {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+                  </span>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -231,6 +235,7 @@ const passClientConfig = {
       lang={lang}
       weather={weather}
       pisteStatuses={shop.theme_config.pisteStatuses}
+      pisteStatusesUpdatedAt={shop.theme_config.pisteStatusesUpdatedAt}
     />
   </div>
 

@@ -84,9 +84,9 @@ const title =
     client:only="preact"
     lang={lang}
     shopName={shop.name}
-    tempC={weather ? Math.round(weather.tempC) : -14}
-    windSpeedMs={weather ? Number((weather.windKmh / 3.6).toFixed(1)) : 6.4}
-    powderCm={185}
+    tempC={weather && weather.tempC !== null ? Math.round(weather.tempC) : 0}
+    windSpeedMs={weather && weather.windKmh !== null ? Number((weather.windKmh / 3.6).toFixed(1)) : 0}
+    powderCm={weather && weather.snowDepthCm !== null ? weather.snowDepthCm : 0}
     bookingHref={shop.features.wizard ? `/${lang}/paket` : `/${lang}/urunler`}
     catalogHref={`/${lang}/urunler`}
     productSpec={productSpec}

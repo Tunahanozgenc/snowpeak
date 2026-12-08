@@ -2,7 +2,7 @@
 import '../styles/base.css';
 import { ClientRouter } from 'astro:transitions';
 import type { CampaignRecord, Lang, ShopPublic } from '../lib/types';
-import { getDir, getHreflangLinks, sanitizeText } from '../lib/i18n';
+import { getDir, getHreflangLinks, pickLocalized, sanitizeText } from '../lib/i18n';
 import { buildThemeCssVars } from '../lib/tenant';
 import { getPublicEnv } from '../lib/env';
 import { buildSportsActivityLocationLd } from '../lib/seo';
@@ -107,24 +107,57 @@ const extraJsonLds = !noindex && jsonLd
   <body class="min-h-dvh flex flex-col bg-[#06080D] text-[#F4F6FA] antialiased">
     {!noindex && <div class="sp-scroll-progress" data-sp-scroll-progress aria-hidden="true" />}
     {!noindex && <SnowPhysicsLayer client:only="preact" transition:persist="snow-physics" />}
-    {!noindex && tc?.announcementEnabled && tc?.announcementText && (
-      <div class="w-full border-b border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-md py-2">
+    {!noindex && tc?.announcementEnabled && (() => {
+      const badge = tc?.announcementBadge ? sanitizeText(tc.announcementBadge) : '';
+      const rawMessages = Array.isArray(tc?.announcementMessages) && tc.announcementMessages.length > 0
+        ? tc.announcementMessages.map((m) => pickLocalized(m, lang)).filter(Boolean)
+        : tc?.announcementText
+          ? [sanitizeText(tc.announcementText)]
+          : [];
+      if (rawMessages.length === 0) return null;
+      const rawLink = tc?.announcementLink?.trim() ?? '';
+      const safeLink = rawLink.startsWith('/')
+        ? rawLink.startsWith(`/${lang}/`) || rawLink === `/${lang}`
+          ? rawLink
+          : `/${lang}${rawLink}`
+        : rawLink.startsWith('https://')
+          ? rawLink
+          : null;
+      const ribbonContent = (
         <div class="sp-marquee-viewport">
           <div class="sp-marquee-track font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#F4F6FA]">
             {[0, 1].map((groupIdx) => (
               <div class="sp-marquee-group" aria-hidden={groupIdx > 0 ? 'true' : undefined}>
-                {[0, 1, 2, 3].map(() => (
-                  <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
-                    <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse shrink-0" />
-                    <span>{sanitizeText(tc.announcementText)}</span>
-                  </span>
-                ))}
+                {[0, 1, 2, 3].map(() =>
+                  rawMessages.map((msg) => (
+                    <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
+                      <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-pulse shrink-0" />
+                      {badge && (
+                        <span class="rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-2 py-0.5 text-[10px] font-bold text-[#38BDF8]">
+                          {badge}
+                        </span>
+                      )}
+                      <span>{msg}</span>
+                    </span>
+                  ))
+                )}
               </div>
             ))}
           </div>
         </div>
-      </div>
-    )}
+      );
+      return (
+        <div class="w-full border-b border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-md py-2">
+          {safeLink ? (
+            <a href={safeLink} class="block hover:opacity-90 sp-transition">
+              {ribbonContent}
+            </a>
+          ) : (
+            ribbonContent
+          )}
+        </div>
+      );
+    })()}
     {campaigns.length > 0 && <AnnouncementBar campaigns={campaigns} lang={lang} />}
     <Header
       shop={shop}

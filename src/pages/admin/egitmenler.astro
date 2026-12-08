@@ -1,0 +1,32 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import InstructorsPanel from '../../islands/admin/InstructorsPanel.tsx';
+import { requireAdminSession } from '../../lib/auth.ts';
+
+const shop = Astro.locals.shop;
+if (!shop) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const auth = await requireAdminSession(Astro.request, shop.id);
+if (!auth.session) {
+  return Astro.redirect('/admin', 302);
+}
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+for (const c of auth.session.setCookies) {
+  Astro.response.headers.append('Set-Cookie', c);
+}
+---
+
+<AdminLayout
+  title={`Eğitmenler — ${shop.name}`}
+  pageTitle="Kayak & Snowboard Eğitmenleri"
+  shop={shop}
+  activeTab="instructors"
+  role={auth.session.role}
+>
+  <InstructorsPanel client:load role={auth.session.role} />
+</AdminLayout>
