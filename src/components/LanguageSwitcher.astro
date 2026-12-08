@@ -1,0 +1,48 @@
+---
+import type { Lang } from '../lib/types';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  arabicEnabled: boolean;
+  pathname: string;
+  search?: string;
+}
+
+const { lang, arabicEnabled, pathname, search = '' } = Astro.props;
+
+const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+const stripped = normalizedPath.replace(/^\/(?:tr|en|ar)(?=\/|$)/, '') || '/';
+const suffix = stripped === '/' ? '/' : stripped;
+
+const options: Array<{ code: Lang; label: string; ariaLabel: string }> = [
+  { code: 'tr', label: 'TR', ariaLabel: 'Türkçe' },
+  { code: 'en', label: 'EN', ariaLabel: 'English' },
+  ...(arabicEnabled ? [{ code: 'ar' as const, label: 'AR', ariaLabel: 'العربية' }] : []),
+];
+---
+
+<nav aria-label="Language" class="inline-flex items-center gap-0.5 sm:gap-1 rounded-xl bg-[var(--color-surface-low)] p-0.5 sm:p-1 border border-[var(--color-border)]/60 shrink-0">
+  <span class="ps-2 pe-1 text-[var(--color-muted)] hidden sm:inline-flex items-center" aria-hidden="true">
+    <Icon name="globe" size={15} />
+  </span>
+  {options.map((opt) => {
+    const active = opt.code === lang;
+    const href = `/${opt.code}${suffix}${search}`;
+    return (
+      <a
+        href={href}
+        hreflang={opt.code}
+        aria-label={opt.ariaLabel}
+        aria-current={active ? 'true' : undefined}
+        class={`inline-flex items-center justify-center rounded-lg px-2 sm:px-2.5 min-h-11 min-w-11 text-xs font-bold sp-transition ${
+          active
+            ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)]'
+            : 'text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]'
+        }`}
+      >
+        {opt.label}
+      </a>
+    );
+  })}
+</nav>

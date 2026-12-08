@@ -1,0 +1,272 @@
+import type { APIRoute } from 'astro';
+import { z } from 'zod';
+import { signLeadToken } from '../../lib/auth';
+import { maskPriceForShop, requireApiFeature } from '../../lib/flags';
+import { parseLang, pickLocalized } from '../../lib/i18n';
+import { calculateRentalTotal, isWithinValidityWindow } from '../../lib/pricing';
+import { checkRateLimit, getClientIp } from '../../lib/rate-limit';
+import { getServiceClient, SupabaseError } from '../../lib/supabase';
+import { verifyTurnstileToken } from '../../lib/turnstile';
+import type {
+  CampaignRecord,
+  CouponRecord,
+  Lang,
+  LeadRentalRecord,
+  LeadSelectedItem,
+  LeadSelectedItemsPayload,
+  MemberRecord,
+  ProductRecord,
+  ProductVariantRecord,
+} from '../../lib/types';
+import { leadInputSchema } from '../../lib/validation';
+import { buildWhatsAppBookingUrl } from '../../lib/whatsapp';
+
+function jsonResponse(body: Record<string, unknown>, status: number, extraHeaders?: Record<string, string>): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...extraHeaders,
+    },
+  });
+}
+
+function inferLangFromRequest(request: Request): Lang {
+  const referer = request.headers.get('referer');
+  if (referer) {
+    try {
+      const seg = new URL(referer).pathname.split('/').filter(Boolean)[0];
+      const parsed = parseLang(seg);
+      if (parsed) return parsed;
+    } catch {
+      // Ignore malformed referer
+    }
+  }
+  return 'tr';
+}
+
+export const POST: APIRoute = async ({ request, locals }) => {
+  const shop = locals.shop;
+  if (!shop) {
+    return jsonResponse({ error: 'shop_not_found' }, 404);
+  }
+
+  const featureBlocked = requireApiFeature(shop, 'wizard');
+  if (featureBlocked) return featureBlocked;
+
+  const ip = getClientIp(request);
+  const rate = checkRateLimit(`leads:${shop.id}:${ip}`, 10, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    const retryAfter = Math.max(1, Math.ceil((rate.resetAt - Date.now()) / 1000));
+    return jsonResponse(
+      { error: 'rate_limited' },
+      429,
+      { 'Retry-After': String(retryAfter) }
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return jsonResponse({ error: 'invalid_json' }, 400);
+  }
+
+  const parsed = leadInputSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return jsonResponse(
+      {
+        error: 'validation_error',
+        details: z.flattenError(parsed.error),
+      },
+      400
+    );
+  }
+
+  const input = parsed.data;
+  const turnstile = await verifyTurnstileToken(input.turnstileToken, ip);
+  if (!turnstile.ok) {
+    return jsonResponse({ error: 'turnstile_failed' }, 403);
+  }
+
+  try {
+    const service = getServiceClient();
+
+    const productIds = Array.from(new Set(input.items.map((item) => item.productId)));
+    const products = await service.select<ProductRecord>('products', {
+      eq: { shop_id: shop.id, is_available: true },
+      in: { id: productIds },
+    });
+    const productMap = new Map(products.map((p) => [p.id, p]));
+
+    for (const item of input.items) {
+      if (!productMap.has(item.productId)) {
+        return jsonResponse({ error: 'invalid_product' }, 400);
+      }
+    }
+
+    const variantIds = Array.from(
+      new Set(input.items.map((item) => item.variantId).filter((v): v is string => Boolean(v)))
+    );
+    const variantMap = new Map<string, ProductVariantRecord>();
+    if (variantIds.length > 0) {
+      const variants = await service.select<ProductVariantRecord>('product_variants', {
+        eq: { shop_id: shop.id },
+        in: { id: variantIds },
+      });
+      for (const variant of variants) {
+        variantMap.set(variant.id, variant);
+      }
+
+      const requestedQtyByVariant = new Map<string, number>();
+      for (const item of input.items) {
+        if (item.variantId) {
+          const v = variantMap.get(item.variantId);
+          if (!v || v.product_id !== item.productId) {
+            return jsonResponse({ error: 'invalid_variant' }, 400);
+          }
+          const nextQty = (requestedQtyByVariant.get(item.variantId) ?? 0) + item.quantity;
+          requestedQtyByVariant.set(item.variantId, nextQty);
+        }
+      }
+
+      for (const [variantId, totalRequestedQty] of requestedQtyByVariant) {
+        const v = variantMap.get(variantId);
+        if (!v || v.stock_count < totalRequestedQty) {
+          return jsonResponse({ error: 'invalid_variant' }, 400);
+        }
+      }
+    }
+
+    const existingMember = await service.selectSingle<MemberRecord>('members', {
+      columns: 'id,is_student',
+      eq: { shop_id: shop.id, phone: input.customerPhone },
+    });
+
+    const isEligibleForMembersOnly =
+      input.isStudent || Boolean(existingMember);
+
+    const upsertedMembers = await service.upsert<MemberRecord>(
+      'members',
+      {
+        shop_id: shop.id,
+        full_name: input.customerName,
+        phone: input.customerPhone,
+        is_student: input.isStudent || Boolean(existingMember?.is_student),
+        marketing_consent: input.marketingConsent,
+        kvkk_consent_at: new Date().toISOString(),
+      },
+      { onConflict: 'shop_id,phone' }
+    );
+    const member = upsertedMembers[0];
+
+    const campaigns = await service.select<CampaignRecord>('campaigns', {
+      eq: { shop_id: shop.id, is_active: true },
+    });
+    let campaignDiscountPercent = 0;
+    for (const campaign of campaigns) {
+      if (!isWithinValidityWindow(campaign.valid_until)) continue;
+      if (campaign.is_members_only && !isEligibleForMembersOnly) continue;
+      if (campaign.discount_percent > campaignDiscountPercent) {
+        campaignDiscountPercent = campaign.discount_percent;
+      }
+    }
+
+    let couponDiscountPercent = 0;
+    let appliedCouponCode: string | null = null;
+    if (input.couponCode) {
+      const coupon = await service.selectSingle<CouponRecord>('coupons', {
+        eq: { shop_id: shop.id, code: input.couponCode, status: 'active' },
+      });
+      if (!coupon || !isWithinValidityWindow(coupon.valid_until)) {
+        return jsonResponse({ error: 'invalid_coupon' }, 400);
+      }
+      couponDiscountPercent = coupon.discount_percent;
+      appliedCouponCode = coupon.code;
+    }
+
+    const resolvedItems: LeadSelectedItem[] = input.items.map((item) => {
+      const product = productMap.get(item.productId)!;
+      const variant = item.variantId ? variantMap.get(item.variantId) : undefined;
+      return {
+        productId: product.id,
+        variantId: variant?.id ?? null,
+        title: product.title,
+        size: variant?.size_label ?? null,
+        quantity: item.quantity,
+        unitPriceDaily: Number(product.price_daily),
+      };
+    });
+
+    const pricing = calculateRentalTotal({
+      items: resolvedItems.map((i) => ({
+        productId: i.productId,
+        quantity: i.quantity,
+        unitPriceDaily: i.unitPriceDaily,
+      })),
+      days: input.days,
+      campaignDiscountPercent,
+      couponDiscountPercent,
+    });
+
+    const selectedItemsPayload: LeadSelectedItemsPayload = {
+      items: resolvedItems,
+      discountPercent: pricing.discountPercent,
+      appliedDiscountSource: pricing.appliedDiscountSource,
+      couponCode: appliedCouponCode,
+    };
+
+    const insertedLeads = await service.insert<LeadRentalRecord>('leads_rentals', {
+      shop_id: shop.id,
+      member_id: member?.id ?? null,
+      customer_name: input.customerName,
+      customer_phone: input.customerPhone,
+      selected_items: selectedItemsPayload,
+      days: input.days,
+      estimated_total: pricing.finalTotal,
+      measurements: input.measurements ?? null,
+      ref_source: locals.refSource ?? null,
+      status: 'pending',
+    });
+
+    const createdLead = insertedLeads[0];
+    if (!createdLead) {
+      return jsonResponse({ error: 'lead_creation_failed' }, 500);
+    }
+
+    const token = await signLeadToken(createdLead.id, shop.id);
+    const estimatedTotal = maskPriceForShop(shop, pricing.finalTotal);
+    const lang = inferLangFromRequest(request);
+
+    const whatsappUrl = buildWhatsAppBookingUrl({
+      shopWhatsapp: shop.whatsapp_number,
+      shopName: shop.name,
+      lang,
+      leadId: createdLead.id,
+      customerName: input.customerName,
+      items: resolvedItems.map((item) => ({
+        title: pickLocalized(item.title, lang),
+        size: item.size ?? undefined,
+        quantity: item.quantity,
+      })),
+      days: input.days,
+      estimatedTotal,
+      measurements: input.measurements ?? null,
+      refSource: locals.refSource ?? null,
+    });
+
+    return jsonResponse(
+      {
+        id: createdLead.id,
+        token,
+        estimatedTotal,
+        whatsappUrl,
+      },
+      201
+    );
+  } catch (err) {
+    const status = err instanceof SupabaseError ? 502 : 500;
+    console.error('[api/leads] Lead creation failed', { status });
+    return jsonResponse({ error: 'internal_error' }, status);
+  }
+};

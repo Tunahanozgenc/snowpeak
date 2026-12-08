@@ -1,0 +1,54 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import CouponsPanel from '../../islands/admin/CouponsPanel.tsx';
+import { requireAdminSession } from '../../lib/auth.ts';
+import { getUserClient } from '../../lib/supabase.ts';
+import type { CouponRecord } from '../../lib/types.ts';
+
+const shop = Astro.locals.shop;
+if (!shop) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const auth = await requireAdminSession(Astro.request, shop.id, {
+  allowedRoles: ['owner', 'staff'],
+});
+if (!auth.session) {
+  return Astro.redirect('/admin', 302);
+}
+
+for (const cookie of auth.session.setCookies) {
+  Astro.response.headers.append('Set-Cookie', cookie);
+}
+
+let coupons: CouponRecord[] = [];
+let loadError = false;
+try {
+  const userClient = getUserClient(auth.session.accessToken);
+  coupons = await userClient.select<CouponRecord>('coupons', {
+    eq: { shop_id: shop.id },
+    order: 'created_at.desc',
+    limit: 200,
+  });
+} catch {
+  loadError = true;
+}
+---
+
+<AdminLayout
+  title={`Kuponlar — ${shop.name}`}
+  pageTitle="Kuponlar"
+  shop={shop}
+  activeTab="coupons"
+  role={auth.session.role}
+>
+  {
+    loadError ? (
+      <div class="rounded-[var(--radius-lg)] border border-[var(--color-danger)]/40 bg-[var(--color-error-container)]/40 p-4 text-start text-sm text-[var(--color-on-error-container)]">
+        Kuponlar yüklenirken bir sorun oluştu.
+      </div>
+    ) : (
+      <CouponsPanel client:load initialCoupons={coupons} />
+    )
+  }
+</AdminLayout>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ürünler &amp; Stok — SnowPeak Palandöken Admin</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed-variant": "#004d66",
+            "on-error-container": "#ffdad6",
+            "surface": "#0f1419",
+            "on-primary-fixed-variant": "#783200",
+            "primary-fixed-dim": "#ffb690",
+            "surface-container-high": "#252a30",
+            "on-error": "#690005",
+            "surface-tint": "#ffb690",
+            "outline": "#899298",
+            "tertiary": "#ffdfba",
+            "surface-container-lowest": "#0a0f14",
+            "surface-container-highest": "#30353b",
+            "on-secondary-fixed": "#001e2b",
+            "surface-container": "#1b2025",
+            "secondary-container": "#00799e",
+            "on-tertiary-container": "#754b00",
+            "on-secondary-container": "#e9f6ff",
+            "background": "#0f1419",
+            "secondary": "#7bd1fa",
+            "on-surface": "#dee3ea",
+            "tertiary-fixed-dim": "#fcba5e",
+            "on-secondary": "#003547",
+            "primary": "#ffdece",
+            "on-primary-fixed": "#341100",
+            "tertiary-fixed": "#ffddb5",
+            "secondary-fixed": "#c0e8ff",
+            "inverse-on-surface": "#2c3136",
+            "primary-fixed": "#ffdbca",
+            "outline-variant": "#3f484e",
+            "surface-variant": "#30353b",
+            "primary-container": "#ffb995",
+            "on-tertiary-fixed-variant": "#633f00",
+            "on-primary-container": "#8d3b00",
+            "error-container": "#93000a",
+            "on-surface-variant": "#bec8ce",
+            "tertiary-container": "#febc60",
+            "error": "#ffb4ab",
+            "surface-bright": "#353a3f",
+            "on-tertiary-fixed": "#2a1800",
+            "inverse-surface": "#dee3ea",
+            "surface-container-low": "#171c21",
+            "on-tertiary": "#452b00",
+            "inverse-primary": "#9d4300",
+            "surface-dim": "#0f1419",
+            "on-background": "#dee3ea",
+            "secondary-fixed-dim": "#7bd1fa",
+            "on-primary": "#552100"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Plus Jakarta Sans"],
+            "display": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- Top App Bar (No border-b per Shell Border Ban, separated via tonal shift & subtle shadow) -->
+<header class="sticky top-0 z-50 bg-surface-container-low/95 backdrop-blur-md shadow-sm px-4 py-3 flex items-center justify-between w-full">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="ac_unit">ac_unit</span>
+</div>
+<div class="flex flex-col">
+<h1 class="font-headline text-lg font-extrabold tracking-tight text-on-surface leading-tight">Ürünler &amp; Stok</h1>
+<span class="font-body text-xs font-medium text-on-surface-variant">SnowPeak Palandöken</span>
+</div>
+</div>
+<button aria-label="Çıkış" class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1.5 transition-transform duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="logout">logout</span>
+<span class="font-label text-xs font-semibold hidden sm:inline">Çıkış</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-28 flex flex-col gap-5">
+<!-- Global Price Visibility Card -->
+<section aria-label="Genel Fiyat Ayarı" class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 flex items-center justify-between gap-4">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-container/25 text-secondary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-xl" data-icon="visibility">visibility</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-headline text-sm font-bold text-on-surface">Fiyatları Sitede Göster</span>
+<p class="font-body text-xs text-secondary font-medium" id="global-price-helper">Aktif — Müşteriler fiyatları görebilir</p>
+</div>
+</div>
+<!-- 44x44px Touch Target Toggle -->
+<button aria-checked="true" aria-label="Fiyatları Sitede Göster" class="min-w-[44px] min-h-[44px] flex items-center justify-end shrink-0 focus:outline-none" id="global-price-toggle" role="switch" type="button">
+<span class="w-12 h-7 rounded-full bg-secondary p-1 flex items-center justify-end transition-colors duration-200" id="global-toggle-track">
+<span class="w-5 h-5 rounded-full bg-on-secondary shadow-sm transition-transform duration-200" id="global-toggle-thumb"></span>
+</span>
+</button>
+</section>
+<!-- Section Header -->
+<div class="flex items-center justify-between px-1">
+<h2 class="font-headline text-base font-bold text-on-surface tracking-tight">Ekipman Envanteri</h2>
+<span class="font-label text-xs font-medium text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded-full">3 Kategori</span>
+</div>
+<!-- Equipment Inventory Cards -->
+<div class="flex flex-col gap-4">
+<!-- Card 1: Kayak Seti -->
+<article class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 flex flex-col gap-4" data-product="kayak">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="downhill_skiing">downhill_skiing</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline text-base font-bold text-on-surface leading-snug">Kayak Seti</h3>
+<button class="inline-flex items-center gap-1.5 bg-surface-container-high hover:bg-surface-container-highest text-secondary px-2.5 py-1 rounded-full text-xs font-semibold w-fit transition-colors active:scale-95" onclick="editPrice(this)" type="button">
+<span class="price-value">950</span>
+<span>TL/gün</span>
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+<!-- Availability Toggle + Status Badge -->
+<div class="flex items-center gap-2">
+<span class="status-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-container/30 text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+<span class="status-text">Müsait</span>
+</span>
+<button aria-checked="true" aria-label="Kayak Seti Müsaitlik" class="min-w-[44px] min-h-[44px] flex items-center justify-end shrink-0" onclick="toggleAvailability(this)" role="switch" type="button">
+<span class="toggle-track w-11 h-6 rounded-full bg-secondary p-0.5 flex items-center justify-end transition-colors duration-200">
+<span class="w-5 h-5 rounded-full bg-on-secondary shadow-sm"></span>
+</span>
+</button>
+</div>
+</div>
+<!-- Variant Stock Steppers -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-outline-variant/30">
+<!-- Variant 1 -->
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label text-xs font-medium text-on-surface-variant">Boyut</span>
+<span class="font-headline text-sm font-bold text-on-surface">160cm</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="160cm stok azalt" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="remove">remove</span>
+</button>
+<span class="stock-count w-8 text-center font-headline text-base font-bold text-on-surface tabular-nums">6</span>
+<button aria-label="160cm stok artır" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-secondary flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<!-- Variant 2 -->
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label text-xs font-medium text-on-surface-variant">Boyut</span>
+<span class="font-headline text-sm font-bold text-on-surface">170cm</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="170cm stok azalt" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="remove">remove</span>
+</button>
+<span class="stock-count w-8 text-center font-headline text-base font-bold text-on-surface tabular-nums">6</span>
+<button aria-label="170cm stok artır" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-secondary flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2: Snowboard Seti -->
+<article class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 flex flex-col gap-4" data-product="snowboard">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="snowboarding">snowboarding</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline text-base font-bold text-on-surface leading-snug">Snowboard Seti</h3>
+<button class="inline-flex items-center gap-1.5 bg-surface-container-high hover:bg-surface-container-highest text-secondary px-2.5 py-1 rounded-full text-xs font-semibold w-fit transition-colors active:scale-95" onclick="editPrice(this)" type="button">
+<span class="price-value">900</span>
+<span>TL/gün</span>
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="status-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-container/30 text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+<span class="status-text">Müsait</span>
+</span>
+<button aria-checked="true" aria-label="Snowboard Seti Müsaitlik" class="min-w-[44px] min-h-[44px] flex items-center justify-end shrink-0" onclick="toggleAvailability(this)" role="switch" type="button">
+<span class="toggle-track w-11 h-6 rounded-full bg-secondary p-0.5 flex items-center justify-end transition-colors duration-200">
+<span class="w-5 h-5 rounded-full bg-on-secondary shadow-sm"></span>
+</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-outline-variant/30">
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label text-xs font-medium text-on-surface-variant">Boyut</span>
+<span class="font-headline text-sm font-bold text-on-surface">160cm</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="160cm stok azalt" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="remove">remove</span>
+</button>
+<span class="stock-count w-8 text-center font-headline text-base font-bold text-on-surface tabular-nums">6</span>
+<button aria-label="160cm stok artır" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-secondary flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label text-xs font-medium text-on-surface-variant">Boyut</span>
+<span class="font-headline text-sm font-bold text-on-surface">170cm</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="170cm stok azalt" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="remove">remove</span>
+</button>
+<span class="stock-count w-8 text-center font-headline text-base font-bold text-on-surface tabular-nums">6</span>
+<button aria-label="170cm stok artır" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-secondary flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 3: Kask -->
+<article class="bg-surface-container rounded-xl p-4 border border-outline-variant/40 flex flex-col gap-4" data-product="kask">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-2xl" data-icon="sports_motorsports">sports_motorsports</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline text-base font-bold text-on-surface leading-snug">Kask</h3>
+<button class="inline-flex items-center gap-1.5 bg-surface-container-high hover:bg-surface-container-highest text-secondary px-2.5 py-1 rounded-full text-xs font-semibold w-fit transition-colors active:scale-95" onclick="editPrice(this)" type="button">
+<span class="price-value">150</span>
+<span>TL/gün</span>
+<span class="material-symbols-outlined text-sm" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="status-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-container/30 text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle">check_circle</span>
+<span class="status-text">Müsait</span>
+</span>
+<button aria-checked="true" aria-label="Kask Müsaitlik" class="min-w-[44px] min-h-[44px] flex items-center justify-end shrink-0" onclick="toggleAvailability(this)" role="switch" type="button">
+<span class="toggle-track w-11 h-6 rounded-full bg-secondary p-0.5 flex items-center justify-end transition-colors duration-200">
+<span class="w-5 h-5 rounded-full bg-on-secondary shadow-sm"></span>
+</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-outline-variant/30">
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label text-xs font-medium text-on-surface-variant">Beden M</span>
+<span class="font-headline text-sm font-bold text-on-surface">(55-58cm)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="Beden M stok azalt" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="remove">remove</span>
+</button>
+<span class="stock-count w-8 text-center font-headline text-base font-bold text-on-surface tabular-nums">6</span>
+<button aria-label="Beden M stok artır" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-secondary flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-3 flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<span class="font-label text-xs font-medium text-on-surface-variant">Beden L</span>
+<span class="font-headline text-sm font-bold text-on-surface">(59-62cm)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="Beden L stok azalt" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, -1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="remove">remove</span>
+</button>
+<span class="stock-count w-8 text-center font-headline text-base font-bold text-on-surface tabular-nums">6</span>
+<button aria-label="Beden L stok artır" class="w-11 h-11 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-secondary flex items-center justify-center transition-transform active:scale-95" onclick="updateStock(this, 1)" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</article>
+</div>
+</main>
+<!-- Bottom Fixed 5-Tab Navigation Bar (No border-t per Shell Border Ban, separated via tonal shift & shadow) -->
+<nav aria-label="Alt Menü" class="fixed bottom-0 left-0 w-full z-50 bg-surface-container shadow-lg px-2 py-2 flex justify-around items-center">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="inbox">inbox</span>
+<span class="font-label text-[11px] font-medium mt-0.5">Talepler</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-xl px-3 py-1.5 min-h-[44px] min-w-[44px] transition-transform duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="inventory_2" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span class="font-label text-[11px] font-semibold mt-0.5">Ürünler</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="campaign">campaign</span>
+<span class="font-label text-[11px] font-medium mt-0.5">Kampanya</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="confirmation_number">confirmation_number</span>
+<span class="font-label text-[11px] font-medium mt-0.5">Kuponlar</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl px-2 py-1.5 min-h-[44px] min-w-[44px] transition-transform duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="font-label text-[11px] font-medium mt-0.5">Bildirim</span>
+</a>
+</nav>
+<script>
+    // Global Price Visibility Toggle
+    const globalToggle = document.getElementById('global-price-toggle');
+    const globalTrack = document.getElementById('global-toggle-track');
+    const globalHelper = document.getElementById('global-price-helper');
+
+    globalToggle.addEventListener('click', () => {
+      const isChecked = globalToggle.getAttribute('aria-checked') === 'true';
+      const nextState = !isChecked;
+      globalToggle.setAttribute('aria-checked', String(nextState));
+
+      if (nextState) {
+        globalTrack.classList.remove('bg-surface-container-highest', 'justify-start');
+        globalTrack.classList.add('bg-secondary', 'justify-end');
+        globalHelper.textContent = 'Aktif — Müşteriler fiyatları görebilir';
+        globalHelper.classList.remove('text-on-surface-variant');
+        globalHelper.classList.add('text-secondary');
+      } else {
+        globalTrack.classList.remove('bg-secondary', 'justify-end');
+        globalTrack.classList.add('bg-surface-container-highest', 'justify-start');
+        globalHelper.textContent = 'Kapalı — Fiyatlar sitede gizlendi';
+        globalHelper.classList.remove('text-secondary');
+        globalHelper.classList.add('text-on-surface-variant');
+      }
+    });
+
+    // Product Availability Toggle
+    function toggleAvailability(btn) {
+      const isChecked = btn.getAttribute('aria-checked') === 'true';
+      const nextState = !isChecked;
+      btn.setAttribute('aria-checked', String(nextState));
+
+      const track = btn.querySelector('.toggle-track');
+      const container = btn.parentElement;
+      const badge = container.querySelector('.status-badge');
+      const badgeIcon = badge.querySelector('.material-symbols-outlined');
+      const badgeText = badge.querySelector('.status-text');
+
+      if (nextState) {
+        track.classList.remove('bg-surface-container-highest', 'justify-start');
+        track.classList.add('bg-secondary', 'justify-end');
+        badge.classList.remove('bg-error-container/40', 'text-error');
+        badge.classList.add('bg-secondary-container/30', 'text-secondary');
+        badgeIcon.textContent = 'check_circle';
+        badgeText.textContent = 'Müsait';
+      } else {
+        track.classList.remove('bg-secondary', 'justify-end');
+        track.classList.add('bg-surface-container-highest', 'justify-start');
+        badge.classList.remove('bg-secondary-container/30', 'text-secondary');
+        badge.classList.add('bg-error-container/40', 'text-error');
+        badgeIcon.textContent = 'cancel';
+        badgeText.textContent = 'Kapalı';
+      }
+    }
+
+    // Stock Stepper
+    function updateStock(btn, delta) {
+      const countEl = btn.parentElement.querySelector('.stock-count');
+      let current = parseInt(countEl.textContent, 10) || 0;
+      const next = Math.max(0, current + delta);
+      countEl.textContent = next;
+    }
+
+    // Inline Price Edit
+    function editPrice(btn) {
+      const priceEl = btn.querySelector('.price-value');
+      const currentPrice = priceEl.textContent.trim();
+      const updated = prompt('Yeni günlük fiyat (TL):', currentPrice);
+      if (updated !== null && updated.trim() !== '' && !isNaN(Number(updated.trim()))) {
+        priceEl.textContent = Number(updated.trim());
+      }
+    }
+  </script>
+</body></html>

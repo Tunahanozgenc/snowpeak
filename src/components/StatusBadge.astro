@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  tone?: 'accent' | 'success' | 'warning' | 'danger' | 'neutral';
+  icon?: IconName;
+  label: string;
+  pulse?: boolean;
+  class?: string;
+}
+
+const {
+  tone = 'accent',
+  icon = 'check',
+  label,
+  pulse = false,
+  class: className = '',
+} = Astro.props;
+
+const toneClasses: Record<NonNullable<Props['tone']>, string> = {
+  accent: 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)] border-[var(--color-accent)]/30',
+  success: 'bg-[var(--color-success)]/15 text-[var(--color-success)] border-[var(--color-success)]/35',
+  warning: 'bg-[var(--color-warning)]/15 text-[var(--color-warning)] border-[var(--color-warning)]/35',
+  danger: 'bg-[var(--color-danger)]/15 text-[var(--color-danger)] border-[var(--color-danger)]/35',
+  neutral: 'bg-[var(--color-surface-highest)] text-[var(--color-text)] border-[var(--color-border)]',
+};
+---
+
+<span
+  class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold leading-none ${toneClasses[tone]} ${className}`}
+>
+  {pulse && (
+    <span
+      class="sp-status-dot h-2 w-2 rounded-full bg-current"
+      aria-hidden="true"
+    />
+  )}
+  <Icon name={icon} size={14} />
+  <span>{label}</span>
+</span>

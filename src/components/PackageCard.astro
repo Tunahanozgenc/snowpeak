@@ -1,0 +1,79 @@
+---
+import type { Lang, ProductRecord, ShopPublic } from '../lib/types';
+import { formatCurrencyTRY, pickLocalized, t } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  shop: ShopPublic;
+  lang: Lang;
+  featuredProduct?: ProductRecord | null;
+}
+
+const { shop, lang, featuredProduct } = Astro.props;
+const dict = t(lang);
+const showPrices = shop.features.show_prices;
+const wizardEnabled = shop.features.wizard;
+
+const title = featuredProduct
+  ? pickLocalized(featuredProduct.title, lang)
+  : lang === 'en'
+    ? 'Full Slope Rental Set'
+    : lang === 'ar'
+      ? 'طقم تزلج متكامل'
+      : 'Tam Takım Kayak / Snowboard Seti';
+
+const description = featuredProduct
+  ? pickLocalized(featuredProduct.description, lang)
+  : dict.heroSubtitle;
+
+const badgeLabel = lang === 'en'
+  ? 'Recommended Set'
+  : lang === 'ar'
+    ? 'الباقة المقترحة'
+    : 'Önerilen Paket';
+
+const targetHref = wizardEnabled
+  ? featuredProduct
+    ? `/${lang}/paket?product=${featuredProduct.id}`
+    : `/${lang}/paket`
+  : `/${lang}/urunler`;
+---
+
+<div class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+  <div class="flex flex-col gap-2.5">
+    <span class="inline-flex items-center gap-1.5 self-start rounded-lg bg-[var(--color-surface-elevated)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
+      <Icon name="package" size={14} />
+      <span>{badgeLabel}</span>
+    </span>
+    <h3 class="font-display text-2xl font-extrabold text-[var(--color-text)]">{title}</h3>
+    {description && (
+      <p class="text-sm text-[var(--color-muted)] leading-relaxed max-w-lg">{description}</p>
+    )}
+    {showPrices && (
+      <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
+    )}
+  </div>
+
+  <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 shrink-0">
+    {showPrices && featuredProduct ? (
+      <div class="text-start sm:text-end">
+        <span class="font-display text-2xl font-extrabold text-[var(--color-accent)]">
+          {formatCurrencyTRY(Number(featuredProduct.price_daily), lang)}
+        </span>
+        <span class="ms-1 text-xs text-[var(--color-muted)]">{dict.perDay}</span>
+      </div>
+    ) : !showPrices ? (
+      <span class="text-xs font-medium text-[var(--color-muted)] max-w-[12rem] sm:text-end">
+        {dict.priceOnRequest}
+      </span>
+    ) : null}
+
+    <a
+      href={targetHref}
+      class="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-cta)] px-5 font-display text-sm font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+    >
+      <span>{wizardEnabled ? dict.heroCta : dict.viewDetails}</span>
+      <Icon name="arrow-right" size={16} />
+    </a>
+  </div>
+</div>

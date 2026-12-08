@@ -1,0 +1,117 @@
+---
+import type { Lang, ShopPublic } from '../lib/types';
+import { sanitizeText, t } from '../lib/i18n';
+import Icon from './Icon.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  shop?: ShopPublic;
+  lang: Lang;
+  pathname: string;
+  search?: string;
+}
+
+const { shop, lang, pathname, search = '' } = Astro.props;
+const dict = t(lang);
+const shopName = shop ? sanitizeText(shop.name) || 'SnowPeak' : 'SnowPeak';
+const arabicEnabled = shop?.features.arabic ?? false;
+const wizardEnabled = shop?.features.wizard ?? false;
+const couponsEnabled = shop?.features.coupons ?? false;
+
+const rawLogo = shop?.logo_url?.trim() ?? '';
+const safeLogoUrl =
+  rawLogo.startsWith('https://') || rawLogo.startsWith('/') ? rawLogo : null;
+
+const navLinks = [
+  { href: `/${lang}/`, label: dict.navHome, show: true },
+  { href: `/${lang}/urunler`, label: dict.navCatalog, show: Boolean(shop) },
+  { href: `/${lang}/paket`, label: dict.navWizard, show: Boolean(shop && wizardEnabled) },
+  { href: `/${lang}/kupon`, label: dict.navCoupons, show: Boolean(shop && couponsEnabled) },
+].filter((l) => l.show);
+
+const isCurrent = (href: string) => {
+  if (href === `/${lang}/`) {
+    return pathname === `/${lang}` || pathname === `/${lang}/`;
+  }
+  return pathname.startsWith(href);
+};
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-[var(--color-border)]/60 bg-[var(--color-surface)]/95 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
+    <a
+      href={`/${lang}/`}
+      class="flex min-w-0 flex-1 sm:flex-initial items-center gap-2 sm:gap-2.5 min-h-11 rounded-xl pe-1 text-[var(--color-text)] hover:text-[var(--color-accent)] sp-transition"
+    >
+      <span class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)]/70 text-[var(--color-accent)] shrink-0 overflow-hidden">
+        {safeLogoUrl ? (
+          <img src={safeLogoUrl} alt={shopName} class="h-full w-full object-cover" loading="eager" />
+        ) : (
+          <Icon name="snowflake" size={18} />
+        )}
+      </span>
+      <span class="font-display text-sm sm:text-lg font-extrabold tracking-tight truncate">
+        {shopName}
+      </span>
+    </a>
+
+    <nav aria-label={dict.navHome} class="hidden md:flex items-center gap-1">
+      {navLinks.map((link) => {
+        const active = isCurrent(link.href);
+        return (
+          <a
+            href={link.href}
+            aria-current={active ? 'page' : undefined}
+            class={`inline-flex items-center min-h-11 rounded-xl px-4 text-sm font-medium sp-transition ${
+              active
+                ? 'bg-[var(--color-surface-elevated)] text-[var(--color-accent)] font-semibold'
+                : 'text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]'
+            }`}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <LanguageSwitcher
+        lang={lang}
+        arabicEnabled={arabicEnabled}
+        pathname={pathname}
+        search={search}
+      />
+
+      {navLinks.length > 1 && (
+        <details class="relative md:hidden">
+          <summary
+            aria-label={dict.navCatalog}
+            class="list-none cursor-pointer touch-target rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] sp-transition"
+          >
+            <Icon name="menu" size={20} />
+          </summary>
+          <div class="absolute end-0 mt-2 w-56 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-lg">
+            <nav class="flex flex-col gap-1">
+              {navLinks.map((link) => {
+                const active = isCurrent(link.href);
+                return (
+                  <a
+                    href={link.href}
+                    aria-current={active ? 'page' : undefined}
+                    class={`flex items-center min-h-11 rounded-xl px-3.5 text-sm font-medium sp-transition ${
+                      active
+                        ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)] font-semibold'
+                        : 'text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+</header>

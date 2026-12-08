@@ -1,0 +1,92 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import PushPanel from '../../islands/admin/PushPanel.tsx';
+import { requireAdminSession } from '../../lib/auth.ts';
+import { getServerEnv } from '../../lib/env.ts';
+import { isFeatureEnabled } from '../../lib/flags.ts';
+import { getServiceClient, hasServiceRoleKey } from '../../lib/supabase.ts';
+import type { PushDeviceType, PushSubscriptionRecord } from '../../lib/types.ts';
+
+const shop = Astro.locals.shop;
+if (!shop) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const auth = await requireAdminSession(Astro.request, shop.id, {
+  allowedRoles: ['owner', 'staff'],
+});
+if (!auth.session) {
+  return Astro.redirect('/admin', 302);
+}
+
+for (const cookie of auth.session.setCookies) {
+  Astro.response.headers.append('Set-Cookie', cookie);
+}
+
+const isOwner = auth.session.role === 'owner';
+const pushEnabled = isFeatureEnabled(shop, 'push');
+const byDevice: Record<PushDeviceType, number> = {
+  ios: 0,
+  android: 0,
+  desktop: 0,
+};
+let count = 0;
+
+if (!isOwner) {
+  Astro.response.status = 403;
+} else if (pushEnabled && hasServiceRoleKey()) {
+  try {
+    const service = getServiceClient();
+    const subs = await service.select<Pick<PushSubscriptionRecord, 'id' | 'device_type'>>(
+      'push_subscriptions',
+      {
+        columns: 'id,device_type',
+        eq: { shop_id: shop.id },
+      }
+    );
+    count = subs.length;
+    for (const sub of subs) {
+      if (sub.device_type in byDevice) {
+        byDevice[sub.device_type] += 1;
+      }
+    }
+  } catch {
+    // Keep safe zero fallback
+  }
+}
+
+const vapidConfigured = Boolean(
+  getServerEnv('VAPID_PUBLIC_KEY') &&
+    getServerEnv('VAPID_PRIVATE_KEY') &&
+    getServerEnv('VAPID_SUBJECT')
+);
+---
+
+<AdminLayout
+  title={`Bildirim — ${shop.name}`}
+  pageTitle="Bildirimler"
+  shop={shop}
+  activeTab="push"
+  role={auth.session.role}
+>
+  {
+    !isOwner ? (
+      <div class="rounded-[var(--radius-lg)] border border-[var(--color-warning)]/40 bg-[var(--color-surface)] p-6 text-start">
+        <h2 class="font-display text-base font-bold text-[var(--color-text)]">
+          Yetki Sınırlaması (Patron)
+        </h2>
+        <p class="mt-1 text-xs text-[var(--color-muted)]">
+          Push bildirim gönderimi yalnızca mağaza sahibi (owner) yetkisine açıktır.
+        </p>
+      </div>
+    ) : (
+      <PushPanel
+        client:load
+        pushEnabled={pushEnabled}
+        initialCount={count}
+        initialByDevice={byDevice}
+        vapidConfigured={vapidConfigured}
+      />
+    )
+  }
+</AdminLayout>

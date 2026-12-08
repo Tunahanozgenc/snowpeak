@@ -1,0 +1,63 @@
+---
+import Layout from '../../components/Layout.astro';
+import CouponForm from '../../islands/CouponForm';
+import type { CampaignRecord } from '../../lib/types';
+import { parseLang, t } from '../../lib/i18n';
+import { requirePageFeature } from '../../lib/flags';
+import { getPublicEnv } from '../../lib/env';
+import { getAnonClient } from '../../lib/supabase';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const couponsBlocked = requirePageFeature(shop, 'coupons');
+if (couponsBlocked) return couponsBlocked;
+
+const dict = t(lang);
+const anon = getAnonClient();
+
+let campaigns: CampaignRecord[] = [];
+try {
+  campaigns = await anon.select<CampaignRecord>('campaigns', {
+    eq: { shop_id: shop.id, is_active: true },
+  });
+} catch {
+  campaigns = [];
+}
+
+const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
+---
+
+<Layout
+  title={dict.couponPageTitle}
+  description={dict.couponPageSubtitle}
+  lang={lang}
+  shop={shop}
+  campaigns={campaigns}
+>
+  <div class="mx-auto w-full max-w-3xl px-4 py-6 sm:py-10 flex flex-col gap-6">
+    <div class="mx-auto w-full max-w-xl flex flex-col gap-2 text-center sm:text-start">
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
+        {dict.couponPageTitle}
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--color-muted)]">{dict.couponPageSubtitle}</p>
+    </div>
+
+    <CouponForm
+      client:load
+      lang={lang}
+      shopName={shop.name}
+      turnstileSiteKey={turnstileSiteKey}
+      wizardEnabled={shop.features.wizard}
+    />
+  </div>
+</Layout>

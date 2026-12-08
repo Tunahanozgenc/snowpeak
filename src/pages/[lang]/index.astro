@@ -1,0 +1,149 @@
+---
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import WeatherCard from '../../components/WeatherCard.astro';
+import CategoryGrid from '../../components/CategoryGrid.astro';
+import PackageCard from '../../components/PackageCard.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import MapSection from '../../components/MapSection.astro';
+import type { CampaignRecord, ProductRecord, WeatherData } from '../../lib/types';
+import { parseLang, t } from '../../lib/i18n';
+import { requirePageFeature } from '../../lib/flags';
+import { getAnonClient } from '../../lib/supabase';
+import { getPalandokenWeather } from '../../lib/weather';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const dict = t(lang);
+const anon = getAnonClient();
+
+let products: ProductRecord[] = [];
+let campaigns: CampaignRecord[] = [];
+try {
+  [products, campaigns] = await Promise.all([
+    anon.select<ProductRecord>('products', {
+      eq: { shop_id: shop.id, is_available: true },
+      order: 'is_featured.desc,created_at.asc',
+    }),
+    anon.select<CampaignRecord>('campaigns', {
+      eq: { shop_id: shop.id, is_active: true },
+    }),
+  ]);
+} catch {
+  products = [];
+  campaigns = [];
+}
+
+let weather: WeatherData | null = null;
+if (shop.features.weather) {
+  try {
+    weather = await getPalandokenWeather();
+  } catch {
+    weather = null;
+  }
+}
+
+const featuredProduct =
+  products.find((p) => p.category === 'rental' && p.is_featured) ??
+  products.find((p) => p.category === 'rental') ??
+  products[0] ??
+  null;
+
+const primaryCtaHref = shop.features.wizard ? `/${lang}/paket` : `/${lang}/urunler`;
+const primaryCtaLabel = shop.features.wizard ? dict.heroCta : dict.heroSecondaryCta;
+---
+
+<Layout
+  title={dict.brandTagline}
+  description={dict.heroSubtitle}
+  lang={lang}
+  shop={shop}
+  campaigns={campaigns}
+>
+  <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8 flex flex-col gap-8 sm:gap-10">
+    <!-- Hero + Weather Bento -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+      <div
+        class={`${
+          weather ? 'lg:col-span-8' : 'lg:col-span-12'
+        } relative overflow-hidden rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm`}
+      >
+        <div class="flex flex-col gap-4 max-w-2xl">
+          <span class="inline-flex items-center gap-2 self-start rounded-full border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-3.5 py-1 text-xs font-semibold text-[var(--color-accent)]">
+            <Icon name="mountain" size={15} />
+            <span>{dict.heroBadge}</span>
+          </span>
+
+          <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--color-text)] leading-tight">
+            {dict.heroTitle}
+          </h1>
+
+          <p class="text-base sm:text-lg text-[var(--color-muted)] leading-relaxed">
+            {dict.heroSubtitle}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={primaryCtaHref}
+            class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+          >
+            <span>{primaryCtaLabel}</span>
+            <Icon name="arrow-right" size={18} />
+          </a>
+
+          {shop.features.wizard && (
+            <a
+              href={`/${lang}/urunler`}
+              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+            >
+              <span>{dict.heroSecondaryCta}</span>
+            </a>
+          )}
+
+          {shop.features.coupons && (
+            <a
+              href={`/${lang}/kupon`}
+              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-4 text-sm font-semibold text-[var(--color-accent)] hover:bg-[var(--color-surface-elevated)] sp-transition"
+            >
+              <Icon name="ticket" size={17} />
+              <span>{dict.navCoupons}</span>
+            </a>
+          )}
+        </div>
+      </div>
+
+      {weather && (
+        <div class="lg:col-span-4 flex flex-col">
+          <WeatherCard weather={weather} lang={lang} />
+        </div>
+      )}
+    </section>
+
+    <!-- Category Grid -->
+    <CategoryGrid lang={lang} />
+
+    <!-- Featured Package + Trust Strip -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+      <div class="lg:col-span-7 flex flex-col">
+        <PackageCard shop={shop} lang={lang} featuredProduct={featuredProduct} />
+      </div>
+      <div class="lg:col-span-5 flex flex-col">
+        <TrustStrip lang={lang} />
+      </div>
+    </section>
+
+    <!-- Map Section -->
+    <MapSection shop={shop} lang={lang} />
+  </div>
+</Layout>

@@ -1,0 +1,45 @@
+---
+import type { CampaignRecord, Lang } from '../lib/types';
+import { pickLocalized } from '../lib/i18n';
+import { isWithinValidityWindow } from '../lib/pricing';
+import Icon from './Icon.astro';
+
+interface Props {
+  campaigns: CampaignRecord[];
+  lang: Lang;
+}
+
+const { campaigns, lang } = Astro.props;
+
+const activeCampaigns = campaigns.filter(
+  (c) => c.is_active && isWithinValidityWindow(c.valid_until)
+);
+
+const items = activeCampaigns.map((c) => ({
+  id: c.id,
+  text: pickLocalized(c.title, lang),
+})).filter((item) => item.text.length > 0);
+---
+
+{items.length > 0 && (
+  <div
+    role="region"
+    aria-label={items[0]?.text ?? 'Announcement'}
+    class="w-full border-b border-[var(--color-border)]/50 bg-[var(--color-surface-low)] py-2"
+  >
+    <div class="sp-marquee-viewport">
+      <div class="sp-marquee-track text-xs sm:text-sm font-medium text-[var(--color-accent)]">
+        {[0, 1, 2, 3].map((dupIdx) => (
+          <div class="inline-flex items-center gap-6 px-3" aria-hidden={dupIdx > 0 ? 'true' : undefined}>
+            {items.map((item) => (
+              <span class="inline-flex items-center gap-2 whitespace-nowrap">
+                <Icon name="megaphone" size={15} />
+                <span>{item.text}</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)}

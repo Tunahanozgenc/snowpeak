@@ -1,0 +1,120 @@
+---
+import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
+import { formatCurrencyTRY, pickLocalized, slugifyProduct, t } from '../lib/i18n';
+import Icon from './Icon.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  product: ProductRecord;
+  variants: ProductVariantRecord[];
+  lang: Lang;
+  showPrices: boolean;
+  wizardEnabled: boolean;
+}
+
+const { product, variants, lang, showPrices, wizardEnabled } = Astro.props;
+const dict = t(lang);
+
+const title = pickLocalized(product.title, lang);
+const description = pickLocalized(product.description, lang);
+const slug = slugifyProduct(product.title, product.id);
+const detailHref = `/${lang}/urunler/${slug}`;
+const wizardHref = `/${lang}/paket?product=${product.id}`;
+
+const totalStock = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
+const hasVariants = variants.length > 0;
+const inStock = hasVariants ? totalStock > 0 : product.is_available;
+
+const categoryLabel =
+  product.category === 'rental'
+    ? dict.categoryRental
+    : product.category === 'sale'
+      ? dict.categorySale
+      : dict.categoryAddon;
+
+const categoryIcon =
+  product.category === 'addon'
+    ? 'helmet'
+    : product.category === 'sale'
+      ? 'tag'
+      : 'ski';
+---
+
+<article class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--color-accent)]/50 sp-transition">
+  <div class="flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-low)] px-2.5 py-1 text-xs font-medium text-[var(--color-accent)]">
+        <Icon name={categoryIcon} size={14} />
+        <span>{categoryLabel}</span>
+      </span>
+      <StatusBadge
+        tone={inStock ? 'success' : 'danger'}
+        icon={inStock ? 'check' : 'close'}
+        label={inStock ? dict.inStock : dict.outOfStock}
+      />
+    </div>
+
+    <h3 class="font-display text-lg font-bold text-[var(--color-text)]">
+      <a href={detailHref} class="hover:text-[var(--color-accent)] sp-transition">
+        {title}
+      </a>
+    </h3>
+
+    {description && (
+      <p class="text-sm text-[var(--color-muted)] line-clamp-2 leading-relaxed">
+        {description}
+      </p>
+    )}
+
+    {hasVariants && (
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        {variants.slice(0, 5).map((variant) => (
+          <span
+            class={`rounded-lg border px-2 py-0.5 text-xs ${
+              variant.stock_count > 0
+                ? 'border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)]'
+                : 'border-[var(--color-border)]/30 bg-[var(--color-surface-low)]/50 text-[var(--color-muted)] line-through'
+            }`}
+          >
+            {variant.size_label}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="flex flex-col gap-3 border-t border-[var(--color-border)]/40 pt-3.5">
+    <div class="flex items-baseline justify-between gap-2">
+      {showPrices ? (
+        <div class="flex items-baseline gap-1">
+          <span class="font-display text-xl font-extrabold text-[var(--color-accent)]">
+            {formatCurrencyTRY(Number(product.price_daily), lang)}
+          </span>
+          <span class="text-xs text-[var(--color-muted)]">{dict.perDay}</span>
+        </div>
+      ) : (
+        <span class="text-xs font-medium text-[var(--color-muted)]">
+          {dict.priceOnRequest}
+        </span>
+      )}
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        href={detailHref}
+        class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] px-3.5 text-xs font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+      >
+        <span>{dict.viewDetails}</span>
+      </a>
+      {wizardEnabled && product.category !== 'sale' && inStock && (
+        <a
+          href={wizardHref}
+          class="inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-xl bg-[var(--color-cta)] px-3.5 text-xs font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+        >
+          <span>{dict.selectInWizard}</span>
+          <Icon name="arrow-right" size={14} />
+        </a>
+      )}
+    </div>
+  </div>
+</article>

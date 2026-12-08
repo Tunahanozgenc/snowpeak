@@ -1,0 +1,149 @@
+import type { Lang } from './types.ts';
+import { formatCurrencyTRY, sanitizeText } from './i18n.ts';
+
+export interface WhatsAppBookingInput {
+  shopWhatsapp: string | null | undefined;
+  shopName: string;
+  lang: Lang;
+  leadId: string;
+  customerName: string;
+  items: Array<{ title: string; size?: string; quantity: number }>;
+  days: number;
+  estimatedTotal: number | null;
+  measurements?: { heightCm?: number; weightKg?: number; shoeSize?: number } | null;
+  refSource?: string | null;
+}
+
+export function normalizeWhatsAppPhone(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const trimmed = phone.trim();
+  if (!trimmed) return null;
+
+  let digits = trimmed.replace(/\D/g, '');
+  if (!digits) return null;
+
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  }
+
+  // Turkish local mobile / landline formats: 05xxxxxxxxx -> 905xxxxxxxxx, 5xxxxxxxxx -> 905xxxxxxxxx
+  if (digits.length === 11 && digits.startsWith('0')) {
+    digits = `90${digits.slice(1)}`;
+  } else if (digits.length === 10 && digits.startsWith('5')) {
+    digits = `90${digits}`;
+  }
+
+  if (digits.length < 10 || digits.length > 15) {
+    return null;
+  }
+
+  return digits;
+}
+
+function formatShortRef(leadId: string): string {
+  return sanitizeText(leadId).slice(0, 8).toUpperCase();
+}
+
+export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | null {
+  const digits = normalizeWhatsAppPhone(input.shopWhatsapp);
+  if (!digits) return null;
+
+  const shopName = sanitizeText(input.shopName) || 'SnowPeak';
+  const customerName = sanitizeText(input.customerName);
+  const shortRef = formatShortRef(input.leadId);
+  const days = Math.max(1, Math.trunc(input.days));
+
+  const itemLines = input.items.map((item) => {
+    const cleanTitle = sanitizeText(item.title);
+    const cleanSize = item.size ? ` (${sanitizeText(item.size)})` : '';
+    return `- ${cleanTitle}${cleanSize} x${item.quantity}`;
+  });
+
+  const measurementParts: string[] = [];
+  if (input.measurements?.heightCm) {
+    measurementParts.push(`${input.measurements.heightCm} cm`);
+  }
+  if (input.measurements?.weightKg) {
+    measurementParts.push(`${input.measurements.weightKg} kg`);
+  }
+  if (input.measurements?.shoeSize) {
+    measurementParts.push(`EU ${input.measurements.shoeSize}`);
+  }
+
+  const lines: string[] = [];
+  if (input.lang === 'en') {
+    lines.push(`Hello ${shopName}, I created a rental request (#${shortRef}).`);
+    lines.push(`Name: ${customerName}`);
+    lines.push(`Duration: ${days} day(s)`);
+    lines.push('Items:');
+    lines.push(...itemLines);
+    if (input.estimatedTotal !== null) {
+      lines.push(`Estimated total: ${formatCurrencyTRY(input.estimatedTotal, 'en')}`);
+    }
+    if (measurementParts.length > 0) {
+      lines.push(`Fit notes: ${measurementParts.join(', ')}`);
+    }
+    if (input.refSource) {
+      lines.push(`Ref: ${sanitizeText(input.refSource)}`);
+    }
+  } else if (input.lang === 'ar') {
+    lines.push(`مرحباً ${shopName}، قمت بإنشاء طلب تأجير (#${shortRef}).`);
+    lines.push(`الاسم: ${customerName}`);
+    lines.push(`المدة: ${days} يوم`);
+    lines.push('المعدات:');
+    lines.push(...itemLines);
+    if (input.estimatedTotal !== null) {
+      lines.push(`الإجمالي التقديري: ${formatCurrencyTRY(input.estimatedTotal, 'ar')}`);
+    }
+    if (measurementParts.length > 0) {
+      lines.push(`المقاسات: ${measurementParts.join(', ')}`);
+    }
+    if (input.refSource) {
+      lines.push(`المصدر: ${sanitizeText(input.refSource)}`);
+    }
+  } else {
+    lines.push(`Merhaba ${shopName}, kiralama talebi oluşturdum (#${shortRef}).`);
+    lines.push(`Ad: ${customerName}`);
+    lines.push(`Süre: ${days} gün`);
+    lines.push('Ekipmanlar:');
+    lines.push(...itemLines);
+    if (input.estimatedTotal !== null) {
+      lines.push(`Tahmini tutar: ${formatCurrencyTRY(input.estimatedTotal, 'tr')}`);
+    }
+    if (measurementParts.length > 0) {
+      lines.push(`Ölçüler: ${measurementParts.join(', ')}`);
+    }
+    if (input.refSource) {
+      lines.push(`Kaynak: ${sanitizeText(input.refSource)}`);
+    }
+  }
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function buildAdminReplyWhatsAppUrl(params: {
+  customerPhone: string;
+  customerName: string;
+  shopName: string;
+  leadId: string;
+  lang?: Lang;
+}): string | null {
+  const digits = normalizeWhatsAppPhone(params.customerPhone);
+  if (!digits) return null;
+
+  const lang = params.lang ?? 'tr';
+  const customerName = sanitizeText(params.customerName);
+  const shopName = sanitizeText(params.shopName) || 'SnowPeak';
+  const shortRef = formatShortRef(params.leadId);
+
+  let message: string;
+  if (lang === 'en') {
+    message = `Hello ${customerName}, this is ${shopName} regarding your rental request #${shortRef}.`;
+  } else if (lang === 'ar') {
+    message = `مرحباً ${customerName}، نتواصل معك من ${shopName} بخصوص طلب التأجير #${shortRef}.`;
+  } else {
+    message = `Merhaba ${customerName}, ${shopName} olarak #${shortRef} numaralı kiralama talebiniz için ulaşıyoruz.`;
+  }
+
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}

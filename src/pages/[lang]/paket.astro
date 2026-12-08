@@ -1,0 +1,121 @@
+---
+import Layout from '../../components/Layout.astro';
+import PackageWizard, {
+  type WizardCampaignItem,
+  type WizardProductItem,
+  type WizardVariantItem,
+} from '../../islands/PackageWizard';
+import type { CampaignRecord, ProductRecord, ProductVariantRecord } from '../../lib/types';
+import { parseLang, pickLocalized, t } from '../../lib/i18n';
+import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
+import { isWithinValidityWindow } from '../../lib/pricing';
+import { getPublicEnv } from '../../lib/env';
+import { getAnonClient } from '../../lib/supabase';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const wizardBlocked = requirePageFeature(shop, 'wizard');
+if (wizardBlocked) return wizardBlocked;
+
+const dict = t(lang);
+const anon = getAnonClient();
+
+let products: ProductRecord[] = [];
+let variants: ProductVariantRecord[] = [];
+let campaigns: CampaignRecord[] = [];
+
+try {
+  [products, variants, campaigns] = await Promise.all([
+    anon.select<ProductRecord>('products', {
+      eq: { shop_id: shop.id, is_available: true },
+      order: 'is_featured.desc,created_at.asc',
+    }),
+    anon.select<ProductVariantRecord>('product_variants', {
+      eq: { shop_id: shop.id },
+      order: 'size_label.asc',
+    }),
+    anon.select<CampaignRecord>('campaigns', {
+      eq: { shop_id: shop.id, is_active: true },
+    }),
+  ]);
+} catch {
+  products = [];
+  variants = [];
+  campaigns = [];
+}
+
+const validCampaigns = campaigns.filter(
+  (c) => c.is_active && isWithinValidityWindow(c.valid_until)
+);
+
+const wizardProducts: WizardProductItem[] = products
+  .filter((p) => p.category === 'rental' || p.category === 'addon')
+  .map((p) => ({
+    id: p.id,
+    category: p.category,
+    title: pickLocalized(p.title, lang),
+    description: pickLocalized(p.description, lang),
+    priceDaily: maskPriceForShop(shop, Number(p.price_daily)),
+    isFeatured: p.is_featured,
+  }));
+
+const wizardVariants: WizardVariantItem[] = variants.map((v) => ({
+  id: v.id,
+  productId: v.product_id,
+  sizeLabel: v.size_label,
+  stockCount: v.stock_count,
+}));
+
+const wizardCampaigns: WizardCampaignItem[] = validCampaigns.map((c) => ({
+  id: c.id,
+  title: pickLocalized(c.title, lang),
+  discountPercent: c.discount_percent,
+  isMembersOnly: c.is_members_only,
+}));
+
+const initialProductId = Astro.url.searchParams.get('product')?.trim() || undefined;
+const rawStep = Number.parseInt(Astro.url.searchParams.get('step') ?? '1', 10);
+const initialStep: 1 | 2 | 3 = rawStep === 2 ? 2 : rawStep === 3 ? 3 : 1;
+const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
+---
+
+<Layout
+  title={dict.wizardTitle}
+  description={dict.wizardSubtitle}
+  lang={lang}
+  shop={shop}
+  campaigns={validCampaigns}
+>
+  <div class="mx-auto w-full max-w-4xl px-4 py-6 sm:py-8 flex flex-col gap-6">
+    <div class="flex flex-col gap-1.5 text-center sm:text-start max-w-3xl mx-auto w-full">
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
+        {dict.wizardTitle}
+      </h1>
+      <p class="text-sm sm:text-base text-[var(--color-muted)]">{dict.wizardSubtitle}</p>
+    </div>
+
+    <PackageWizard
+      client:load
+      lang={lang}
+      shopId={shop.id}
+      shopName={shop.name}
+      products={wizardProducts}
+      variants={wizardVariants}
+      campaigns={wizardCampaigns}
+      showPrices={shop.features.show_prices}
+      turnstileSiteKey={turnstileSiteKey}
+      initialProductId={initialProductId}
+      initialStep={initialStep}
+    />
+  </div>
+</Layout>

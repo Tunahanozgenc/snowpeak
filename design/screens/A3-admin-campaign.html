@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnowPeak Palandöken - Kampanya Yönetimi</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#001e2b",
+            "on-tertiary-fixed-variant": "#633f00",
+            "on-tertiary-fixed": "#2a1800",
+            "inverse-primary": "#9d4300",
+            "secondary-fixed": "#c0e8ff",
+            "surface-dim": "#0f1419",
+            "on-secondary": "#003547",
+            "on-surface-variant": "#bec8ce",
+            "on-surface": "#dee3ea",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#fcba5e",
+            "background": "#0f1419",
+            "outline-variant": "#3f484e",
+            "secondary": "#7bd1fa",
+            "on-primary-fixed-variant": "#783200",
+            "on-error": "#690005",
+            "surface-tint": "#ffb690",
+            "on-tertiary": "#452b00",
+            "outline": "#899298",
+            "surface": "#0f1419",
+            "on-primary-fixed": "#341100",
+            "on-tertiary-container": "#754b00",
+            "on-primary": "#552100",
+            "primary-fixed-dim": "#ffb690",
+            "tertiary-container": "#febc60",
+            "surface-container": "#1b2025",
+            "on-secondary-fixed-variant": "#004d66",
+            "surface-container-highest": "#30353b",
+            "secondary-fixed-dim": "#7bd1fa",
+            "surface-container-lowest": "#0a0f14",
+            "surface-variant": "#30353b",
+            "on-error-container": "#ffdad6",
+            "on-primary-container": "#8d3b00",
+            "on-secondary-container": "#e9f6ff",
+            "primary": "#ffdece",
+            "surface-container-low": "#171c21",
+            "inverse-surface": "#dee3ea",
+            "surface-container-high": "#252a30",
+            "tertiary-fixed": "#ffddb5",
+            "surface-bright": "#353a3f",
+            "tertiary": "#ffdfba",
+            "secondary-container": "#00799e",
+            "on-background": "#dee3ea",
+            "error-container": "#93000a",
+            "primary-fixed": "#ffdbca",
+            "primary-container": "#ffb995",
+            "inverse-on-surface": "#2c3136"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Plus Jakarta Sans"
+            ],
+            "display": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f1419;
+      color: #dee3ea;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen antialiased">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-50 w-full bg-surface/95 backdrop-blur-md px-4 py-3 flex items-center justify-between shadow-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-base" data-icon="ac_unit">ac_unit</span>
+<span class="text-xs font-medium text-secondary tracking-wide">SnowPeak Palandöken</span>
+</div>
+<h1 class="font-headline text-xl font-extrabold tracking-tight text-on-surface leading-tight">Kampanya Yönetimi</h1>
+</div>
+<button class="min-h-[44px] px-4 rounded-xl bg-primary-container text-on-primary-fixed font-headline font-bold text-sm flex items-center gap-1.5 shadow-sm hover:opacity-90 active:scale-95 transition-all duration-150" id="btn-new-campaign" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="add">add</span>
+<span>Yeni</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="max-w-2xl mx-auto px-4 pt-4 pb-28 space-y-6">
+<!-- Active Campaigns Section -->
+<section aria-labelledby="active-campaigns-heading" class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="font-headline text-sm font-semibold text-on-surface-variant tracking-wide" id="active-campaigns-heading">Aktif Kampanyalar</h2>
+<span class="text-xs font-medium text-secondary bg-secondary-container/30 px-2.5 py-1 rounded-full" id="campaign-count">2 Aktif</span>
+</div>
+<div class="space-y-3" id="campaign-list">
+<!-- Card 1: Erken Rezervasyon %15 -->
+<article class="campaign-card bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3 transition-all duration-200">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1.5">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container/40 text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Aktif</span>
+</span>
+<h3 class="font-headline text-base font-bold text-on-surface">Erken Rezervasyon %15</h3>
+</div>
+<!-- Toggle Switch ON -->
+<button aria-checked="true" aria-label="Erken Rezervasyon %15 durumunu değiştir" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-secondary transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-secondary shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="flex items-baseline justify-between pt-1">
+<div class="space-y-1">
+<p class="font-headline text-2xl font-extrabold text-secondary">%15 İndirim</p>
+<p class="text-xs text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="event">event</span>
+<span>Geçerlilik: 15.03.2026</span>
+</p>
+</div>
+<button class="delete-btn min-h-[44px] min-w-[44px] px-3 rounded-lg text-error hover:bg-error-container/30 text-sm font-medium flex items-center gap-1.5 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+<span>Sil</span>
+</button>
+</div>
+</article>
+<!-- Card 2: Üniversite Öğrencilerine %20 -->
+<article class="campaign-card bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3 transition-all duration-200">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1.5">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container/40 text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="school" style="font-variation-settings: 'FILL' 1;">school</span>
+<span>Yalnızca Üyelere</span>
+</span>
+<h3 class="font-headline text-base font-bold text-on-surface">Üniversite Öğrencilerine %20</h3>
+</div>
+<!-- Toggle Switch ON -->
+<button aria-checked="true" aria-label="Üniversite Öğrencilerine %20 durumunu değiştir" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-secondary transition-colors duration-200 ease-in-out focus:outline-none" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-secondary shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+</button>
+</div>
+<div class="flex items-baseline justify-between pt-1">
+<div class="space-y-1">
+<p class="font-headline text-2xl font-extrabold text-secondary">%20 İndirim</p>
+<p class="text-xs text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-sm" data-icon="verified_user">verified_user</span>
+<span>Öğrenci kimliği doğrulamalı</span>
+</p>
+</div>
+<button class="delete-btn min-h-[44px] min-w-[44px] px-3 rounded-lg text-error hover:bg-error-container/30 text-sm font-medium flex items-center gap-1.5 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+<span>Sil</span>
+</button>
+</div>
+</article>
+</div>
+</section>
+<!-- Quick Create Campaign Form Card -->
+<section aria-labelledby="create-campaign-heading" class="bg-surface-container rounded-xl p-5 border border-outline-variant/40 space-y-4" id="create-campaign-section">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-xl" data-icon="bolt">bolt</span>
+<h2 class="font-headline text-lg font-bold text-on-surface" id="create-campaign-heading">Hızlı Kampanya Oluştur</h2>
+</div>
+<form class="space-y-4" id="create-campaign-form">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-on-surface-variant" for="campaign-title">Kampanya Başlığı</label>
+<input class="w-full min-h-[44px] bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" id="campaign-title" placeholder="Örn: Hafta Sonu Kayak Paketi %10" required="" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-on-surface-variant" for="campaign-discount">İndirim Oranı %</label>
+<input class="w-full min-h-[44px] bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" id="campaign-discount" max="90" min="1" placeholder="15" required="" type="number"/>
+</div>
+<div class="space-y-1.5">
+<label class="block text-xs font-medium text-on-surface-variant" for="campaign-date">Geçerlilik Tarihi</label>
+<input class="w-full min-h-[44px] bg-surface-container-low border border-outline-variant rounded-xl px-3.5 py-2.5 text-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" id="campaign-date" required="" type="date"/>
+</div>
+</div>
+<div class="min-h-[44px] flex items-center justify-between py-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-lg" data-icon="group">group</span>
+<span class="text-sm font-medium text-on-surface">Sadece Üyelere / Öğrencilere</span>
+</div>
+<button aria-checked="false" aria-label="Sadece Üyelere / Öğrencilere" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-highest transition-colors duration-200 ease-in-out focus:outline-none" id="members-only-toggle" role="switch" type="button">
+<span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-surface-variant shadow ring-0 transition duration-200 ease-in-out translate-x-0"></span>
+</button>
+</div>
+<button class="w-full h-12 rounded-xl bg-primary-container text-on-primary-fixed font-headline font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:opacity-90 active:scale-[0.98] transition-all duration-150" type="submit">
+<span class="material-symbols-outlined text-lg" data-icon="save">save</span>
+<span>Kampanyayı Kaydet</span>
+</button>
+</form>
+</section>
+</main>
+<!-- Bottom Fixed 5-Tab Mobile Navigation Bar -->
+<nav aria-label="Alt navigasyon" class="fixed bottom-0 left-0 w-full z-50 bg-surface-container/95 backdrop-blur-md px-2 py-2 flex justify-around items-center shadow-[0_-4px_20px_rgba(0,0,0,0.4)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="inbox">inbox</span>
+<span class="font-label text-xs font-medium mt-0.5">Talepler</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="downhill_skiing">downhill_skiing</span>
+<span class="font-label text-xs font-medium mt-0.5">Ürünler</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-xl px-3 py-1.5 min-h-[44px] min-w-[44px] active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="campaign" style="font-variation-settings: 'FILL' 1;">campaign</span>
+<span class="font-label text-xs font-semibold mt-0.5">Kampanya</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="confirmation_number">confirmation_number</span>
+<span class="font-label text-xs font-medium mt-0.5">Kuponlar</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface px-2 py-1.5 min-h-[44px] min-w-[44px] rounded-xl active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="notifications">notifications</span>
+<span class="font-label text-xs font-medium mt-0.5">Bildirim</span>
+</a>
+</nav>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const updateCount = () => {
+        const count = document.querySelectorAll('.campaign-card').length;
+        const badge = document.getElementById('campaign-count');
+        if (badge) badge.textContent = `${count} Aktif`;
+      };
+
+      const bindToggle = (btn) => {
+        btn.addEventListener('click', () => {
+          const isChecked = btn.getAttribute('aria-checked') === 'true';
+          const nextState = !isChecked;
+          btn.setAttribute('aria-checked', String(nextState));
+          const knob = btn.querySelector('span');
+          if (nextState) {
+            btn.classList.remove('bg-surface-container-highest');
+            btn.classList.add('bg-secondary');
+            knob.classList.remove('translate-x-0', 'bg-on-surface-variant');
+            knob.classList.add('translate-x-5', 'bg-on-secondary');
+          } else {
+            btn.classList.remove('bg-secondary');
+            btn.classList.add('bg-surface-container-highest');
+            knob.classList.remove('translate-x-5', 'bg-on-secondary');
+            knob.classList.add('translate-x-0', 'bg-on-surface-variant');
+          }
+        });
+      };
+
+      document.querySelectorAll('.toggle-btn').forEach(bindToggle);
+
+      const bindDelete = (btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.campaign-card');
+          if (card) {
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.96)';
+            setTimeout(() => {
+              card.remove();
+              updateCount();
+            }, 180);
+          }
+        });
+      };
+
+      document.querySelectorAll('.delete-btn').forEach(bindDelete);
+
+      document.getElementById('btn-new-campaign')?.addEventListener('click', () => {
+        const formSection = document.getElementById('create-campaign-section');
+        formSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('campaign-title')?.focus();
+      });
+
+      document.getElementById('create-campaign-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('campaign-title');
+        const discountInput = document.getElementById('campaign-discount');
+        const dateInput = document.getElementById('campaign-date');
+        const membersToggle = document.getElementById('members-only-toggle');
+
+        const title = titleInput.value.trim();
+        const discount = discountInput.value.trim();
+        const rawDate = dateInput.value;
+        const membersOnly = membersToggle.getAttribute('aria-checked') === 'true';
+
+        if (!title || !discount || !rawDate) return;
+
+        const [y, m, d] = rawDate.split('-');
+        const formattedDate = `${d}.${m}.${y}`;
+
+        const article = document.createElement('article');
+        article.className = 'campaign-card bg-surface-container rounded-xl p-4 border border-outline-variant/40 space-y-3 transition-all duration-200';
+        article.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container/40 text-secondary">
+                <span class="material-symbols-outlined text-sm" data-icon="${membersOnly ? 'school' : 'check_circle'}" style="font-variation-settings: 'FILL' 1;">${membersOnly ? 'school' : 'check_circle'}</span>
+                <span>${membersOnly ? 'Yalnızca Üyelere' : 'Aktif'}</span>
+              </span>
+              <h3 class="font-headline text-base font-bold text-on-surface"></h3>
+            </div>
+            <button type="button" role="switch" aria-checked="true" class="toggle-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-secondary transition-colors duration-200 ease-in-out focus:outline-none">
+              <span class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-on-secondary shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+            </button>
+          </div>
+          <div class="flex items-baseline justify-between pt-1">
+            <div class="space-y-1">
+              <p class="font-headline text-2xl font-extrabold text-secondary">%${discount} İndirim</p>
+              <p class="text-xs text-on-surface-variant flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm" data-icon="event">event</span>
+                <span>Geçerlilik: ${formattedDate}</span>
+              </p>
+            </div>
+            <button type="button" class="delete-btn min-h-[44px] min-w-[44px] px-3 rounded-lg text-error hover:bg-error-container/30 text-sm font-medium flex items-center gap-1.5 active:scale-95 transition-all duration-150">
+              <span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+              <span>Sil</span>
+            </button>
+          </div>
+        `;
+        article.querySelector('h3').textContent = title;
+
+        document.getElementById('campaign-list').prepend(article);
+        bindToggle(article.querySelector('.toggle-btn'));
+        bindDelete(article.querySelector('.delete-btn'));
+        updateCount();
+        e.target.reset();
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,174 @@
+---
+import Layout from '../../../components/Layout.astro';
+import Icon from '../../../components/Icon.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+import TrustStrip from '../../../components/TrustStrip.astro';
+import type { CampaignRecord, ProductRecord, ProductVariantRecord } from '../../../lib/types';
+import { formatCurrencyTRY, formatNumber, parseLang, pickLocalized, slugifyProduct, t } from '../../../lib/i18n';
+import { requirePageFeature } from '../../../lib/flags';
+import { getAnonClient } from '../../../lib/supabase';
+
+const lang = parseLang(Astro.params.lang);
+const slug = Astro.params.slug?.trim();
+const shop = Astro.locals.shop;
+
+if (!shop || !lang || !slug) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const dict = t(lang);
+const anon = getAnonClient();
+
+let products: ProductRecord[] = [];
+let campaigns: CampaignRecord[] = [];
+try {
+  [products, campaigns] = await Promise.all([
+    anon.select<ProductRecord>('products', {
+      eq: { shop_id: shop.id, is_available: true },
+    }),
+    anon.select<CampaignRecord>('campaigns', {
+      eq: { shop_id: shop.id, is_active: true },
+    }),
+  ]);
+} catch {
+  products = [];
+  campaigns = [];
+}
+
+const product = products.find(
+  (p) => p.id === slug || slugifyProduct(p.title, p.id) === slug
+);
+
+if (!product) {
+  return new Response('Not Found', { status: 404 });
+}
+
+let variants: ProductVariantRecord[] = [];
+try {
+  variants = await anon.select<ProductVariantRecord>('product_variants', {
+    eq: { shop_id: shop.id, product_id: product.id },
+    order: 'size_label.asc',
+  });
+} catch {
+  variants = [];
+}
+
+const title = pickLocalized(product.title, lang);
+const description = pickLocalized(product.description, lang);
+const showPrices = shop.features.show_prices;
+const totalStock = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
+const inStock = variants.length > 0 ? totalStock > 0 : product.is_available;
+
+const categoryLabel =
+  product.category === 'rental'
+    ? dict.categoryRental
+    : product.category === 'sale'
+      ? dict.categorySale
+      : dict.categoryAddon;
+---
+
+<Layout
+  title={title}
+  description={description || dict.brandTagline}
+  lang={lang}
+  shop={shop}
+  campaigns={campaigns}
+>
+  <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:py-8 flex flex-col gap-6">
+    <div>
+      <a
+        href={`/${lang}/urunler`}
+        class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+      >
+        <Icon name="arrow-left" size={16} />
+        <span>{dict.navCatalog}</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-7 rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 sm:p-8 flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-surface-low)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
+            <Icon name={product.category === 'addon' ? 'helmet' : product.category === 'sale' ? 'tag' : 'ski'} size={15} />
+            <span>{categoryLabel}</span>
+          </span>
+
+          <StatusBadge
+            tone={inStock ? 'success' : 'danger'}
+            icon={inStock ? 'check' : 'close'}
+            label={inStock ? dict.inStock : dict.outOfStock}
+          />
+        </div>
+
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-text)]">
+          {title}
+        </h1>
+
+        {description && (
+          <p class="text-sm sm:text-base text-[var(--color-muted)] leading-relaxed">
+            {description}
+          </p>
+        )}
+
+        {variants.length > 0 && (
+          <div class="flex flex-col gap-2.5 pt-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+              {lang === 'en' ? 'Available Sizes' : lang === 'ar' ? 'المقاسات المتوفرة' : 'Mevcut Bedenler'}
+            </h2>
+            <div class="flex flex-wrap gap-2">
+              {variants.map((variant) => (
+                <div
+                  class={`rounded-xl border px-3.5 py-2 text-xs font-semibold flex items-center gap-2 ${
+                    variant.stock_count > 0
+                      ? 'border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)]'
+                      : 'border-[var(--color-border)]/30 bg-[var(--color-surface-low)]/40 text-[var(--color-muted)] line-through'
+                  }`}
+                >
+                  <span>{variant.size_label}</span>
+                  <span class="text-[var(--color-accent)]">
+                    ({formatNumber(variant.stock_count, lang)})
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="border-t border-[var(--color-border)]/40 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {showPrices ? (
+            <div class="flex flex-col gap-1">
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-display text-3xl font-extrabold text-[var(--color-accent)]">
+                  {formatCurrencyTRY(Number(product.price_daily), lang)}
+                </span>
+                <span class="text-sm text-[var(--color-muted)]">{dict.perDay}</span>
+              </div>
+              <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
+            </div>
+          ) : (
+            <p class="text-sm font-medium text-[var(--color-muted)]">{dict.priceOnRequest}</p>
+          )}
+
+          {shop.features.wizard && product.category !== 'sale' && inStock && (
+            <a
+              href={`/${lang}/paket?product=${product.id}`}
+              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+            >
+              <span>{dict.selectInWizard}</span>
+              <Icon name="arrow-right" size={18} />
+            </a>
+          )}
+        </div>
+      </section>
+
+      <div class="lg:col-span-5">
+        <TrustStrip lang={lang} />
+      </div>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,48 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { parseLang, t } from '../lib/i18n';
+
+Astro.response.status = 404;
+
+const shop = Astro.locals.shop;
+const firstSeg = Astro.url.pathname.split('/').filter(Boolean)[0];
+const parsed = parseLang(firstSeg);
+const lang =
+  parsed === 'ar' && !shop?.features.arabic
+    ? 'tr'
+    : (parsed ?? 'tr');
+
+const dict = t(lang);
+const homeHref = shop ? `/${lang}/` : '/';
+---
+
+<Layout title={dict.notFoundTitle} lang={lang} shop={shop} noindex={true}>
+  <section class="mx-auto flex w-full max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
+    <div class="w-full rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-8 sm:p-10 flex flex-col items-center gap-5 shadow-md">
+      <div class="h-14 w-14 rounded-2xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/60 flex items-center justify-center text-[var(--color-accent)]">
+        <Icon name="mountain" size={28} />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="font-display text-4xl font-extrabold text-[var(--color-accent)]">404</p>
+        <h1 class="font-display text-2xl font-bold text-[var(--color-text)]">
+          {dict.notFoundTitle}
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--color-muted)] max-w-md">
+          {dict.notFoundMessage}
+        </p>
+      </div>
+
+      {shop && (
+        <a
+          href={homeHref}
+          class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-[var(--color-cta)] px-6 font-display text-sm font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+        >
+          <Icon name="arrow-left" size={17} />
+          <span>{dict.notFoundCta}</span>
+        </a>
+      )}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,198 @@
+import type { ShopFeatures, ShopPublic, ShopThemeConfig } from './types.ts';
+import { isProductionRuntime } from './env.ts';
+import { getAnonClient, getServiceClient, hasServiceRoleKey } from './supabase.ts';
+
+const DEFAULT_FEATURES: ShopFeatures = {
+  arabic: false,
+  wizard: true,
+  coupons: false,
+  weather: false,
+  push: false,
+  show_prices: true,
+};
+
+const DEFAULT_THEME: ShopThemeConfig = {
+  bg: '#0F1419',
+  surface: '#1A222B',
+  accent: '#7DD3FC',
+  cta: '#F97316',
+  text: '#E6EDF3',
+  muted: '#8B98A5',
+};
+
+const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{3,8}$/;
+const DEMO_SLUG = 'snowpeak-palandoken';
+
+interface RawShopRow {
+  id: string;
+  slug: string;
+  name: string;
+  logo_url: string | null;
+  theme_config: Record<string, unknown> | null;
+  features: Record<string, unknown> | null;
+  whatsapp_number: string | null;
+  google_maps_url: string | null;
+}
+
+export function normalizeHostname(hostHeader: string | null): string {
+  if (!hostHeader) return '';
+  const first = hostHeader.split(',')[0]?.trim().toLowerCase() ?? '';
+  if (!first) return '';
+
+  let host = first;
+  if (host.startsWith('[')) {
+    const closingIdx = host.indexOf(']');
+    if (closingIdx !== -1) {
+      host = host.slice(0, closingIdx + 1);
+    }
+  } else {
+    const colonIdx = host.indexOf(':');
+    if (colonIdx !== -1) {
+      host = host.slice(0, colonIdx);
+    }
+  }
+
+  return host.replace(/\.+$/, '');
+}
+
+export function isLocalDevHost(hostname: string): boolean {
+  if (!hostname) return false;
+  return (
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '[::1]' ||
+    hostname === '::1' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.workers.dev')
+  );
+}
+
+function sanitizeThemeConfig(raw: Record<string, unknown> | null | undefined): ShopThemeConfig {
+  const result: ShopThemeConfig = { ...DEFAULT_THEME };
+  if (!raw || typeof raw !== 'object') return result;
+
+  const keys: Array<keyof ShopThemeConfig> = ['bg', 'surface', 'accent', 'cta', 'text', 'muted'];
+  for (const key of keys) {
+    const val = raw[key];
+    if (typeof val === 'string' && HEX_COLOR_REGEX.test(val.trim())) {
+      result[key] = val.trim();
+    }
+  }
+  return result;
+}
+
+function sanitizeFeatures(raw: Record<string, unknown> | null | undefined): ShopFeatures {
+  if (!raw || typeof raw !== 'object') return { ...DEFAULT_FEATURES };
+  return {
+    arabic: typeof raw.arabic === 'boolean' ? raw.arabic : DEFAULT_FEATURES.arabic,
+    wizard: typeof raw.wizard === 'boolean' ? raw.wizard : DEFAULT_FEATURES.wizard,
+    coupons: typeof raw.coupons === 'boolean' ? raw.coupons : DEFAULT_FEATURES.coupons,
+    weather: typeof raw.weather === 'boolean' ? raw.weather : DEFAULT_FEATURES.weather,
+    push: typeof raw.push === 'boolean' ? raw.push : DEFAULT_FEATURES.push,
+    show_prices:
+      typeof raw.show_prices === 'boolean' ? raw.show_prices : DEFAULT_FEATURES.show_prices,
+  };
+}
+
+function toShopPublic(row: RawShopRow): ShopPublic {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    logo_url: row.logo_url ?? null,
+    theme_config: sanitizeThemeConfig(row.theme_config),
+    features: sanitizeFeatures(row.features),
+    whatsapp_number: row.whatsapp_number ?? null,
+    google_maps_url: row.google_maps_url ?? null,
+  };
+}
+
+const PUBLIC_COLUMNS =
+  'id,slug,name,logo_url,theme_config,features,whatsapp_number,google_maps_url';
+
+function extractRequestHostname(
+  request: Request,
+  isProd: boolean
+): string {
+  const hostHeader = normalizeHostname(request.headers.get('host'));
+  if (hostHeader) return hostHeader;
+
+  if (!isProd) {
+    const forwardedHost = normalizeHostname(request.headers.get('x-forwarded-host'));
+    if (forwardedHost) return forwardedHost;
+  }
+
+  try {
+    return normalizeHostname(new URL(request.url).hostname);
+  } catch {
+    return '';
+  }
+}
+
+export async function resolveTenant(
+  request: Request,
+  envOverrides?: Record<string, string | undefined>
+): Promise<ShopPublic | null> {
+  const isProd = isProductionRuntime(envOverrides);
+  const hostname = extractRequestHostname(request, isProd);
+  if (!hostname) return null;
+
+  const allowDevFallback = !isProd && isLocalDevHost(hostname);
+
+  if (hasServiceRoleKey(envOverrides)) {
+    try {
+      const service = getServiceClient(envOverrides);
+      const byDomain = await service.selectSingle<RawShopRow>('shops', {
+        columns: PUBLIC_COLUMNS,
+        eq: { domain: hostname },
+      });
+      if (byDomain) {
+        return toShopPublic(byDomain);
+      }
+
+      if (allowDevFallback) {
+        const demo = await service.selectSingle<RawShopRow>('shops', {
+          columns: PUBLIC_COLUMNS,
+          eq: { slug: DEMO_SLUG },
+        });
+        return demo ? toShopPublic(demo) : null;
+      }
+
+      return null;
+    } catch {
+      if (!allowDevFallback) {
+        return null;
+      }
+    }
+  }
+
+  if (!allowDevFallback) {
+    return null;
+  }
+
+  const anon = getAnonClient(envOverrides);
+  const demoPublic = await anon.selectSingle<RawShopRow>('shops_public', {
+    columns: PUBLIC_COLUMNS,
+    eq: { slug: DEMO_SLUG },
+  });
+  return demoPublic ? toShopPublic(demoPublic) : null;
+}
+
+export function buildThemeCssVars(theme: ShopThemeConfig): string {
+  const entries: Array<[string, string | undefined]> = [
+    ['--color-bg', theme.bg],
+    ['--color-surface', theme.surface],
+    ['--color-accent', theme.accent],
+    ['--color-cta', theme.cta],
+    ['--color-text', theme.text],
+    ['--color-muted', theme.muted],
+  ];
+
+  const declarations: string[] = [];
+  for (const [varName, value] of entries) {
+    if (typeof value === 'string' && HEX_COLOR_REGEX.test(value.trim())) {
+      declarations.push(`${varName}: ${value.trim()};`);
+    }
+  }
+  return declarations.join(' ');
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnowPeak Patron Paneli — Yönetici Girişi</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#7bd1fa",
+            "inverse-on-surface": "#2c3136",
+            "on-tertiary-fixed-variant": "#633f00",
+            "surface-variant": "#30353b",
+            "on-error-container": "#ffdad6",
+            "primary-fixed": "#ffdbca",
+            "on-secondary-fixed": "#001e2b",
+            "on-primary-container": "#8d3b00",
+            "on-primary": "#552100",
+            "background": "#0f1419",
+            "tertiary-fixed-dim": "#fcba5e",
+            "surface-container-lowest": "#0a0f14",
+            "on-tertiary": "#452b00",
+            "surface-container": "#1b2025",
+            "on-tertiary-container": "#754b00",
+            "outline": "#899298",
+            "inverse-primary": "#9d4300",
+            "on-secondary-fixed-variant": "#004d66",
+            "primary-fixed-dim": "#ffb690",
+            "on-primary-fixed-variant": "#783200",
+            "secondary-container": "#00799e",
+            "error-container": "#93000a",
+            "on-surface-variant": "#bec8ce",
+            "surface-container-highest": "#30353b",
+            "tertiary-fixed": "#ffddb5",
+            "surface-container-low": "#171c21",
+            "on-surface": "#dee3ea",
+            "on-secondary-container": "#e9f6ff",
+            "secondary": "#7bd1fa",
+            "outline-variant": "#3f484e",
+            "secondary-fixed": "#c0e8ff",
+            "on-primary-fixed": "#341100",
+            "surface-tint": "#ffb690",
+            "on-secondary": "#003547",
+            "surface": "#0f1419",
+            "surface-container-high": "#252a30",
+            "on-background": "#dee3ea",
+            "tertiary": "#ffdfba",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#2a1800",
+            "inverse-surface": "#dee3ea",
+            "primary-container": "#ffb995",
+            "surface-dim": "#0f1419",
+            "on-error": "#690005",
+            "surface-bright": "#353a3f",
+            "tertiary-container": "#febc60",
+            "primary": "#ffdece"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Plus Jakarta Sans"
+            ],
+            "display": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-secondary/30 selection:text-on-surface min-h-screen flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden">
+<!-- Subtle Alpine Atmospheric Glow -->
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+<div class="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-secondary/10 blur-3xl"></div>
+<div class="absolute -bottom-32 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-primary-container/5 blur-3xl"></div>
+</div>
+<main class="relative z-10 w-full max-w-sm flex flex-col items-center">
+<!-- Brand Logo & Lock Shield Badge -->
+<div class="flex flex-col items-center text-center mb-8">
+<div class="relative mb-4">
+<div class="w-16 h-16 rounded-xl bg-surface-container border border-outline-variant/60 flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-secondary text-4xl" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+</div>
+<div class="absolute -bottom-1.5 -end-1.5 w-7 h-7 rounded-lg bg-secondary-container border-2 border-background flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-on-secondary-container text-base" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+</div>
+<h1 class="font-headline text-2xl font-extrabold tracking-tight text-on-surface">
+        SnowPeak Patron Paneli
+      </h1>
+<p class="mt-1.5 text-sm font-medium text-on-surface-variant">
+        Yönetici Girişi — Yetkili Personel
+      </p>
+</div>
+<!-- Login Form Card -->
+<section class="w-full bg-surface-container border border-outline-variant/40 rounded-xl p-6 shadow-2xl">
+<form class="flex flex-col gap-5" id="adminLoginForm" novalidate="">
+<!-- E-posta Input -->
+<div class="flex flex-col gap-2">
+<label class="font-label text-xs font-medium text-on-surface-variant ps-0.5" for="email">
+            E-posta
+          </label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute start-3.5 text-on-surface-variant text-xl pointer-events-none">mail</span>
+<input autocomplete="email" class="w-full h-12 ps-11 pe-4 rounded-xl bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-outline text-sm focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors" id="email" name="email" placeholder="patron@snowpeak.example" required="" type="email"/>
+</div>
+</div>
+<!-- Şifre Input -->
+<div class="flex flex-col gap-2">
+<label class="font-label text-xs font-medium text-on-surface-variant ps-0.5" for="password">
+            Şifre
+          </label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute start-3.5 text-on-surface-variant text-xl pointer-events-none">lock</span>
+<input autocomplete="current-password" class="w-full h-12 ps-11 pe-12 rounded-xl bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-outline text-sm focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-colors" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<button aria-label="Şifreyi göster veya gizle" class="absolute end-1 w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all" id="togglePassword" type="button">
+<span class="material-symbols-outlined text-xl" id="toggleIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Inline Feedback Message -->
+<div class="hidden items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-medium bg-error-container/40 text-error border border-error/30" id="formFeedback" role="alert">
+<span class="material-symbols-outlined text-base shrink-0">error</span>
+<span id="feedbackText">Lütfen geçerli bir e-posta ve şifre girin.</span>
+</div>
+<!-- 48px Height Orange CTA Button -->
+<button class="mt-1 w-full h-12 rounded-xl bg-tertiary-container text-on-tertiary-fixed font-headline font-bold text-sm tracking-tight flex items-center justify-center gap-2 shadow-lg hover:brightness-105 active:scale-[0.98] transition-all" type="submit">
+<span>Giriş Yap</span>
+<span class="material-symbols-outlined text-lg">arrow_forward</span>
+</button>
+</form>
+</section>
+<!-- Subtle Security Note -->
+<footer class="mt-6 flex items-center justify-center gap-1.5 text-center">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">lock</span>
+<p class="text-xs text-on-surface-variant">
+        Oturum olmadan veri paylaşılmaz • Gizli Panel
+      </p>
+</footer>
+</main>
+<script>
+    (function () {
+      const passwordInput = document.getElementById('password');
+      const toggleBtn = document.getElementById('togglePassword');
+      const toggleIcon = document.getElementById('toggleIcon');
+      const form = document.getElementById('adminLoginForm');
+      const emailInput = document.getElementById('email');
+      const feedback = document.getElementById('formFeedback');
+      const feedbackText = document.getElementById('feedbackText');
+
+      toggleBtn.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const emailVal = emailInput.value.trim();
+        const passVal = passwordInput.value.trim();
+
+        if (!emailVal || !passVal) {
+          feedback.classList.remove('hidden');
+          feedback.classList.add('flex');
+          feedbackText.textContent = 'Lütfen e-posta ve şifre alanlarını doldurun.';
+          return;
+        }
+
+        feedback.classList.add('hidden');
+        feedback.classList.remove('flex');
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,62 @@
+---
+import type { Lang, ShopPublic } from '../lib/types';
+import { sanitizeText, t } from '../lib/i18n';
+import { normalizeWhatsAppPhone } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+
+interface Props {
+  shop?: ShopPublic;
+  lang: Lang;
+}
+
+const { shop, lang } = Astro.props;
+const dict = t(lang);
+const shopName = shop ? sanitizeText(shop.name) || 'SnowPeak' : 'SnowPeak';
+const waDigits = normalizeWhatsAppPhone(shop?.whatsapp_number);
+const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-auto w-full border-t border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-4 py-8">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center gap-2 text-[var(--color-text)]">
+          <Icon name="snowflake" size={18} class="text-[var(--color-accent)]" />
+          <span class="font-display text-lg font-extrabold">{shopName}</span>
+        </div>
+        <p class="text-sm text-[var(--color-muted)]">{dict.brandTagline}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        {waHref ? (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+          >
+            <Icon name="message" size={18} class="text-[var(--color-accent)]" />
+            <span>WhatsApp</span>
+            <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
+          </a>
+        ) : (
+          <span class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface)]/70 px-4 text-xs text-[var(--color-muted)]">
+            <Icon name="message" size={16} />
+            <span>{dict.whatsappSoon}</span>
+          </span>
+        )}
+
+        <div class="inline-flex items-center gap-2 min-h-11 rounded-xl bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-muted)] border border-[var(--color-border)]/50">
+          <Icon name="clock" size={16} class="text-[var(--color-accent)]" />
+          <span>08:00 – 20:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[var(--color-border)]/40 pt-4 text-xs text-[var(--color-muted)]">
+      <p>© {year} {shopName}</p>
+      <p>{dict.noTcNote}</p>
+    </div>
+  </div>
+</footer>

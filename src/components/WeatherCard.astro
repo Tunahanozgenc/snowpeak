@@ -1,0 +1,76 @@
+---
+import type { Lang, WeatherData } from '../lib/types';
+import { formatDateTime, formatNumber, t } from '../lib/i18n';
+import Icon from './Icon.astro';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  weather: WeatherData;
+  lang: Lang;
+}
+
+const { weather, lang } = Astro.props;
+const dict = t(lang);
+
+const isCaution = weather.pisteStatus === 'caution';
+const symbolLower = weather.symbolCode.toLowerCase();
+const weatherIcon = symbolLower.includes('snow')
+  ? 'snowflake'
+  : symbolLower.includes('clear') || symbolLower.includes('sun')
+    ? 'sun'
+    : 'cloud';
+
+const updatedFormatted = formatDateTime(weather.updatedAt, lang);
+---
+
+<aside
+  aria-label={dict.weatherTitle}
+  class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 sm:p-6 flex flex-col justify-between gap-5 shadow-sm"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 text-sm font-semibold text-[var(--color-text)]">
+      <Icon name={weatherIcon} size={20} class="text-[var(--color-accent)]" />
+      <span>{dict.weatherTitle}</span>
+    </div>
+    <StatusBadge
+      tone={isCaution ? 'warning' : 'success'}
+      icon={isCaution ? 'alert' : 'check'}
+      label={isCaution ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+      pulse={!isCaution}
+    />
+  </div>
+
+  <div class="grid grid-cols-2 gap-3.5">
+    <div class="rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-surface-low)] p-4 flex flex-col gap-1">
+      <span class="text-xs text-[var(--color-muted)]">{dict.weatherTempLabel}</span>
+      <div class="flex items-center gap-2">
+        <Icon name="snowflake" size={18} class="text-[var(--color-accent)]" />
+        <span class="font-display text-2xl font-extrabold text-[var(--color-text)]">
+          {formatNumber(weather.tempC, lang)}°C
+        </span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-surface-low)] p-4 flex flex-col gap-1">
+      <span class="text-xs text-[var(--color-muted)]">{dict.weatherWindLabel}</span>
+      <div class="flex items-center gap-2">
+        <Icon name="wind" size={18} class="text-[var(--color-accent)]" />
+        <span class="font-display text-xl font-bold text-[var(--color-text)]">
+          {formatNumber(weather.windKmh, lang)} km/h
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-1 text-xs text-[var(--color-muted)]">
+    {updatedFormatted && (
+      <div class="flex items-center gap-1.5">
+        <Icon name="clock" size={14} class="text-[var(--color-accent)]" />
+        <span>{dict.weatherUpdatedLabel}: {updatedFormatted}</span>
+      </div>
+    )}
+    {weather.source === 'fallback' && (
+      <p class="text-[var(--color-warning)]">{dict.weatherFallbackNotice}</p>
+    )}
+  </div>
+</aside>

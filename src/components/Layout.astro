@@ -1,0 +1,74 @@
+---
+import '../styles/base.css';
+import type { CampaignRecord, Lang, ShopPublic } from '../lib/types';
+import { getDir, getHreflangLinks, sanitizeText } from '../lib/i18n';
+import { buildThemeCssVars } from '../lib/tenant';
+import { getPublicEnv } from '../lib/env';
+import AnnouncementBar from './AnnouncementBar.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: Lang;
+  shop?: ShopPublic;
+  campaigns?: CampaignRecord[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  lang = 'tr',
+  shop = Astro.locals.shop,
+  campaigns = [],
+  noindex = false,
+} = Astro.props;
+
+const dir = getDir(lang);
+const shopName = shop ? sanitizeText(shop.name) || 'SnowPeak' : 'SnowPeak';
+const fullTitle = title.includes(shopName) ? title : `${title} — ${shopName}`;
+const themeVars = shop ? buildThemeCssVars(shop.theme_config) : '';
+const hreflangs = shop
+  ? getHreflangLinks(Astro.url.pathname, Astro.url.origin, shop.features.arabic)
+  : [];
+const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
+---
+
+<!doctype html>
+<html lang={lang} dir={dir} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {hreflangs.map((item) => (
+      <link rel="alternate" hreflang={item.lang} href={item.href} />
+    ))}
+    {themeVars && (
+      <style is:inline set:html={`:root{${themeVars}}`} />
+    )}
+  </head>
+  <body class="min-h-dvh flex flex-col bg-[var(--color-bg)] text-[var(--color-text)] antialiased">
+    {campaigns.length > 0 && <AnnouncementBar campaigns={campaigns} lang={lang} />}
+    <Header
+      shop={shop}
+      lang={lang}
+      pathname={Astro.url.pathname}
+      search={Astro.url.search}
+    />
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer shop={shop} lang={lang} />
+    {shop && !turnstileSiteKey && (
+      <script
+        is:inline
+        set:html={`(()=>{try{var r=new URLSearchParams(location.search).get("ref");if(r&&/^[a-zA-Z0-9_-]{1,64}$/.test(r)&&!sessionStorage.getItem("sp_ref_"+r)){sessionStorage.setItem("sp_ref_"+r,"1");fetch("/api/ref-visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refCode:r})}).catch(function(){})}}catch(e){}})();`}
+      />
+    )}
+  </body>
+</html>

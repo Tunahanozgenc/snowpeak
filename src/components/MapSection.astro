@@ -1,0 +1,72 @@
+---
+import type { Lang, ShopPublic } from '../lib/types';
+import { t } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  shop: ShopPublic;
+  lang: Lang;
+}
+
+const { shop, lang } = Astro.props;
+const dict = t(lang);
+
+const rawUrl = shop.google_maps_url?.trim() ?? '';
+const safeMapsUrl =
+  rawUrl.startsWith('https://') || rawUrl.startsWith('http://') ? rawUrl : null;
+---
+
+<section
+  aria-labelledby="map-section-title"
+  class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 sm:p-6 flex flex-col md:flex-row items-stretch gap-6"
+>
+  <div class="flex-1 flex flex-col justify-between gap-4">
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-2 text-sm font-semibold text-[var(--color-accent)]">
+        <Icon name="map-pin" size={18} />
+        <span>{dict.mapTitle}</span>
+      </div>
+      <h2 id="map-section-title" class="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)]">
+        {dict.mapSubtitle}
+      </h2>
+      <p class="text-sm text-[var(--color-muted)]">{dict.trustNearSlope}</p>
+    </div>
+
+    <div>
+      {safeMapsUrl ? (
+        <a
+          href={safeMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-5 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+        >
+          <Icon name="map-pin" size={17} class="text-[var(--color-accent)]" />
+          <span>{dict.mapDirections}</span>
+          <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
+        </a>
+      ) : (
+        <span class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] px-4 text-xs text-[var(--color-muted)]">
+          <Icon name="map-pin" size={16} />
+          <span>{dict.mapPending}</span>
+        </span>
+      )}
+    </div>
+  </div>
+
+  <div
+    aria-hidden="true"
+    class="relative w-full md:w-80 lg:w-96 min-h-[180px] rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] overflow-hidden flex items-center justify-center"
+  >
+    <svg viewBox="0 0 360 180" class="w-full h-full" fill="none">
+      <path d="M-10 150 Q90 110 180 135 T370 105" stroke="var(--color-border)" stroke-width="1.5" opacity="0.55" />
+      <path d="M-10 115 Q110 75 210 100 T370 65" stroke="var(--color-border)" stroke-width="1.5" opacity="0.4" />
+      <path d="M-10 75 Q120 35 230 60 T370 30" stroke="var(--color-border)" stroke-width="1.5" opacity="0.25" />
+      <path d="M40 155 C110 120, 145 95, 225 78 C265 70, 300 50, 330 28" stroke="var(--color-accent)" stroke-width="2.5" stroke-dasharray="6 5" />
+      <circle cx="225" cy="78" r="16" fill="var(--color-accent)" opacity="0.16" />
+      <circle cx="225" cy="78" r="6" fill="var(--color-cta)" />
+    </svg>
+    <div class="absolute bottom-3 start-3 rounded-lg bg-[var(--color-bg)]/85 border border-[var(--color-border)]/60 px-2.5 py-1 text-xs font-medium text-[var(--color-text)]">
+      Palandöken · 3125m
+    </div>
+  </div>
+</section>

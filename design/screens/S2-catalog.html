@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SnowPeak Palandöken — Ekipman Kataloğu</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#febc60",
+            "on-error-container": "#ffdad6",
+            "inverse-surface": "#dee3ea",
+            "on-primary-fixed-variant": "#783200",
+            "surface-container-high": "#252a30",
+            "on-secondary-fixed-variant": "#004d66",
+            "on-surface-variant": "#bec8ce",
+            "surface-container-lowest": "#0a0f14",
+            "tertiary": "#ffdfba",
+            "on-surface": "#dee3ea",
+            "background": "#0f1419",
+            "surface-bright": "#353a3f",
+            "primary-fixed-dim": "#ffb690",
+            "outline-variant": "#3f484e",
+            "on-secondary-container": "#e9f6ff",
+            "tertiary-fixed-dim": "#fcba5e",
+            "primary-fixed": "#ffdbca",
+            "on-background": "#dee3ea",
+            "surface-dim": "#0f1419",
+            "on-primary-fixed": "#341100",
+            "secondary-fixed-dim": "#7bd1fa",
+            "primary": "#ffdece",
+            "surface-container-highest": "#30353b",
+            "on-tertiary-fixed-variant": "#633f00",
+            "error-container": "#93000a",
+            "surface-container-low": "#171c21",
+            "inverse-on-surface": "#2c3136",
+            "surface-container": "#1b2025",
+            "on-primary": "#552100",
+            "on-tertiary": "#452b00",
+            "on-secondary-fixed": "#001e2b",
+            "tertiary-fixed": "#ffddb5",
+            "secondary-fixed": "#c0e8ff",
+            "primary-container": "#ffb995",
+            "inverse-primary": "#9d4300",
+            "surface": "#0f1419",
+            "on-tertiary-container": "#754b00",
+            "error": "#ffb4ab",
+            "secondary": "#7bd1fa",
+            "on-error": "#690005",
+            "surface-tint": "#ffb690",
+            "on-secondary": "#003547",
+            "surface-variant": "#30353b",
+            "outline": "#899298",
+            "secondary-container": "#00799e",
+            "on-tertiary-fixed": "#2a1800",
+            "on-primary-container": "#8d3b00"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Plus Jakarta Sans"
+            ],
+            "display": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .geo-grid {
+      background-image: radial-gradient(rgba(125, 211, 252, 0.14) 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 flex justify-between items-center w-full px-4 py-3 bg-surface/95 backdrop-blur-md shadow-sm">
+<div class="flex items-center gap-2 min-w-0">
+<a aria-label="Geri" class="flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" href="#back">
+<span class="material-symbols-outlined">arrow_back</span>
+</a>
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-secondary shrink-0" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+<span class="text-base sm:text-lg font-headline font-extrabold tracking-tight text-on-surface truncate">SnowPeak Palandöken</span>
+</div>
+</div>
+<!-- Language Switcher -->
+<div aria-label="Dil Seçimi" class="flex items-center bg-surface-container-low rounded-xl p-1 shrink-0" role="group">
+<button class="lang-btn min-h-[36px] px-2.5 rounded-lg text-xs font-label font-semibold bg-secondary-container text-on-secondary-container transition-all duration-150" data-lang="TR" type="button">TR</button>
+<button class="lang-btn min-h-[36px] px-2.5 rounded-lg text-xs font-label font-medium text-on-surface-variant hover:text-on-surface transition-all duration-150" data-lang="EN" type="button">EN</button>
+<button class="lang-btn min-h-[36px] px-2.5 rounded-lg text-xs font-label font-medium text-on-surface-variant hover:text-on-surface transition-all duration-150" data-lang="AR" type="button">AR</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-8 flex flex-col gap-5">
+<!-- Page Title & Subtitle -->
+<section class="flex flex-col gap-1 text-start">
+<h1 class="text-2xl font-headline font-bold tracking-tight text-on-surface">Ekipman Kataloğu</h1>
+<p class="text-sm text-on-surface-variant">Palandöken pistleri için bakımlı ve güvenli kayak &amp; snowboard ekipmanları.</p>
+</section>
+<!-- Horizontal Category Filter Chips -->
+<section aria-label="Kategori Filtreleri" class="-mx-4 px-4 overflow-x-auto no-scrollbar">
+<div class="flex items-center gap-2.5 w-max py-1">
+<button class="filter-chip min-h-[44px] px-4 rounded-xl text-sm font-label font-semibold border border-secondary bg-secondary-container/25 text-secondary flex items-center gap-1.5 active:scale-95 transition-all duration-150" data-category="all" type="button">
+<span>Tümü</span>
+</button>
+<button class="filter-chip min-h-[44px] px-4 rounded-xl text-sm font-label font-medium border border-outline-variant/40 bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 active:scale-95 transition-all duration-150" data-category="rental" type="button">
+<span>Kiralık Setler</span>
+</button>
+<button class="filter-chip min-h-[44px] px-4 rounded-xl text-sm font-label font-medium border border-outline-variant/40 bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 active:scale-95 transition-all duration-150" data-category="sale" type="button">
+<span>Satış</span>
+</button>
+<button class="filter-chip min-h-[44px] px-4 rounded-xl text-sm font-label font-medium border border-outline-variant/40 bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center gap-1.5 active:scale-95 transition-all duration-150" data-category="accessories" type="button">
+<span>Ekipman &amp; Aksesuar</span>
+</button>
+</div>
+</section>
+<!-- Vertical List of Equipment Cards -->
+<section aria-label="Ekipman Listesi" class="flex flex-col gap-4">
+<!-- Card 1: Kayak Seti -->
+<article class="equipment-card bg-surface-container rounded-xl p-4 border border-outline-variant/30 flex flex-col gap-4 shadow-sm" data-item-category="rental">
+<div class="flex items-start gap-4">
+<!-- Geometric Placeholder Thumbnail -->
+<div class="w-24 h-24 shrink-0 rounded-xl bg-surface-container-lowest border border-outline-variant/30 geo-grid relative overflow-hidden flex items-center justify-center">
+<div class="absolute -bottom-3 -end-3 w-12 h-12 rounded-full bg-secondary/10"></div>
+<span class="material-symbols-outlined text-secondary text-3xl relative z-10">downhill_skiing</span>
+</div>
+<!-- Card Info -->
+<div class="flex-1 min-w-0 flex flex-col gap-1.5 text-start">
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-lg font-headline font-bold text-on-surface leading-snug">Kayak Seti</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-label font-semibold bg-surface-container-high shrink-0" style="color: #4ADE80;">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Müsait</span>
+</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Kayak, bağlama, ayakkabı ve baton</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-outline-variant/25">
+<div class="flex flex-col text-start">
+<span class="text-xs text-on-surface-variant">Günlük Kiralama</span>
+<span class="text-lg font-headline font-extrabold text-on-surface">950 TL <span class="text-xs font-body font-normal text-on-surface-variant">/ gün</span></span>
+</div>
+<a class="min-h-[44px] px-5 rounded-xl font-label font-bold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-transform duration-150" href="#kayak-seti" style="background-color: #F97316; color: #0F1419;">
+<span>İncele</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Card 2: Snowboard Seti -->
+<article class="equipment-card bg-surface-container rounded-xl p-4 border border-outline-variant/30 flex flex-col gap-4 shadow-sm" data-item-category="rental">
+<div class="flex items-start gap-4">
+<!-- Geometric Placeholder Thumbnail -->
+<div class="w-24 h-24 shrink-0 rounded-xl bg-surface-container-lowest border border-outline-variant/30 geo-grid relative overflow-hidden flex items-center justify-center">
+<div class="absolute -top-3 -start-3 w-12 h-12 rounded-full bg-secondary/10"></div>
+<span class="material-symbols-outlined text-secondary text-3xl relative z-10">snowboarding</span>
+</div>
+<!-- Card Info -->
+<div class="flex-1 min-w-0 flex flex-col gap-1.5 text-start">
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-lg font-headline font-bold text-on-surface leading-snug">Snowboard Seti</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-label font-semibold bg-surface-container-high shrink-0" style="color: #4ADE80;">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Müsait</span>
+</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Tahta, bağlama ve bot</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-outline-variant/25">
+<div class="flex flex-col text-start">
+<span class="text-xs text-on-surface-variant">Günlük Kiralama</span>
+<span class="text-lg font-headline font-extrabold text-on-surface">900 TL <span class="text-xs font-body font-normal text-on-surface-variant">/ gün</span></span>
+</div>
+<a class="min-h-[44px] px-5 rounded-xl font-label font-bold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-transform duration-150" href="#snowboard-seti" style="background-color: #F97316; color: #0F1419;">
+<span>İncele</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Card 3: Çocuk Kayak Seti -->
+<article class="equipment-card bg-surface-container rounded-xl p-4 border border-outline-variant/30 flex flex-col gap-4 shadow-sm" data-item-category="rental">
+<div class="flex items-start gap-4">
+<!-- Geometric Placeholder Thumbnail -->
+<div class="w-24 h-24 shrink-0 rounded-xl bg-surface-container-lowest border border-outline-variant/30 geo-grid relative overflow-hidden flex items-center justify-center">
+<div class="absolute inset-0 bg-gradient-to-tr from-secondary/5 to-transparent"></div>
+<span class="material-symbols-outlined text-secondary text-3xl relative z-10">ac_unit</span>
+</div>
+<!-- Card Info -->
+<div class="flex-1 min-w-0 flex flex-col gap-1.5 text-start">
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-lg font-headline font-bold text-on-surface leading-snug">Çocuk Kayak Seti</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-label font-semibold bg-surface-container-high shrink-0" style="color: #4ADE80;">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Müsait</span>
+</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">6-12 yaş güvenli ekipman seti</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-outline-variant/25">
+<div class="flex flex-col text-start">
+<span class="text-xs text-on-surface-variant">Günlük Kiralama</span>
+<span class="text-lg font-headline font-extrabold text-on-surface">650 TL <span class="text-xs font-body font-normal text-on-surface-variant">/ gün</span></span>
+</div>
+<a class="min-h-[44px] px-5 rounded-xl font-label font-bold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-transform duration-150" href="#cocuk-kayak-seti" style="background-color: #F97316; color: #0F1419;">
+<span>İncele</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+</div>
+</article>
+<!-- Card 4: Kask & Gözlük -->
+<article class="equipment-card bg-surface-container rounded-xl p-4 border border-outline-variant/30 flex flex-col gap-4 shadow-sm" data-item-category="accessories">
+<div class="flex items-start gap-4">
+<!-- Geometric Placeholder Thumbnail -->
+<div class="w-24 h-24 shrink-0 rounded-xl bg-surface-container-lowest border border-outline-variant/30 geo-grid relative overflow-hidden flex items-center justify-center">
+<div class="absolute -bottom-2 -start-2 w-10 h-10 rotate-45 bg-secondary/10"></div>
+<span class="material-symbols-outlined text-secondary text-3xl relative z-10">sports_motorsports</span>
+</div>
+<!-- Card Info -->
+<div class="flex-1 min-w-0 flex flex-col gap-1.5 text-start">
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-lg font-headline font-bold text-on-surface leading-snug">Kask &amp; Gözlük</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-label font-semibold bg-surface-container-high shrink-0" style="color: #4ADE80;">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>Müsait</span>
+</span>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">Darbe korumalı kask ve buğu önleyici gözlük</p>
+</div>
+</div>
+<div class="flex items-center justify-between pt-3 border-t border-outline-variant/25">
+<div class="flex flex-col text-start">
+<span class="text-xs text-on-surface-variant">Günlük Kiralama</span>
+<span class="text-lg font-headline font-extrabold text-on-surface">250 TL <span class="text-xs font-body font-normal text-on-surface-variant">/ gün</span></span>
+</div>
+<a class="min-h-[44px] px-5 rounded-xl font-label font-bold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-transform duration-150" href="#kask-gozluk" style="background-color: #F97316; color: #0F1419;">
+<span>İncele</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+</div>
+</article>
+</section>
+</main>
+<!-- Clean Footer with KVKK Notice -->
+<footer class="w-full px-4 py-6 bg-surface-container-low border-t border-outline-variant/30 mt-auto">
+<div class="max-w-2xl mx-auto flex flex-col items-center text-center gap-2">
+<p class="text-xs font-body text-on-surface-variant">
+        © 2025 SnowPeak Palandöken • <a class="text-secondary hover:underline underline-offset-4 py-2 inline-block" href="#kvkk">KVKK Aydınlatma Metni</a>
+</p>
+</div>
+</footer>
+<script>
+    // Category Filter Chips Interaction
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const equipmentCards = document.querySelectorAll('.equipment-card');
+
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const selectedCategory = chip.getAttribute('data-category');
+
+        filterChips.forEach(c => {
+          c.classList.remove('border-secondary', 'bg-secondary-container/25', 'text-secondary', 'font-semibold');
+          c.classList.add('border-outline-variant/40', 'bg-surface-container', 'text-on-surface-variant', 'font-medium');
+        });
+
+        chip.classList.remove('border-outline-variant/40', 'bg-surface-container', 'text-on-surface-variant', 'font-medium');
+        chip.classList.add('border-secondary', 'bg-secondary-container/25', 'text-secondary', 'font-semibold');
+
+        equipmentCards.forEach(card => {
+          const itemCat = card.getAttribute('data-item-category');
+          if (selectedCategory === 'all' || itemCat === selectedCategory) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Language Switcher Interaction
+    const langBtns = document.querySelectorAll('.lang-btn');
+    langBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        langBtns.forEach(b => {
+          b.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+          b.classList.add('text-on-surface-variant', 'font-medium');
+        });
+        btn.classList.remove('text-on-surface-variant', 'font-medium');
+        btn.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+      });
+    });
+  </script>
+</body></html>

@@ -1,3 +1,4 @@
 ---
-return Astro.redirect('/tr/', 302);
+const target = `/tr/${Astro.url.search}`;
+return Astro.redirect(target, 302);
 ---

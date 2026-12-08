@@ -1,0 +1,190 @@
+---
+import Layout from '../../../components/Layout.astro';
+import Icon from '../../../components/Icon.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+import type {
+  LeadRentalRecord,
+  LeadSelectedItem,
+  LeadSelectedItemsPayload,
+} from '../../../lib/types';
+import {
+  formatCurrencyTRY,
+  formatNumber,
+  parseLang,
+  pickLocalized,
+  sanitizeText,
+  t,
+} from '../../../lib/i18n';
+import { maskPriceForShop, requirePageFeature } from '../../../lib/flags';
+import { verifyLeadToken } from '../../../lib/auth';
+import { getServiceClient } from '../../../lib/supabase';
+import { buildWhatsAppBookingUrl } from '../../../lib/whatsapp';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const lang = parseLang(Astro.params.lang);
+const id = Astro.params.id?.trim();
+const token = Astro.url.searchParams.get('t')?.trim();
+const shop = Astro.locals.shop;
+
+if (!shop || !lang || !id || !UUID_REGEX.test(id)) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const isValidToken = await verifyLeadToken(id, shop.id, token);
+if (!isValidToken) {
+  return new Response('Not Found', { status: 404 });
+}
+
+let lead: LeadRentalRecord | null = null;
+try {
+  const service = getServiceClient();
+  lead = await service.selectSingle<LeadRentalRecord>('leads_rentals', {
+    eq: { id, shop_id: shop.id },
+  });
+} catch {
+  lead = null;
+}
+
+if (!lead) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const dict = t(lang);
+const showPrices = shop.features.show_prices;
+const maskedTotal = maskPriceForShop(shop, Number(lead.estimated_total));
+
+const rawItems: LeadSelectedItem[] = Array.isArray(lead.selected_items)
+  ? lead.selected_items
+  : Array.isArray((lead.selected_items as LeadSelectedItemsPayload | undefined)?.items)
+    ? (lead.selected_items as LeadSelectedItemsPayload).items
+    : [];
+
+const normalizedItems = rawItems.map((item) => ({
+  title: pickLocalized(item.title, lang),
+  size: item.size ? sanitizeText(item.size) : undefined,
+  quantity: Math.max(1, Number(item.quantity) || 1),
+}));
+
+const whatsappUrl = buildWhatsAppBookingUrl({
+  shopWhatsapp: shop.whatsapp_number,
+  shopName: shop.name,
+  lang,
+  leadId: lead.id,
+  customerName: lead.customer_name,
+  items: normalizedItems,
+  days: lead.days,
+  estimatedTotal: maskedTotal,
+  measurements: lead.measurements,
+  refSource: lead.ref_source,
+});
+
+const shortRef = lead.id.slice(0, 8).toUpperCase();
+const statusLabel = dict.leadStatusLabels[lead.status] ?? lead.status;
+---
+
+<Layout
+  title={dict.leadConfirmTitle}
+  description={dict.leadConfirmSubtitle}
+  lang={lang}
+  shop={shop}
+  noindex={true}
+>
+  <div class="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10 flex flex-col gap-6">
+    <section class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-6 sm:p-8 flex flex-col gap-6 shadow-md sp-reveal">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="h-12 w-12 rounded-xl bg-[var(--color-success)]/15 text-[var(--color-success)] flex items-center justify-center shrink-0">
+            <Icon name="check" size={24} />
+          </div>
+          <div>
+            <h1 class="font-display text-2xl font-extrabold text-[var(--color-text)]">
+              {dict.leadConfirmTitle}
+            </h1>
+            <p class="text-sm text-[var(--color-muted)]">{dict.leadConfirmSubtitle}</p>
+          </div>
+        </div>
+
+        <StatusBadge tone="accent" icon="clock" label={statusLabel} />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface-low)] p-4">
+        <div>
+          <span class="text-xs text-[var(--color-muted)]">{dict.leadReferenceLabel}</span>
+          <p class="font-mono text-base font-bold text-[var(--color-accent)]">#{shortRef}</p>
+        </div>
+        <div>
+          <span class="text-xs text-[var(--color-muted)]">{dict.leadDaysLabel}</span>
+          <p class="font-display text-base font-bold text-[var(--color-text)]">
+            {formatNumber(lead.days, lang)}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+          {dict.leadItemsLabel}
+        </h2>
+        <ul class="flex flex-col gap-2">
+          {normalizedItems.map((item) => (
+            <li class="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-surface-low)] px-4 py-3 text-sm text-[var(--color-text)]">
+              <span>
+                {item.title}
+                {item.size ? ` (${item.size})` : ''}
+              </span>
+              <span class="font-semibold text-[var(--color-accent)]">
+                × {formatNumber(item.quantity, lang)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 border-t border-[var(--color-border)]/40 pt-4">
+        <span class="text-sm font-semibold text-[var(--color-text)]">{dict.leadTotalLabel}</span>
+        {showPrices && maskedTotal !== null ? (
+          <span class="font-display text-2xl font-extrabold text-[var(--color-accent)]">
+            {formatCurrencyTRY(maskedTotal, lang)}
+          </span>
+        ) : (
+          <span class="text-xs font-medium text-[var(--color-muted)]">{dict.priceOnRequest}</span>
+        )}
+      </div>
+
+      {showPrices && <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>}
+
+      {whatsappUrl ? (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2.5 min-h-12 w-full rounded-xl bg-[var(--color-cta)] px-6 font-display text-base font-bold text-[var(--color-cta-text)] hover:brightness-110 sp-transition"
+        >
+          <Icon name="message" size={20} />
+          <span>{dict.whatsappButton}</span>
+          <Icon name="external-link" size={16} />
+        </a>
+      ) : (
+        <div class="rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-4 py-3.5 text-sm text-[var(--color-muted)] flex items-center gap-2.5">
+          <Icon name="info" size={18} class="text-[var(--color-accent)]" />
+          <span>{dict.whatsappPending}</span>
+        </div>
+      )}
+
+      <div class="flex justify-center pt-1">
+        <a
+          href={`/${lang}/`}
+          class="inline-flex items-center gap-1.5 min-h-11 px-4 text-sm font-semibold text-[var(--color-accent)] hover:underline"
+        >
+          <Icon name="arrow-left" size={16} />
+          <span>{dict.notFoundCta}</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</Layout>

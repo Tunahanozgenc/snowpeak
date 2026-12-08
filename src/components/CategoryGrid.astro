@@ -1,0 +1,71 @@
+---
+import type { Lang } from '../lib/types';
+import { t } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = t(lang);
+
+const skiTitle = lang === 'en' ? 'Ski Sets' : lang === 'ar' ? 'أطقم التزلج' : 'Kayak Setleri';
+const boardTitle = lang === 'en' ? 'Snowboard' : lang === 'ar' ? 'سنوبورد' : 'Snowboard';
+const saleTitle = dict.categorySale;
+const addonTitle = dict.categoryAddon;
+
+const categories = [
+  {
+    href: `/${lang}/urunler?category=rental`,
+    icon: 'ski' as const,
+    label: skiTitle,
+  },
+  {
+    href: `/${lang}/urunler?category=rental`,
+    icon: 'snowboard' as const,
+    label: boardTitle,
+  },
+  {
+    href: `/${lang}/urunler?category=sale`,
+    icon: 'tag' as const,
+    label: saleTitle,
+  },
+  {
+    href: `/${lang}/urunler?category=addon`,
+    icon: 'helmet' as const,
+    label: addonTitle,
+  },
+];
+---
+
+<section class="flex flex-col gap-4" aria-labelledby="categories-heading">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="categories-heading" class="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)]">
+      {dict.categoriesTitle}
+    </h2>
+    <a
+      href={`/${lang}/urunler`}
+      class="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl text-sm font-semibold text-[var(--color-accent)] hover:bg-[var(--color-surface)] sp-transition"
+    >
+      <span>{dict.categoryAll}</span>
+      <Icon name="arrow-right" size={16} />
+    </a>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
+    {categories.map((cat) => (
+      <a
+        href={cat.href}
+        class="group rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col items-start gap-3.5 min-h-11 hover:border-[var(--color-accent)]/60 hover:bg-[var(--color-surface-elevated)] sp-transition"
+      >
+        <div class="h-11 w-11 rounded-xl bg-[var(--color-surface-low)] border border-[var(--color-border)]/50 flex items-center justify-center text-[var(--color-accent)] group-hover:scale-105 sp-transition">
+          <Icon name={cat.icon} size={22} />
+        </div>
+        <span class="font-display text-base font-bold text-[var(--color-text)] text-start">
+          {cat.label}
+        </span>
+      </a>
+    ))}
+  </div>
+</section>

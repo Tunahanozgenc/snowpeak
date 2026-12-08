@@ -1,0 +1,88 @@
+import { getEnv } from 'astro/env/runtime';
+
+export type PublicEnvKey =
+  | 'PUBLIC_SUPABASE_URL'
+  | 'PUBLIC_SUPABASE_ANON_KEY'
+  | 'PUBLIC_TURNSTILE_SITE_KEY';
+
+function normalizeEnvValue(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function readImportMetaEnv(key: string): string | undefined {
+  try {
+    const metaEnv = (import.meta as { env?: Record<string, unknown> } | undefined)?.env;
+    return normalizeEnvValue(metaEnv?.[key]);
+  } catch {
+    return undefined;
+  }
+}
+
+function readProcessEnv(key: string): string | undefined {
+  try {
+    if (typeof process !== 'undefined' && process?.env) {
+      return normalizeEnvValue(process.env[key]);
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+export function getServerEnv(
+  key: string,
+  overrides?: Record<string, string | undefined>
+): string | undefined {
+  if (overrides && Object.prototype.hasOwnProperty.call(overrides, key)) {
+    return normalizeEnvValue(overrides[key]);
+  }
+
+  try {
+    const runtimeVal = normalizeEnvValue(getEnv(key));
+    if (runtimeVal !== undefined) return runtimeVal;
+  } catch {
+    // Ignore when astro/env/runtime is unavailable
+  }
+
+  const metaVal = readImportMetaEnv(key);
+  if (metaVal !== undefined) return metaVal;
+
+  return readProcessEnv(key);
+}
+
+export function getPublicEnv(
+  key: PublicEnvKey,
+  overrides?: Record<string, string | undefined>
+): string | undefined {
+  return getServerEnv(key, overrides);
+}
+
+export function isProductionRuntime(
+  overrides?: Record<string, string | undefined>
+): boolean {
+  if (overrides) {
+    const overrideNodeEnv = normalizeEnvValue(overrides.NODE_ENV);
+    const overrideEnv = normalizeEnvValue(overrides.ENVIRONMENT);
+    if (overrideNodeEnv !== undefined || overrideEnv !== undefined) {
+      return overrideNodeEnv === 'production' || overrideEnv === 'production';
+    }
+  }
+
+  try {
+    const metaEnv = (import.meta as { env?: Record<string, unknown> } | undefined)?.env;
+    if (metaEnv?.DEV === true) {
+      return false;
+    }
+    if (metaEnv?.PROD === true) {
+      return true;
+    }
+  } catch {
+    // Ignore
+  }
+
+  const nodeEnv = getServerEnv('NODE_ENV');
+  const envName = getServerEnv('ENVIRONMENT');
+  return nodeEnv === 'production' || envName === 'production';
+}
