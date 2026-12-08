@@ -6,6 +6,7 @@ import CategoryGrid from '../../components/CategoryGrid.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
 import MapSection from '../../components/MapSection.astro';
+import AlpineScrollEngine from '../../islands/AlpineScrollEngine';
 import HeroQuickConfigurator, {
   type ConfiguratorProduct,
   type ConfiguratorVariant,
@@ -116,6 +117,77 @@ const stats = [
         : dict.trustNoPrepayment,
   },
 ];
+
+const scrollCueLabel =
+  lang === 'en'
+    ? 'Scroll to explore Palandöken'
+    : lang === 'ar'
+      ? 'مرر لاستكشاف بالاندوكن'
+      : 'Palandöken deneyimini kaydırın';
+
+const descentBeats = [
+  {
+    kicker: lang === 'en' ? '01 · Summit' : lang === 'ar' ? '01 · القمة' : '01 · Zirve',
+    metric: `${formatNumber(3125, lang)}M`,
+    title:
+      lang === 'en'
+        ? 'High-Altitude Alpine Powder'
+        : lang === 'ar'
+          ? 'ثلوج عالية الجودة على ارتفاع شاهق'
+          : 'Yüksek Rakımlı Toz Kar Pistleri',
+    sub:
+      lang === 'en'
+        ? 'Freshly tuned carving skis & freeride boards ready steps from the gondola.'
+        : lang === 'ar'
+          ? 'معدات مضبوطة وجاهزة على بعد دقائق من التلفريك.'
+          : 'Teleferik istasyonuna dakikalar mesafede, her sabah bakımlı ekipman.',
+  },
+  {
+    kicker: lang === 'en' ? '02 · Live Slope Weather' : lang === 'ar' ? '02 · طقس المنحدرات' : '02 · Canlı Pist Havası',
+    metric: weather ? `${formatNumber(weather.tempC, lang)}°C` : `${formatNumber(-12, lang)}°C`,
+    title:
+      lang === 'en'
+        ? 'Crisp Sub-Zero Conditions'
+        : lang === 'ar'
+          ? 'أجواء مثالية للتزلج'
+          : 'Kristal Kar ve Keskin Görüş',
+    sub:
+      lang === 'en'
+        ? `Live Yr.no telemetry · Wind ${weather ? formatNumber(weather.windKmh, lang) : '14'} km/h.`
+        : lang === 'ar'
+          ? `بيانات مباشرة · سرعة الرياح ${weather ? formatNumber(weather.windKmh, lang) : '14'} كم/س.`
+          : `Canlı Yr.no pist verisi · Rüzgar ${weather ? formatNumber(weather.windKmh, lang) : '14'} km/s.`,
+  },
+  {
+    kicker: lang === 'en' ? '03 · Zero Waiting' : lang === 'ar' ? '03 · بدون انتظار' : '03 · Sıfır Bekleme',
+    metric: lang === 'en' ? '60 SEC' : lang === 'ar' ? '60 ثانية' : '60 SN',
+    title:
+      lang === 'en'
+        ? 'Pick Your Size, Ride Immediately'
+        : lang === 'ar'
+          ? 'اختر مقاسك وانطلق فوراً'
+          : 'Bedenini Seç, Dakikalar İçinde Piste Çık',
+    sub:
+      lang === 'en'
+        ? 'No prepayment online. Free size swap at the shop anytime.'
+        : lang === 'ar'
+          ? 'بدون دفع مسبق، مع ضمان تبديل المقاس مجاناً.'
+          : 'Online ön ödeme yok. Dükkanda ücretsiz beden değişim garantisi.',
+  },
+];
+
+const closingHeadline =
+  lang === 'en'
+    ? 'Ready for First Chair?'
+    : lang === 'ar'
+      ? 'هل أنت مستعد لأول جولة؟'
+      : 'İlk Teleferiğe Hazır mısın?';
+const closingSub =
+  lang === 'en'
+    ? 'Reserve your exact size in 30 seconds and pick up straight at Palandöken.'
+    : lang === 'ar'
+      ? 'احجز مقاسك الدقيق خلال 30 ثانية واستلم معداتك مباشرة.'
+      : 'Bedenini 30 saniyede ayırt, dükkanda beklemeden pistlere çık.';
 ---
 
 <Layout
@@ -125,37 +197,64 @@ const stats = [
   shop={shop}
   campaigns={campaigns}
 >
-  <div class="mx-auto w-full max-w-6xl px-4 py-5 sm:py-8 flex flex-col gap-9 sm:gap-12">
-    <!-- Full-Bleed Cinematic Palandöken Hero + Interactive Quick-Configurator -->
-    <section class="relative overflow-hidden rounded-3xl border border-[var(--color-border)]/75 bg-[var(--color-surface)] shadow-lg">
+  <AlpineScrollEngine client:idle />
+
+  <div class="relative z-20 mx-auto w-full max-w-6xl px-4 py-4 sm:py-6 flex flex-col gap-10 sm:gap-14">
+    <!-- 1. Apple-Style 100vh Edge-to-Edge Depth Hero -->
+    <section
+      data-sp-hero
+      class="relative min-h-[calc(100svh-5.5rem)] overflow-hidden rounded-3xl border border-[var(--color-text)]/10 bg-[var(--color-surface)] flex flex-col justify-between shadow-lg"
+    >
       <img
+        data-sp-hero-bg
         src={DEFAULT_HERO_IMAGE}
         alt=""
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
+        class="sp-hero-bg pointer-events-none absolute inset-0 h-full w-full object-cover opacity-85"
         loading="eager"
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/80 to-[var(--color-bg)]/55"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/75 to-[var(--color-bg)]/50"
       />
+      <!-- Foreground Parallax Mountain Ridge Silhouette -->
+      <svg
+        data-sp-hero-ridge
+        aria-hidden="true"
+        viewBox="0 0 1200 180"
+        class="pointer-events-none absolute inset-x-0 bottom-0 w-full h-24 sm:h-36 opacity-55"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M0 180 L0 120 L180 72 L360 125 L570 48 L790 118 L990 58 L1200 108 L1200 180 Z"
+          fill="var(--color-bg)"
+        />
+        <path
+          d="M0 120 L180 72 L360 125 L570 48 L790 118 L990 58 L1200 108"
+          stroke="var(--color-accent)"
+          stroke-opacity="0.35"
+          stroke-width="1.5"
+        />
+      </svg>
 
-      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-8 lg:p-10 items-center">
-        <!-- Left: Editorial Hero Stage -->
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-8 lg:p-10 my-auto items-center">
+        <!-- Left: Headline & Depth Dissolve Target -->
         <div
+          data-sp-hero-headline
           class={`${
             configuratorProducts.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
           } flex flex-col justify-between gap-6`}
         >
           <div class="flex flex-col gap-4">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)]/40 bg-[var(--color-bg)]/80 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-accent)] backdrop-blur-sm">
+              <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)]/40 bg-[var(--color-bg)]/80 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-accent)] backdrop-blur-md">
                 <Icon name="mountain" size={15} />
                 <span>{dict.heroBadge}</span>
               </span>
 
               {weather && (
-                <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)]/70 bg-[var(--color-bg)]/80 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text)] backdrop-blur-sm">
+                <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-text)]/15 bg-[var(--color-bg)]/80 px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text)] backdrop-blur-md">
                   <Icon name="snowflake" size={14} class="text-[var(--color-accent)]" />
                   <span>{formatNumber(weather.tempC, lang)}°C</span>
                   <span class="text-[var(--color-muted)]">·</span>
@@ -166,7 +265,7 @@ const stats = [
               )}
             </div>
 
-            <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-[var(--color-text)] leading-[1.06]">
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tighter text-[var(--color-text)] leading-[1.03]">
               {dict.heroTitle}
             </h1>
 
@@ -179,6 +278,7 @@ const stats = [
             <div class="flex flex-wrap items-center gap-3">
               <a
                 href={primaryCtaHref}
+                data-sp-magnetic
                 class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-6 font-display text-base font-bold sp-transition"
               >
                 <span>{primaryCtaLabel}</span>
@@ -188,7 +288,7 @@ const stats = [
               {shop.features.wizard && (
                 <a
                   href={`/${lang}/urunler`}
-                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)]/80 px-5 text-sm font-semibold text-[var(--color-text)] backdrop-blur-sm hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-text)]/15 bg-[var(--color-bg)]/75 px-5 text-sm font-semibold text-[var(--color-text)] backdrop-blur-md hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
                 >
                   <span>{dict.heroSecondaryCta}</span>
                 </a>
@@ -197,7 +297,7 @@ const stats = [
               {shop.features.coupons && (
                 <a
                   href={`/${lang}/kupon`}
-                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-bg)]/70 px-4 text-sm font-semibold text-[var(--color-accent)] backdrop-blur-sm hover:bg-[var(--color-surface-elevated)] sp-transition"
+                  class="inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-[var(--color-text)]/10 bg-[var(--color-bg)]/65 px-4 text-sm font-semibold text-[var(--color-accent)] backdrop-blur-md hover:bg-[var(--color-surface-elevated)] sp-transition"
                 >
                   <Icon name="ticket" size={17} />
                   <span>{dict.navCoupons}</span>
@@ -205,7 +305,7 @@ const stats = [
               )}
             </div>
 
-            <div class="grid grid-cols-3 gap-3 border-t border-[var(--color-border)]/50 pt-4 max-w-lg">
+            <div class="grid grid-cols-3 gap-3 border-t border-[var(--color-text)]/10 pt-4 max-w-lg">
               {stats.map((st) => (
                 <div class="flex flex-col gap-0.5">
                   <span class="font-display text-lg sm:text-2xl font-extrabold text-[var(--color-text)]">
@@ -218,7 +318,7 @@ const stats = [
           </div>
         </div>
 
-        <!-- Right: Interactive Live Quick-Configurator (Height-to-Size DB Matcher) -->
+        <!-- Right: Interactive Live Quick-Configurator -->
         {configuratorProducts.length > 0 && (
           <div class="lg:col-span-5">
             <HeroQuickConfigurator
@@ -232,37 +332,136 @@ const stats = [
           </div>
         )}
       </div>
-    </section>
 
-    <!-- Photography-Backed Category Vitrin -->
-    <CategoryGrid
-      lang={lang}
-      products={products}
-      variants={variants}
-      showPrices={shop.features.show_prices}
-    />
-
-    <!-- Featured Package (Studio Photo + Clickable DB Size Chips) -->
-    <PackageCard
-      shop={shop}
-      lang={lang}
-      featuredProduct={featuredProduct}
-      variants={variants}
-    />
-
-    <!-- Live Weather Telemetry + Trust Strip -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-      {weather && (
-        <div class="lg:col-span-5 flex flex-col">
-          <WeatherCard weather={weather} lang={lang} />
-        </div>
-      )}
-      <div class={`${weather ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col`}>
-        <TrustStrip lang={lang} />
+      <!-- Minimalist Glassmorphic Scroll Indicator Pill -->
+      <div
+        data-sp-scroll-cue
+        class="relative z-10 pb-4 flex justify-center pointer-events-none"
+      >
+        <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-text)]/15 bg-[var(--color-bg)]/75 px-4 py-1.5 text-xs font-medium text-[var(--color-muted)] backdrop-blur-md">
+          <Icon name="chevron-down" size={14} class="text-[var(--color-accent)]" />
+          <span>{scrollCueLabel}</span>
+        </span>
       </div>
     </section>
 
-    <!-- Map Section -->
-    <MapSection shop={shop} lang={lang} />
+    <!-- 2. Apple-Style Pinned Scrollytelling ("The Descent" — 3 Editorial Beats) -->
+    <section
+      data-sp-descent
+      aria-label={descentBeats[0]?.title}
+      class="relative min-h-[185vh] md:min-h-[240vh]"
+    >
+      <div class="sticky top-20 h-[calc(100dvh-6rem)] min-h-[460px] max-h-[680px] overflow-hidden rounded-3xl border border-[var(--color-text)]/10 bg-[var(--color-bg)] flex items-center justify-center shadow-lg">
+        <img
+          data-sp-descent-media
+          src={DEFAULT_HERO_IMAGE}
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
+          loading="lazy"
+        />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[var(--color-bg)]/85 via-[var(--color-bg)]/55 to-[var(--color-bg)]/90"
+        />
+
+        <!-- 3 Sequentially Choreographed Typography Beats -->
+        <div class="relative z-10 w-full max-w-3xl px-6 text-center h-64 sm:h-72 flex items-center justify-center">
+          {descentBeats.map((beat, idx) => (
+            <div
+              data-sp-descent-beat={String(idx)}
+              style={idx === 0 ? 'opacity: 1;' : 'opacity: 0;'}
+              class="sp-descent-beat absolute inset-0 flex flex-col items-center justify-center gap-3 px-4"
+            >
+              <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-bg)]/80 px-3.5 py-1 text-xs font-bold tracking-wider text-[var(--color-accent)] backdrop-blur-md">
+                {beat.kicker}
+              </span>
+              <div class="font-display text-5xl sm:text-7xl lg:text-8xl font-extrabold tracking-tighter text-[var(--color-text)]">
+                {beat.metric}
+              </div>
+              <h2 class="font-display text-xl sm:text-3xl font-bold text-[var(--color-text)]">
+                {beat.title}
+              </h2>
+              <p class="text-sm sm:text-base text-[var(--color-muted)] max-w-xl leading-relaxed">
+                {beat.sub}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <!-- Scrub Progress Bar -->
+        <div
+          aria-hidden="true"
+          class="absolute inset-x-8 bottom-6 h-1 rounded-full bg-[var(--color-text)]/10 overflow-hidden"
+        >
+          <div
+            data-sp-descent-progress
+            class="h-full w-full origin-left bg-[var(--color-accent)]"
+            style="transform: scaleX(0);"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Spotlight Bento Grid -->
+    <div data-sp-bento-grid class="flex flex-col gap-9 sm:gap-12">
+      <div data-sp-reveal data-sp-delay="0" class="sp-scroll-reveal">
+        <CategoryGrid
+          lang={lang}
+          products={products}
+          variants={variants}
+          showPrices={shop.features.show_prices}
+        />
+      </div>
+
+      <div data-sp-reveal data-sp-delay="60" class="sp-scroll-reveal">
+        <PackageCard
+          shop={shop}
+          lang={lang}
+          featuredProduct={featuredProduct}
+          variants={variants}
+        />
+      </div>
+
+      <section
+        data-sp-reveal
+        data-sp-delay="120"
+        class="sp-scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch"
+      >
+        {weather && (
+          <div class="lg:col-span-5 flex flex-col">
+            <WeatherCard weather={weather} lang={lang} />
+          </div>
+        )}
+        <div class={`${weather ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col`}>
+          <TrustStrip lang={lang} />
+        </div>
+      </section>
+
+      <div data-sp-reveal data-sp-delay="160" class="sp-scroll-reveal">
+        <MapSection shop={shop} lang={lang} />
+      </div>
+    </div>
+
+    <!-- 4. Minimalist Wide-Spaced Editorial CTA -->
+    <section
+      data-sp-reveal
+      class="sp-scroll-reveal rounded-3xl border border-[var(--color-text)]/10 bg-[var(--color-surface-low)]/70 px-6 py-12 sm:py-16 text-center flex flex-col items-center gap-5"
+    >
+      <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--color-text)] max-w-2xl">
+        {closingHeadline}
+      </h2>
+      <p class="text-sm sm:text-base text-[var(--color-muted)] max-w-lg leading-relaxed">
+        {closingSub}
+      </p>
+      <a
+        href={primaryCtaHref}
+        data-sp-magnetic
+        class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-8 font-display text-base font-bold sp-transition"
+      >
+        <span>{primaryCtaLabel}</span>
+        <Icon name="arrow-right" size={18} />
+      </a>
+    </section>
   </div>
 </Layout>
