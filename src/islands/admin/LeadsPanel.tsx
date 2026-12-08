@@ -6,7 +6,7 @@ import type {
   LeadSelectedItemsPayload,
   LeadStatus,
 } from '../../lib/types.ts';
-import { buildAdminReplyWhatsAppUrl } from '../../lib/whatsapp.ts';
+import { buildAdminReplyWhatsAppUrl, normalizeWhatsAppPhone } from '../../lib/whatsapp.ts';
 import AdminIcon from './AdminIcon.tsx';
 
 export interface LeadsPanelProps {
@@ -76,6 +76,10 @@ export default function LeadsPanel({
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [showQuote, setShowQuote] = useState(false);
+  const [quoteTier, setQuoteTier] = useState<'Ekonomi' | 'Performans' | 'Pro VIP' | 'Snowboard'>('Performans');
+  const [quoteDays, setQuoteDays] = useState(3);
+  const [quoteRiders, setQuoteRiders] = useState(1);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -236,16 +240,86 @@ export default function LeadsPanel({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={refreshLeads}
-          disabled={refreshing}
-          class="sp-transition inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] disabled:opacity-60"
-        >
-          <AdminIcon name="refresh" size={16} className={refreshing ? 'animate-spin' : ''} />
-          <span class="hidden sm:inline">Yenile</span>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowQuote((v) => !v)}
+            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer"
+          >
+            <AdminIcon name="tag" size={14} className="text-[#38BDF8]" />
+            <span>Hızlı Teklif</span>
+          </button>
+          <button
+            type="button"
+            onClick={refreshLeads}
+            disabled={refreshing}
+            class="sp-transition inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] disabled:opacity-60"
+          >
+            <AdminIcon name="refresh" size={16} className={refreshing ? 'animate-spin' : ''} />
+            <span class="hidden sm:inline">Yenile</span>
+          </button>
+        </div>
       </div>
+
+      {showQuote && (
+        <div class="rounded-2xl border border-[#38BDF8]/35 bg-[#0D111A] p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-sm font-bold text-[#F4F6FA]">Instagram DM / WhatsApp Hızlı Teklif</span>
+            <button type="button" onClick={() => setShowQuote(false)} class="text-xs text-slate-400 cursor-pointer">Kapat</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <select
+              value={quoteTier}
+              onChange={(e) => setQuoteTier((e.currentTarget as HTMLSelectElement).value as 'Ekonomi' | 'Performans' | 'Pro VIP' | 'Snowboard')}
+              class="min-h-10 rounded-xl border border-white/15 bg-[#06080D] px-2.5 text-xs text-[#F4F6FA]"
+            >
+              <option value="Ekonomi">Ekonomi (900 TL/g)</option>
+              <option value="Performans">Performans (1.300 TL/g)</option>
+              <option value="Pro VIP">Pro VIP (1.750 TL/g)</option>
+              <option value="Snowboard">Snowboard (1.350 TL/g)</option>
+            </select>
+            <input
+              type="number"
+              min={1}
+              max={14}
+              value={quoteDays}
+              onInput={(e) => setQuoteDays(Math.max(1, Number((e.currentTarget as HTMLInputElement).value)))}
+              class="min-h-10 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-xs text-[#F4F6FA]"
+              aria-label="Gün"
+            />
+            <input
+              type="number"
+              min={1}
+              max={10}
+              value={quoteRiders}
+              onInput={(e) => setQuoteRiders(Math.max(1, Number((e.currentTarget as HTMLInputElement).value)))}
+              class="min-h-10 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-xs text-[#F4F6FA]"
+              aria-label="Kişi"
+            />
+          </div>
+          {(() => {
+            const unit = quoteTier === 'Ekonomi' ? 900 : quoteTier === 'Pro VIP' ? 1750 : quoteTier === 'Snowboard' ? 1350 : 1300;
+            const total = unit * quoteDays * quoteRiders;
+            const origin = typeof window !== 'undefined' ? window.location.origin : '';
+            const quoteText = `${shopName} — ${quoteTier} Set (${quoteDays} Gün × ${quoteRiders} Kişi): ${formatCurrencyTRY(total, 'tr')}. Ön kayıt için: ${origin}/tr/paket?days=${quoteDays}`;
+            return (
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#06080D] px-3.5 py-2.5">
+                <span class="text-xs text-slate-300 truncate">{quoteText}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(quoteText).catch(() => {});
+                    showToast('Teklif mesajı panoya kopyalandı.');
+                  }}
+                  class="shrink-0 rounded-lg border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-3 py-1.5 text-xs font-bold text-[#F4F6FA] cursor-pointer"
+                >
+                  Kopyala
+                </button>
+              </div>
+            );
+          })()}
+        </div>
+      )}
 
       {toast && (
         <div
@@ -380,6 +454,41 @@ export default function LeadsPanel({
                       </span>
                     )}
                   </div>
+
+                  {(() => {
+                    const digits = normalizeWhatsAppPhone(lead.customer_phone);
+                    if (!digits) return null;
+                    const shortRef = lead.id.slice(0, 6).toUpperCase();
+                    const templates = [
+                      {
+                        label: 'Ekipman Hazır ✅',
+                        msg: `Merhaba ${sanitizeText(lead.customer_name)}, ${shopName} olarak #${shortRef} numaralı ekipmanlarınızı ölçülerinize göre hazırladık. Mağazamızda 2 dakikada teslim alabilirsiniz.`,
+                      },
+                      {
+                        label: 'Müsaitlik Onayı 🎿',
+                        msg: `Merhaba ${sanitizeText(lead.customer_name)}, #${shortRef} talebiniz onaylandı. Seçtiğiniz setler sizin için ayrılmıştır.`,
+                      },
+                      {
+                        label: 'Konum Gönder 📍',
+                        msg: `Merhaba ${sanitizeText(lead.customer_name)}, ${shopName} Palandöken Gondola istasyonuna 350m mesafededir: https://maps.google.com/?q=39.8528,41.2836`,
+                      },
+                    ];
+                    return (
+                      <div class="flex flex-wrap gap-1.5">
+                        {templates.map((tpl) => (
+                          <a
+                            key={tpl.label}
+                            href={`https://wa.me/${digits}?text=${encodeURIComponent(tpl.msg)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="rounded-lg border border-white/10 bg-[#06080D] px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-[#38BDF8]/50 hover:text-[#F4F6FA]"
+                          >
+                            {tpl.label}
+                          </a>
+                        ))}
+                      </div>
+                    );
+                  })()}
 
                   <div class="flex items-center justify-between gap-2">
                     <label

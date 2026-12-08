@@ -24,6 +24,11 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
   const [hours, setHours] = useState<string>(tc.workingHours ?? '08:00 – 19:00');
   const [heroUrl, setHeroUrl] = useState<string>(tc.heroImageUrl ?? '');
   const [atelierUrl, setAtelierUrl] = useState<string>(tc.atelierImageUrl ?? '');
+  const [announcementEnabled, setAnnouncementEnabled] = useState<boolean>(Boolean(tc.announcementEnabled));
+  const [announcementText, setAnnouncementText] = useState<string>(
+    tc.announcementText ?? 'Palandöken Ejder Pisti Açık • Online Ön Kayıtta %10 İndirim'
+  );
+  const [outOfStockText, setOutOfStockText] = useState<string>((tc.outOfStockSizes ?? []).join(', '));
 
   const [saving, setSaving] = useState(false);
   const [uploadingSlot, setUploadingSlot] = useState<'hero' | 'atelier' | null>(null);
@@ -94,6 +99,12 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
           workingHours: hours,
           heroImageUrl: heroUrl.trim() || null,
           atelierImageUrl: atelierUrl.trim() || null,
+          announcementEnabled,
+          announcementText,
+          outOfStockSizes: outOfStockText
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
         }),
       });
       if (!res.ok) {
@@ -297,7 +308,49 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
               placeholder={fallback}
               class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-xs text-[#F4F6FA]"
             />
-            {isOwner && (
+            {/* 4. Live Announcement Bar & Out-of-Stock Size Flags */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-[#F4F6FA]">Canlı Üst Duyuru Bandı &amp; Stok Bayrakları</h2>
+            <p class="text-xs text-slate-400">
+              Vitrindeki en üst duyuru şeridini açıp kapatın ve geçici olarak tükenen bedenleri işaretleyin.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#F4F6FA] cursor-pointer">
+            <input
+              type="checkbox"
+              disabled={!isOwner}
+              checked={announcementEnabled}
+              onChange={(e) => setAnnouncementEnabled((e.currentTarget as HTMLInputElement).checked)}
+            />
+            <span>Duyuru Aktif</span>
+          </label>
+        </div>
+
+        <input
+          type="text"
+          disabled={!isOwner}
+          value={announcementText}
+          onInput={(e) => setAnnouncementText((e.currentTarget as HTMLInputElement).value)}
+          placeholder="Palandöken Ejder Pisti Açık..."
+          class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
+        />
+
+        <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+          <span>Geçici Stok Dışı Bedenler (virgülle ayırın: ör. 44 EU Bot, L (59-61 cm) Kask)</span>
+          <input
+            type="text"
+            disabled={!isOwner}
+            value={outOfStockText}
+            onInput={(e) => setOutOfStockText((e.currentTarget as HTMLInputElement).value)}
+            placeholder="44 EU Bot, L Kask"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
+          />
+        </label>
+      </section>
+
+      {isOwner && (
               <label class="inline-flex items-center justify-center min-h-10 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer">
                 <span>
                   {uploadingSlot === slot ? 'Yükleniyor...' : 'Dosya Yükle (JPG/PNG/WebP ≤ 3MB)'}
@@ -312,6 +365,48 @@ export default function StorefrontPanel({ shop, role }: StorefrontPanelProps) {
             )}
           </div>
         ))}
+      </section>
+
+      {/* 4. Live Announcement Bar & Out-of-Stock Size Flags */}
+      <section class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-base font-bold text-[#F4F6FA]">Canlı Üst Duyuru Bandı &amp; Stok Bayrakları</h2>
+            <p class="text-xs text-slate-400">
+              Vitrindeki en üst duyuru şeridini açıp kapatın ve geçici olarak tükenen bedenleri işaretleyin.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#F4F6FA] cursor-pointer">
+            <input
+              type="checkbox"
+              disabled={!isOwner}
+              checked={announcementEnabled}
+              onChange={(e) => setAnnouncementEnabled((e.currentTarget as HTMLInputElement).checked)}
+            />
+            <span>Duyuru Aktif</span>
+          </label>
+        </div>
+
+        <input
+          type="text"
+          disabled={!isOwner}
+          value={announcementText}
+          onInput={(e) => setAnnouncementText((e.currentTarget as HTMLInputElement).value)}
+          placeholder="Palandöken Ejder Pisti Açık..."
+          class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
+        />
+
+        <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+          <span>Geçici Stok Dışı Bedenler (virgülle ayırın: ör. 44 EU Bot, L (59-61 cm) Kask)</span>
+          <input
+            type="text"
+            disabled={!isOwner}
+            value={outOfStockText}
+            onInput={(e) => setOutOfStockText((e.currentTarget as HTMLInputElement).value)}
+            placeholder="44 EU Bot, L Kask"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-sm text-[#F4F6FA]"
+          />
+        </label>
       </section>
 
       {isOwner && (

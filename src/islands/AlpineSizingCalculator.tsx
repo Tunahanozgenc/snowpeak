@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import type { Lang } from '../lib/types';
 import {
   calculateAlpineSizing,
+  HELMET_SIZES,
   type AlpineDiscipline,
   type AlpineSkillLevel,
 } from '../lib/sizing';
@@ -19,14 +20,16 @@ export interface AlpineSizingCalculatorProps {
 const LABELS = {
   tr: {
     badge: 'AKILLI BEDEN & HAZIRLIK REHBERİ',
-    title: 'Boy, Kilo ve Seviyene Göre Ekipmanını Hesapla',
+    title: 'Boy, Kilo ve Baş Ölçüne Göre Ekipmanını Hesapla',
     discipline: 'Disiplin',
     ski: 'Kayak',
     snowboard: 'Snowboard',
     kids: 'Çocuk Seti',
     height: 'Boy (cm)',
     weight: 'Kilo (kg)',
-    boot: 'Ayakkabı (EU)',
+    boot: 'Bot (EU / MP)',
+    helmet: 'Kask Baş Çevresi',
+    helmetTip: 'Kaşların 2 cm üzerinden mezurayla ölçün',
     skill: 'Seviye',
     beginner: 'Başlangıç',
     intermediate: 'Orta',
@@ -36,13 +39,14 @@ const LABELS = {
     recSki: 'Önerilen Kayak Boyu',
     recBoard: 'Önerilen Board Boyu',
     recFlex: 'Bot Sertliği (Flex)',
+    wideAlert: '44 EU+ Ayak: Wide (Geniş) Board önerilir',
     checklistTitle: 'Dükkana Gelmeden Hazırlık',
     checklist: [
-      'Termal içlik & uzun kayak çorabı (pamuklu değil)',
-      'Su geçirmez eldiven ve kar gözlüğü (yoksa dükkanda hazır)',
+      'Termal içlik & uzun teknik kayak çorabı (pamuklu değil)',
+      'S1/S2 Sis veya S3 Güneşli Zirve gözlüğü (dükkanda mevcut)',
       '08:00–19:00 arası 2 dakikada sıfır bekleme teslim',
     ],
-    ctaWizard: 'Bu Ölçülerle Paket Seç',
+    ctaWizard: 'Bu Kurulumla Rezervasyon Yap',
     ctaWa: 'WhatsApp ile Ölçüyü Gönder',
   },
   en: {
@@ -54,7 +58,9 @@ const LABELS = {
     kids: 'Kids Set',
     height: 'Height (cm)',
     weight: 'Weight (kg)',
-    boot: 'Boot Size (EU)',
+    boot: 'Boot (EU / MP)',
+    helmet: 'Helmet Circumference',
+    helmetTip: 'Measure around head 2 cm above eyebrows',
     skill: 'Skill Level',
     beginner: 'Beginner',
     intermediate: 'Intermediate',
@@ -64,13 +70,14 @@ const LABELS = {
     recSki: 'Recommended Ski',
     recBoard: 'Recommended Board',
     recFlex: 'Boot Flex Index',
+    wideAlert: 'EU 44+ Boot: Wide Snowboard recommended',
     checklistTitle: 'Before You Arrive',
     checklist: [
       'Thermal base layer & tall technical ski socks',
-      'Waterproof gloves & goggles (available in-shop)',
+      'S1/S2 Fog or S3 Sun goggles (available in-shop)',
       '2-minute zero-queue pickup daily 08:00–19:00',
     ],
-    ctaWizard: 'Select Package with Sizes',
+    ctaWizard: 'Reserve with This Setup',
     ctaWa: 'Send Sizing via WhatsApp',
   },
   ru: {
@@ -82,7 +89,9 @@ const LABELS = {
     kids: 'Детский сет',
     height: 'Рост (см)',
     weight: 'Вес (кг)',
-    boot: 'Обувь (EU)',
+    boot: 'Ботинки (EU / MP)',
+    helmet: 'Размер шлема',
+    helmetTip: 'Измерьте окружность на 2 см выше бровей',
     skill: 'Уровень',
     beginner: 'Новичок',
     intermediate: 'Средний',
@@ -92,13 +101,14 @@ const LABELS = {
     recSki: 'Длина лыж',
     recBoard: 'Длина сноуборда',
     recFlex: 'Жёсткость ботинка',
+    wideAlert: 'EU 44+: рекомендуется доска Wide',
     checklistTitle: 'Что взять с собой',
     checklist: [
       'Термобельё и высокие горнолыжные носки',
-      'Непромокаемые перчатки и маска (есть в прокате)',
+      'Маска S1/S2 или S3 (доступна в прокате)',
       'Выдача за 2 минуты без очереди с 08:00 до 19:00',
     ],
-    ctaWizard: 'Выбрать пакет',
+    ctaWizard: 'Забронировать этот сет',
     ctaWa: 'Отправить параметры в WhatsApp',
   },
   ar: {
@@ -110,7 +120,9 @@ const LABELS = {
     kids: 'طقم أطفال',
     height: 'الطول (سم)',
     weight: 'الوزن (كجم)',
-    boot: 'مقاس الحذاء (EU)',
+    boot: 'الحذاء (EU / MP)',
+    helmet: 'مقاس الخوذة',
+    helmetTip: 'قس محيط الرأس فوق الحاجبين بـ 2 سم',
     skill: 'المستوى',
     beginner: 'مبتدئ',
     intermediate: 'متوسط',
@@ -120,13 +132,14 @@ const LABELS = {
     recSki: 'طول الزلاجات',
     recBoard: 'طول اللوح',
     recFlex: 'صلابة الحذاء',
+    wideAlert: 'مقاس 44+: يُنصح بلوح Wide',
     checklistTitle: 'قبل وصولك للمتجر',
     checklist: [
       'ملابس حرارية وجوارب تزلج طويلة',
-      'قفازات مقاومة للماء ونظارة ثلج (متوفرة بالمتجر)',
+      'نظارة S1/S2 أو S3 متوفرة بالمتجر',
       'استلام سريع خلال دقيقتين يومياً 08:00–19:00',
     ],
-    ctaWizard: 'اختر الباقة بهذه المقاسات',
+    ctaWizard: 'احجز بهذه المقاسات',
     ctaWa: 'أرسل المقاسات عبر واتساب',
   },
 } as const;
@@ -142,6 +155,7 @@ export default function AlpineSizingCalculator({
   const [heightCm, setHeightCm] = useState(175);
   const [weightKg, setWeightKg] = useState(72);
   const [bootEu, setBootEu] = useState(42);
+  const [helmetCode, setHelmetCode] = useState<string>('M');
   const [skill, setSkill] = useState<AlpineSkillLevel>('intermediate');
   const [days, setDays] = useState(3);
   const [groupCount, setGroupCount] = useState(1);
@@ -158,19 +172,26 @@ export default function AlpineSizingCalculator({
     [heightCm, weightKg, bootEu, skill, discipline]
   );
 
+  const helmetLabel =
+    HELMET_SIZES.find((h) => h.code === helmetCode)?.label ?? result.recommendedHelmetLabel;
+
+  const wizardHref = `/${lang}/paket?days=${days}&height=${heightCm}&weight=${weightKg}&boot=${bootEu}&helmet=${encodeURIComponent(
+    helmetCode
+  )}&skill=${skill}&discipline=${discipline}`;
+
   const waDigits = normalizeWhatsAppPhone(shopWhatsapp);
   const waHref = useMemo(() => {
     if (!waDigits) return null;
     const text =
       lang === 'en'
-        ? `Hello ${shopName}, sizing request: ${discipline.toUpperCase()}, ${heightCm}cm, ${weightKg}kg, EU ${bootEu}, skill: ${skill}, ${days} days, ${groupCount} person(s).`
+        ? `Hello ${shopName}, sizing: ${discipline.toUpperCase()}, ${heightCm}cm, ${weightKg}kg, Boot ${bootEu} EU (${result.mondoPoint} MP), Helmet ${helmetLabel}, Skill: ${skill}, ${days} days, ${groupCount} rider(s).`
         : lang === 'ru'
-          ? `Здравствуйте, ${shopName}! Параметры подбора: ${discipline}, рост ${heightCm} см, вес ${weightKg} кг, обувь EU ${bootEu}, уровень: ${skill}, ${days} дн., ${groupCount} чел.`
+          ? `Здравствуйте, ${shopName}! Подбор: ${discipline}, ${heightCm} см, ${weightKg} кг, ботинки ${bootEu} EU (${result.mondoPoint} MP), шлем ${helmetLabel}, ${days} дн., ${groupCount} чел.`
           : lang === 'ar'
-            ? `مرحباً ${shopName}، طلب مقاسات: ${discipline}، الطول ${heightCm} سم، الوزن ${weightKg} كجم، الحذاء EU ${bootEu}، ${days} أيام، ${groupCount} أشخاص.`
-            : `Merhaba ${shopName}, beden hesaplama: ${discipline.toUpperCase()}, Boy ${heightCm} cm, Kilo ${weightKg} kg, Ayak EU ${bootEu}, Seviye: ${skill}, ${days} gün, ${groupCount} kişi.`;
+            ? `مرحباً ${shopName}، المقاسات: ${discipline}، ${heightCm} سم، ${weightKg} كجم، حذاء ${bootEu} EU، خوذة ${helmetLabel}، ${days} أيام، ${groupCount} أشخاص.`
+            : `Merhaba ${shopName}, beden hesabı: ${discipline.toUpperCase()}, Boy ${heightCm} cm, Kilo ${weightKg} kg, Bot ${bootEu} EU (${result.mondoPoint} MP), Kask ${helmetLabel}, Seviye: ${skill}, ${days} gün, ${groupCount} kişi.`;
     return `https://wa.me/${waDigits}?text=${encodeURIComponent(text)}`;
-  }, [waDigits, lang, shopName, discipline, heightCm, weightKg, bootEu, skill, days, groupCount]);
+  }, [waDigits, lang, shopName, discipline, heightCm, weightKg, bootEu, result.mondoPoint, helmetLabel, skill, days, groupCount]);
 
   const puff = (e: Event) => {
     const el = e.currentTarget as HTMLElement | null;
@@ -192,7 +213,6 @@ export default function AlpineSizingCalculator({
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 flex flex-col gap-5">
-          {/* Discipline */}
           <div class="flex flex-col gap-2">
             <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
               {c.discipline}
@@ -224,7 +244,6 @@ export default function AlpineSizingCalculator({
             </div>
           </div>
 
-          {/* Numeric Inputs */}
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label class="flex flex-col gap-1.5 text-xs text-slate-400">
               <span>{c.height}</span>
@@ -250,21 +269,27 @@ export default function AlpineSizingCalculator({
             </label>
             <label class="flex flex-col gap-1.5 text-xs text-slate-400">
               <span>{c.boot}</span>
-              <input
-                type="number"
-                min={28}
-                max={48}
+              <select
                 value={bootEu}
-                onInput={(e) => setBootEu(Number((e.currentTarget as HTMLInputElement).value))}
-                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
-              />
+                onChange={(e) => setBootEu(Number((e.currentTarget as HTMLSelectElement).value))}
+                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-2.5 font-mono text-xs font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
+              >
+                {Array.from({ length: 23 }, (_, i) => 26 + i).map((eu) => {
+                  const mp = Math.round((16.5 + (eu - 26) * 0.65) * 2) / 2;
+                  return (
+                    <option key={eu} value={eu}>
+                      {eu} EU / {mp} MP
+                    </option>
+                  );
+                })}
+              </select>
             </label>
             <label class="flex flex-col gap-1.5 text-xs text-slate-400">
               <span>{c.group}</span>
               <input
                 type="number"
                 min={1}
-                max={10}
+                max={6}
                 value={groupCount}
                 onInput={(e) => setGroupCount(Number((e.currentTarget as HTMLInputElement).value))}
                 class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
@@ -272,7 +297,37 @@ export default function AlpineSizingCalculator({
             </label>
           </div>
 
-          {/* Skill & Duration */}
+          {/* Helmet circumference selector with inline measurement tooltip */}
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
+                {c.helmet}
+              </span>
+              <span class="text-[11px] text-slate-400" title={c.helmetTip}>
+                ⓘ {c.helmetTip}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              {HELMET_SIZES.map((h) => (
+                <button
+                  key={h.code}
+                  type="button"
+                  onClick={(e) => {
+                    setHelmetCode(h.code);
+                    puff(e);
+                  }}
+                  class={`min-h-10 rounded-xl border px-2 text-[11px] font-bold tabular-nums cursor-pointer ${
+                    helmetCode === h.code
+                      ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
+                      : 'border-white/[0.08] bg-[#06080D] text-slate-400 hover:text-[#F4F6FA]'
+                  }`}
+                >
+                  {h.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-2">
               <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
@@ -333,25 +388,35 @@ export default function AlpineSizingCalculator({
         </div>
 
         {/* Live Recommended Gear Telemetry Box */}
-        <div class="lg:col-span-5 rounded-2xl border border-[#38BDF8]/30 bg-[#06080D] p-5 sm:p-6 flex flex-col gap-5">
+        <div class="lg:col-span-5 rounded-2xl border border-[#38BDF8]/30 bg-[#06080D] p-5 sm:p-6 flex flex-col gap-4">
           <div class="grid grid-cols-2 gap-3">
             <div class="rounded-xl border border-white/[0.08] bg-[#0D111A] p-3.5">
               <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                 {discipline === 'snowboard' ? c.recBoard : c.recSki}
               </div>
               <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#38BDF8]">
-                {discipline === 'snowboard' ? result.boardLengthCm : result.skiLengthCm} cm
+                {discipline === 'snowboard' ? result.boardLengthCm : result.skiLengthCm}
+                {discipline === 'snowboard' && result.wideBoardAlert ? 'W' : ''} cm
               </div>
             </div>
             <div class="rounded-xl border border-white/[0.08] bg-[#0D111A] p-3.5">
               <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
                 {c.recFlex}
               </div>
-              <div class="mt-1 font-display text-lg font-bold tabular-nums text-[#F4F6FA]">
+              <div class="mt-1 font-display text-sm sm:text-base font-bold tabular-nums text-[#F4F6FA]">
                 {result.bootFlex}
+              </div>
+              <div class="font-mono text-[10px] text-slate-400">
+                {bootEu} EU / {result.mondoPoint} MP
               </div>
             </div>
           </div>
+
+          {result.wideBoardAlert && (
+            <div class="rounded-xl border border-amber-400/35 bg-amber-950/30 px-3 py-2 text-xs font-semibold text-amber-200">
+              {c.wideAlert}
+            </div>
+          )}
 
           <div class="space-y-2 border-t border-white/[0.08] pt-4">
             <div class="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-400">
@@ -370,7 +435,7 @@ export default function AlpineSizingCalculator({
           <div class="flex flex-wrap items-center gap-3 pt-1">
             {wizardEnabled && (
               <SnowCapButton
-                href={`/${lang}/paket?days=${days}`}
+                href={wizardHref}
                 variant="primary"
                 icon="ski"
                 label={c.ctaWizard}

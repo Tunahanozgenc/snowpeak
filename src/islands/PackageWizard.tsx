@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Lang, ProductCategory } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
 import { calculateRentalTotal } from '../lib/pricing';
-import { calculateAlpineSizing, type AlpineSkillLevel } from '../lib/sizing';
+import { calculateAlpineSizing, euToMondoPoint, HELMET_SIZES, type AlpineSkillLevel } from '../lib/sizing';
 import { triggerSnowPuff } from '../lib/snowPhysics';
+import { normalizeWhatsAppPhone } from '../lib/whatsapp';
 import Icon from './Icon';
 import FrostMeltCard from './ui/FrostMeltCard';
 import SnowCapButton from './ui/SnowCapButton';
@@ -35,6 +36,7 @@ interface PackageWizardProps {
   lang: Lang;
   shopId: string;
   shopName: string;
+  shopWhatsapp?: string | null;
   products: WizardProductItem[];
   variants: WizardVariantItem[];
   campaigns: WizardCampaignItem[];
@@ -42,6 +44,13 @@ interface PackageWizardProps {
   turnstileSiteKey: string;
   initialProductId?: string;
   initialVariantId?: string;
+  initialPackageSlug?: string;
+  initialHeight?: string;
+  initialWeight?: string;
+  initialBoot?: string;
+  initialHelmet?: string;
+  initialSkill?: string;
+  initialDiscipline?: string;
   initialDays?: number;
   initialStep?: 1 | 2 | 3;
 }
@@ -81,6 +90,8 @@ declare global {
 export default function PackageWizard({
   lang,
   shopId,
+  shopName,
+  shopWhatsapp,
   products,
   variants,
   campaigns,
@@ -88,6 +99,12 @@ export default function PackageWizard({
   turnstileSiteKey,
   initialProductId,
   initialVariantId,
+  initialPackageSlug,
+  initialHeight,
+  initialWeight,
+  initialBoot,
+  initialHelmet,
+  initialSkill,
   initialDays = 2,
   initialStep = 1,
 }: PackageWizardProps) {
@@ -107,9 +124,20 @@ export default function PackageWizard({
     if (initialProductId && rentalProducts.some((p) => p.id === initialProductId)) {
       return initialProductId;
     }
+    if (initialPackageSlug) {
+      const slug = initialPackageSlug.toLowerCase();
+      const matched = rentalProducts.find((p) => {
+        const t = p.title.toLowerCase();
+        if (slug.includes('board') || slug.includes('burton')) return t.includes('board');
+        if (slug.includes('cocuk') || slug.includes('junior')) return t.includes('çocuk') || t.includes('junior') || t.includes('kid');
+        if (slug.includes('vip') || slug.includes('pro')) return p.isFeatured || t.includes('pro') || t.includes('vip');
+        return false;
+      });
+      if (matched) return matched.id;
+    }
     const featured = rentalProducts.find((p) => p.isFeatured);
     return featured?.id ?? rentalProducts[0]?.id ?? '';
-  }, [initialProductId, rentalProducts]);
+  }, [initialProductId, initialPackageSlug, rentalProducts]);
 
   const initialAddons = useMemo(() => {
     if (initialProductId && addonProducts.some((p) => p.id === initialProductId)) {
@@ -136,10 +164,14 @@ export default function PackageWizard({
   const [days, setDays] = useState<number>(initialDays);
   const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>(initialAddons);
   const [addonVariants, setAddonVariants] = useState<Record<string, string>>({});
-  const [heightCm, setHeightCm] = useState<string>('');
-  const [weightKg, setWeightKg] = useState<string>('');
-  const [shoeSize, setShoeSize] = useState<string>('');
-  const [skillLevel, setSkillLevel] = useState<AlpineSkillLevel>('intermediate');
+  const [heightCm, setHeightCm] = useState<string>(initialHeight ?? '');
+  const [weightKg, setWeightKg] = useState<string>(initialWeight ?? '');
+  const [shoeSize, setShoeSize] = useState<string>(initialBoot ?? '');
+  const [helmetCode, setHelmetCode] = useState<string>(initialHelmet ?? 'M');
+  const [riderCount, setRiderCount] = useState<number>(1);
+  const [skillLevel, setSkillLevel] = useState<AlpineSkillLevel>(
+    initialSkill === 'beginner' || initialSkill === 'advanced' ? initialSkill : 'intermediate'
+  );
   const [couponCode, setCouponCode] = useState<string>('');
 
   const [customerName, setCustomerName] = useState<string>('');
@@ -915,28 +947,71 @@ export default function PackageWizard({
               </div>
             </div>
             {(() => {
+              const bootNum = Number(shoeSize) || 42;
               const rec = calculateAlpineSizing({
                 heightCm: Number(heightCm) || 175,
                 weightKg: Number(weightKg) || 72,
-                bootEu: Number(shoeSize) || 42,
+                bootEu: bootNum,
                 skill: skillLevel,
                 discipline: 'ski',
               });
+              const mp = euToMondoPoint(bootNum);
               return (
-                <div class="mt-1 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/25 bg-[#06080D] px-4 py-2.5 font-mono text-xs tabular-nums">
-                  <span class="text-slate-400">
-                    {lang === 'en'
-                      ? 'Recommended Fit:'
-                      : lang === 'ru'
-                        ? 'Рекомендация:'
-                        : lang === 'ar'
-                          ? 'المقاس المقترح:'
-                          : 'Önerilen Kurulum:'}
-                  </span>
-                  <div class="flex flex-wrap items-center gap-4 text-[#F4F6FA]">
-                    <span>Ski: <strong class="text-[#38BDF8]">{rec.skiLengthCm} cm</strong></span>
-                    <span>Board: <strong class="text-[#38BDF8]">{rec.boardLengthCm} cm</strong></span>
-                    <span>Flex: <strong class="text-[#38BDF8]">{rec.bootFlex}</strong></span>
+                <div class="mt-1 flex flex-col gap-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] font-mono text-slate-400">Kask:</span>
+                      {HELMET_SIZES.map((h) => (
+                        <button
+                          key={h.code}
+                          type="button"
+                          onClick={() => setHelmetCode(h.code)}
+                          class={`rounded-lg border px-2 py-1 font-mono text-[10px] font-bold cursor-pointer ${
+                            helmetCode === h.code
+                              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
+                              : 'border-white/10 bg-[#06080D] text-slate-400'
+                          }`}
+                        >
+                          {h.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] font-mono text-slate-400">
+                        {lang === 'en' ? 'Riders:' : lang === 'ru' ? 'Гостей:' : lang === 'ar' ? 'عدد:' : 'Kişi:'}
+                      </span>
+                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setRiderCount(n)}
+                          class={`h-7 w-7 rounded-lg border font-mono text-[11px] font-bold cursor-pointer ${
+                            riderCount === n
+                              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
+                              : 'border-white/10 bg-[#06080D] text-slate-400'
+                          }`}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/25 bg-[#06080D] px-4 py-2.5 font-mono text-xs tabular-nums">
+                    <span class="text-slate-400">
+                      {lang === 'en'
+                        ? 'Recommended Fit:'
+                        : lang === 'ru'
+                          ? 'Рекомендация:'
+                          : lang === 'ar'
+                            ? 'المقاس المقترح:'
+                            : 'Önerilen Kurulum:'}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-4 text-[#F4F6FA]">
+                      <span>Ski: <strong class="text-[#38BDF8]">{rec.skiLengthCm} cm</strong></span>
+                      <span>Board: <strong class="text-[#38BDF8]">{rec.boardLengthCm}{rec.wideBoardAlert ? 'W' : ''} cm</strong></span>
+                      <span>Boot: <strong class="text-[#38BDF8]">{bootNum} EU / {mp} MP</strong></span>
+                      <span>Flex: <strong class="text-[#38BDF8]">{rec.bootFlex}</strong></span>
+                    </div>
                   </div>
                 </div>
               );
@@ -1128,7 +1203,7 @@ export default function PackageWizard({
             )}
           </div>
 
-          <div class="flex items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button
               type="button"
               onClick={handleBack}
@@ -1138,13 +1213,32 @@ export default function PackageWizard({
               <span>{dict.wizardBack}</span>
             </button>
 
-            <SnowCapButton
-              type="submit"
-              disabled={submitting}
-              variant="primary"
-              icon="ski"
-              label={submitting ? dict.wizardSubmitting : dict.wizardSubmit}
-            />
+            <div class="flex flex-wrap items-center gap-2.5">
+              {(() => {
+                const waDigits = normalizeWhatsAppPhone(shopWhatsapp);
+                if (!waDigits) return null;
+                const prodTitle = rentalProducts.find((p) => p.id === primaryProductId)?.title ?? 'Kayak/Board';
+                const quickMsg = `${shopName}: ${prodTitle} (${days} gün, ${riderCount} kişi, Boy:${heightCm || '175'}, Kilo:${weightKg || '72'}, Bot:${shoeSize || '42'} EU, Kask:${helmetCode})`;
+                return (
+                  <a
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(quickMsg)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#06080D] px-4 text-xs font-bold text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
+                  >
+                    <Icon name="message" size={15} class="text-[#38BDF8]" />
+                    <span>WhatsApp</span>
+                  </a>
+                );
+              })()}
+              <SnowCapButton
+                type="submit"
+                disabled={submitting}
+                variant="primary"
+                icon="ski"
+                label={submitting ? dict.wizardSubmitting : dict.wizardSubmit}
+              />
+            </div>
           </div>
         </form>
       )}

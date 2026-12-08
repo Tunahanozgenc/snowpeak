@@ -126,6 +126,12 @@ const localBusinessLd = !noindex && shop
   </head>
   <body class="min-h-dvh flex flex-col bg-[#06080D] text-[#F4F6FA] antialiased">
     {!noindex && <SnowPhysicsLayer client:only="preact" />}
+    {!noindex && tc?.announcementEnabled && tc?.announcementText && (
+      <div class="w-full border-b border-[#38BDF8]/30 bg-[#0D111A] px-4 py-2 text-center font-mono text-[11px] font-semibold tracking-wider text-[#F4F6FA]">
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-[#38BDF8] me-2 align-middle" />
+        <span>{sanitizeText(tc.announcementText)}</span>
+      </div>
+    )}
     {campaigns.length > 0 && <AnnouncementBar campaigns={campaigns} lang={lang} />}
     <Header
       shop={shop}

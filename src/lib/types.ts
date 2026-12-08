@@ -24,6 +24,9 @@ export interface ShopThemeConfig {
   workingHours?: string;
   heroImageUrl?: string;
   atelierImageUrl?: string;
+  announcementEnabled?: boolean;
+  announcementText?: string;
+  outOfStockSizes?: string[];
 }
 
 export interface ShopPublic {

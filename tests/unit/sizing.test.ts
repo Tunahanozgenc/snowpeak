@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateAlpineSizing } from '../../src/lib/sizing.ts';
+import { calculateAlpineSizing, euToMondoPoint, HELMET_SIZES } from '../../src/lib/sizing.ts';
 import { formatCurrencyTRY, getDir, getHreflangLinks, parseLang, t } from '../../src/lib/i18n.ts';
 import { buildWhatsAppBookingUrl } from '../../src/lib/whatsapp.ts';
 
@@ -14,6 +14,9 @@ test('calculateAlpineSizing: returns realistic ski/board lengths and flex by ski
   });
   assert.equal(beginner.skiLengthCm, 160);
   assert.equal(beginner.recommendedTier, 'economy');
+  assert.equal(beginner.wideBoardAlert, false);
+  assert.equal(euToMondoPoint(42), 27);
+  assert.equal(HELMET_SIZES.length, 5);
 
   const proWide = calculateAlpineSizing({
     heightCm: 182,
@@ -22,8 +25,9 @@ test('calculateAlpineSizing: returns realistic ski/board lengths and flex by ski
     skill: 'advanced',
     discipline: 'snowboard',
   });
-  assert.equal(proWide.boardLengthCm, 168);
+  assert.equal(proWide.boardLengthCm, 165);
   assert.equal(proWide.recommendedTier, 'pro');
+  assert.equal(proWide.wideBoardAlert, true);
   assert.ok(proWide.bootFlex.includes('Wide'));
 });
 

@@ -15,6 +15,9 @@ const storefrontPatchSchema = z.object({
   whatsappNumber: z.string().max(32).nullable().optional(),
   heroImageUrl: z.string().max(500).nullable().optional(),
   atelierImageUrl: z.string().max(500).nullable().optional(),
+  announcementEnabled: z.boolean().optional(),
+  announcementText: z.string().max(180).optional(),
+  outOfStockSizes: z.array(z.string().max(40)).max(40).optional(),
 });
 
 function json(data: unknown, status: number, cookies: string[] = []): Response {
@@ -79,6 +82,16 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
     const safeAtelier = sanitizeImageUrl(d.atelierImageUrl);
     if (!safeAtelier) return json({ error: 'invalid_atelier_url' }, 400, auth.session.setCookies);
     nextTheme.atelierImageUrl = safeAtelier;
+  }
+
+  if (typeof d.announcementEnabled === 'boolean') {
+    nextTheme.announcementEnabled = d.announcementEnabled;
+  }
+  if (d.announcementText !== undefined) {
+    nextTheme.announcementText = sanitizeText(d.announcementText).slice(0, 180);
+  }
+  if (d.outOfStockSizes !== undefined) {
+    nextTheme.outOfStockSizes = d.outOfStockSizes.map((s) => sanitizeText(s)).filter(Boolean);
   }
 
   const patchRow: Record<string, unknown> = {

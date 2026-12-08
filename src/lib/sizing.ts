@@ -1,6 +1,36 @@
 export type AlpineSkillLevel = 'beginner' | 'intermediate' | 'advanced';
 export type AlpineDiscipline = 'ski' | 'snowboard' | 'kids';
 
+export interface HelmetSizeOption {
+  code: 'XS' | 'S' | 'M' | 'L' | 'XL';
+  rangeCm: string;
+  label: string;
+  noteTr: string;
+}
+
+export const HELMET_SIZES: readonly HelmetSizeOption[] = [
+  { code: 'XS', rangeCm: '51–54 cm', label: 'XS (51–54 cm)', noteTr: 'Çocuk / Genç' },
+  { code: 'S', rangeCm: '54–56 cm', label: 'S (54–56 cm)', noteTr: 'Yetişkin S' },
+  { code: 'M', rangeCm: '56–59 cm', label: 'M (56–59 cm)', noteTr: 'Yetişkin M' },
+  { code: 'L', rangeCm: '59–61 cm', label: 'L (59–61 cm)', noteTr: 'Yetişkin L' },
+  { code: 'XL', rangeCm: '61–63 cm', label: 'XL (61–63 cm)', noteTr: 'Yetişkin XL' },
+] as const;
+
+export const OUTERWEAR_SIZES = [
+  { code: 'XS', height: '155–165 cm', chest: '84–90 cm', spec: '20K / 20K Membran' },
+  { code: 'S', height: '165–173 cm', chest: '90–96 cm', spec: '20K / 20K Membran' },
+  { code: 'M', height: '173–180 cm', chest: '96–104 cm', spec: '20K / 20K Membran' },
+  { code: 'L', height: '180–187 cm', chest: '104–112 cm', spec: '20K / 20K Membran' },
+  { code: 'XL', height: '185–194 cm', chest: '112–120 cm', spec: '20K / 20K Membran' },
+  { code: 'XXL', height: '190+ cm', chest: '120–128 cm', spec: '20K / 20K Membran' },
+] as const;
+
+export const GOGGLE_SPECS = [
+  { code: 'S1/S2', label: 'S1/S2 Sis & Bulutlu Hava · Anti-Fog Çift Lens' },
+  { code: 'S3', label: 'S3 Güneşli Zirve · UV400 Polarize' },
+  { code: 'OTG', label: 'OTG · Numaralı Gözlük Uyumlu' },
+] as const;
+
 export interface AlpineSizingInput {
   heightCm: number;
   weightKg: number;
@@ -12,7 +42,10 @@ export interface AlpineSizingInput {
 export interface AlpineSizingResult {
   skiLengthCm: number;
   boardLengthCm: number;
+  mondoPoint: number;
   bootFlex: string;
+  wideBoardAlert: boolean;
+  recommendedHelmetLabel: string;
   recommendedTier: 'economy' | 'performance' | 'pro';
 }
 
@@ -20,36 +53,56 @@ function clamp(v: number, min: number, max: number): number {
   return v < min ? min : v > max ? max : v;
 }
 
+/** Converts EU boot size (26–48) to alpine Mondo Point (cm). */
+export function euToMondoPoint(bootEu: number): number {
+  const eu = clamp(Math.round(bootEu || 42), 26, 48);
+  const mp = 16.5 + (eu - 26) * 0.65;
+  return Math.round(mp * 2) / 2;
+}
+
 export function calculateAlpineSizing(input: AlpineSizingInput): AlpineSizingResult {
   const height = clamp(Math.round(input.heightCm || 175), 110, 210);
   const weight = clamp(Math.round(input.weightKg || 72), 25, 130);
-  const bootEu = clamp(Math.round(input.bootEu || 42), 28, 48);
+  const bootEu = clamp(Math.round(input.bootEu || 42), 26, 48);
 
   const skillSkiOffset =
     input.skill === 'beginner' ? -15 : input.skill === 'advanced' ? -4 : -10;
   const weightSkiOffset = weight > 90 ? 3 : weight < 55 ? -3 : 0;
   const rawSki =
     input.discipline === 'kids'
-      ? clamp(height - 18, 90, 145)
-      : clamp(height + skillSkiOffset + weightSkiOffset, 135, 190);
+      ? clamp(height - 18, 80, 135)
+      : clamp(height + skillSkiOffset + weightSkiOffset, 145, 185);
 
   const skillBoardOffset =
     input.skill === 'beginner' ? -22 : input.skill === 'advanced' ? -14 : -18;
   const weightBoardOffset = weight > 88 ? 3 : weight < 55 ? -2 : 0;
   const rawBoard =
     input.discipline === 'kids'
-      ? clamp(height - 22, 95, 138)
-      : clamp(height + skillBoardOffset + weightBoardOffset, 138, 168);
+      ? clamp(height - 22, 100, 138)
+      : clamp(height + skillBoardOffset + weightBoardOffset, 138, 165);
 
-  const isWide = bootEu >= 45;
+  const mondoPoint = euToMondoPoint(bootEu);
+  const wideBoardAlert = bootEu >= 44;
+
   const bootFlex =
     input.discipline === 'kids'
-      ? '45–60 Soft'
+      ? '45–60 Çocuk'
       : input.skill === 'beginner'
-        ? '75–85 Comfort'
+        ? '60–80 Başlangıç'
         : input.skill === 'advanced'
-          ? `110–125 Pro${isWide ? ' (Wide)' : ''}`
-          : `90–105 All-Mtn${isWide ? ' (Wide)' : ''}`;
+          ? `110–130 İleri${wideBoardAlert ? ' (Wide)' : ''}`
+          : `90–105 Orta${wideBoardAlert ? ' (Wide)' : ''}`;
+
+  const recommendedHelmetLabel =
+    input.discipline === 'kids' || height < 152
+      ? HELMET_SIZES[0].label
+      : height < 168
+        ? HELMET_SIZES[1].label
+        : height < 182
+          ? HELMET_SIZES[2].label
+          : height < 192
+            ? HELMET_SIZES[3].label
+            : HELMET_SIZES[4].label;
 
   const recommendedTier =
     input.skill === 'advanced'
@@ -61,7 +114,10 @@ export function calculateAlpineSizing(input: AlpineSizingInput): AlpineSizingRes
   return {
     skiLengthCm: Math.round(rawSki),
     boardLengthCm: Math.round(rawBoard),
+    mondoPoint,
     bootFlex,
+    wideBoardAlert,
+    recommendedHelmetLabel,
     recommendedTier,
   };
 }

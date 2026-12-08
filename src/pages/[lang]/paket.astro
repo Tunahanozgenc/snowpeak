@@ -86,6 +86,13 @@ const wizardCampaigns: WizardCampaignItem[] = validCampaigns.map((c) => ({
 
 const initialProductId = Astro.url.searchParams.get('product')?.trim() || undefined;
 const initialVariantId = Astro.url.searchParams.get('variant')?.trim() || undefined;
+const initialPackageSlug = Astro.url.searchParams.get('package')?.trim() || undefined;
+const initialHeight = Astro.url.searchParams.get('height')?.trim() || undefined;
+const initialWeight = Astro.url.searchParams.get('weight')?.trim() || undefined;
+const initialBoot = Astro.url.searchParams.get('boot')?.trim() || undefined;
+const initialHelmet = Astro.url.searchParams.get('helmet')?.trim() || undefined;
+const initialSkill = Astro.url.searchParams.get('skill')?.trim() || undefined;
+const initialDiscipline = Astro.url.searchParams.get('discipline')?.trim() || undefined;
 const rawDays = Number.parseInt(Astro.url.searchParams.get('days') ?? '2', 10);
 const initialDays = Number.isFinite(rawDays) && rawDays >= 1 && rawDays <= 60 ? rawDays : 2;
 const rawStep = Number.parseInt(Astro.url.searchParams.get('step') ?? '1', 10);
@@ -131,6 +138,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       lang={lang}
       shopId={shop.id}
       shopName={shop.name}
+      shopWhatsapp={shop.whatsapp_number}
       products={wizardProducts}
       variants={wizardVariants}
       campaigns={wizardCampaigns}
@@ -138,6 +146,13 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       turnstileSiteKey={turnstileSiteKey}
       initialProductId={initialProductId}
       initialVariantId={initialVariantId}
+      initialPackageSlug={initialPackageSlug}
+      initialHeight={initialHeight}
+      initialWeight={initialWeight}
+      initialBoot={initialBoot}
+      initialHelmet={initialHelmet}
+      initialSkill={initialSkill}
+      initialDiscipline={initialDiscipline}
       initialDays={initialDays}
       initialStep={initialStep}
     />

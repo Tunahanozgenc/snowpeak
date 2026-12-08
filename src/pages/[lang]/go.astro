@@ -1,0 +1,111 @@
+---
+import Layout from '../../components/Layout.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import Icon from '../../components/Icon.astro';
+import { formatNumber, parseLang, t } from '../../lib/i18n';
+import { requirePageFeature } from '../../lib/flags';
+import { getPalandokenWeather } from '../../lib/weather';
+import { normalizeWhatsAppPhone } from '../../lib/whatsapp';
+
+const lang = parseLang(Astro.params.lang);
+const shop = Astro.locals.shop;
+
+if (!shop || !lang) {
+  return new Response('Not Found', { status: 404 });
+}
+
+if (lang === 'ar') {
+  const blocked = requirePageFeature(shop, 'arabic');
+  if (blocked) return blocked;
+}
+
+const dict = t(lang);
+const weather = shop.features.weather ? await getPalandokenWeather().catch(() => null) : null;
+const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
+const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
+const tc = shop.theme_config;
+const lat = typeof tc.latitude === 'number' ? tc.latitude : 39.8528;
+const lng = typeof tc.longitude === 'number' ? tc.longitude : 41.2836;
+const mapsUrl =
+  shop.google_maps_url && shop.google_maps_url.startsWith('https://')
+    ? shop.google_maps_url
+    : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+---
+
+<Layout
+  title={`${shop.name} — Express Hub`}
+  description={dict.brandTagline}
+  lang={lang}
+  shop={shop}
+>
+  <div class="mx-auto w-full max-w-md px-4 py-10 flex flex-col gap-5">
+    <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 text-center flex flex-col items-center gap-3">
+      <div class="h-14 w-14 rounded-2xl border border-[#38BDF8]/40 bg-[#06080D] flex items-center justify-center">
+        <BrandLogo size={28} />
+      </div>
+      <h1 class="font-display text-2xl font-extrabold text-[#F4F6FA]">{shop.name}</h1>
+      <p class="text-xs text-slate-400">{dict.brandTagline}</p>
+
+      {weather && (
+        <div class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#06080D] px-3.5 py-1.5 font-mono text-xs text-[#F4F6FA]">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+          <span>{formatNumber(weather.tempC, lang)}°C</span>
+          <span class="text-slate-600">·</span>
+          <span class="text-[#38BDF8]">
+            {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
+          </span>
+        </div>
+      )}
+    </div>
+
+    <div class="flex flex-col gap-3">
+      {shop.features.wizard && (
+        <a
+          href={`/${lang}/paket`}
+          class="flex items-center justify-between rounded-2xl border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 py-4 font-display text-sm font-extrabold text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+        >
+          <span>{dict.heroCta}</span>
+          <Icon name="arrow-right" size={18} class="text-[#38BDF8]" />
+        </a>
+      )}
+
+      <a
+        href={`/${lang}/fiyatlar`}
+        class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+      >
+        <span>{dict.navPriceList}</span>
+        <Icon name="arrow-right" size={18} class="text-slate-400" />
+      </a>
+
+      <a
+        href={`/${lang}/urunler`}
+        class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+      >
+        <span>{dict.navCatalog}</span>
+        <Icon name="arrow-right" size={18} class="text-slate-400" />
+      </a>
+
+      <a
+        href={mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+      >
+        <span>{dict.mapDirections}</span>
+        <Icon name="map-pin" size={18} class="text-[#38BDF8]" />
+      </a>
+
+      {waHref && (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-between rounded-2xl border border-emerald-400/40 bg-emerald-950/30 px-5 py-4 font-display text-sm font-bold text-emerald-200 hover:bg-emerald-950/50 sp-transition"
+        >
+          <span>WhatsApp</span>
+          <Icon name="message" size={18} class="text-emerald-400" />
+        </a>
+      )}
+    </div>
+  </div>
+</Layout>

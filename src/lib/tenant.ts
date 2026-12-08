@@ -104,6 +104,18 @@ function sanitizeThemeConfig(raw: Record<string, unknown> | null | undefined): S
   if (typeof raw.atelierImageUrl === 'string' && (raw.atelierImageUrl.startsWith('https://') || raw.atelierImageUrl.startsWith('/'))) {
     result.atelierImageUrl = raw.atelierImageUrl.trim().slice(0, 500);
   }
+  if (typeof raw.announcementEnabled === 'boolean') {
+    result.announcementEnabled = raw.announcementEnabled;
+  }
+  if (typeof raw.announcementText === 'string' && raw.announcementText.trim()) {
+    result.announcementText = raw.announcementText.trim().slice(0, 180);
+  }
+  if (Array.isArray(raw.outOfStockSizes)) {
+    result.outOfStockSizes = raw.outOfStockSizes
+      .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+      .map((s) => s.trim().slice(0, 40))
+      .slice(0, 40);
+  }
   return result;
 }
 
