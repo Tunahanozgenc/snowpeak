@@ -245,8 +245,38 @@ export default function AlpineScrollEngine() {
       };
     };
 
-    mountEngine();
-    document.addEventListener('astro:page-load', mountEngine);
+    const alignRouteScroll = () => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const rawHash = window.location.hash;
+      if (!rawHash || rawHash === '#') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
+      const targetId = decodeURIComponent(rawHash.slice(1));
+      window.requestAnimationFrame(() => {
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({
+            behavior: reducedMotion ? ('instant' as ScrollBehavior) : 'smooth',
+            block: 'start',
+          });
+        }
+      });
+    };
+
+    let hasMountedOnce = false;
+    const onPageLoad = () => {
+      mountEngine();
+      if (hasMountedOnce) {
+        alignRouteScroll();
+      } else {
+        hasMountedOnce = true;
+      }
+    };
+
+    onPageLoad();
+    document.addEventListener('astro:after-swap', alignRouteScroll);
+    document.addEventListener('astro:page-load', onPageLoad);
     const onBeforeSwap = () => {
       cleanupCurrent?.();
       cleanupCurrent = null;
@@ -254,7 +284,8 @@ export default function AlpineScrollEngine() {
     document.addEventListener('astro:before-swap', onBeforeSwap);
 
     return () => {
-      document.removeEventListener('astro:page-load', mountEngine);
+      document.removeEventListener('astro:after-swap', alignRouteScroll);
+      document.removeEventListener('astro:page-load', onPageLoad);
       document.removeEventListener('astro:before-swap', onBeforeSwap);
       cleanupCurrent?.();
     };

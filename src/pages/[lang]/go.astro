@@ -26,7 +26,6 @@ const rawWeather = shop.features.weather ? await getPalandokenWeather().catch(()
 const weather = rawWeather ? applyShopWeatherOverrides(rawWeather, shop) : null;
 const waDigits = normalizeWhatsAppPhone(shop.whatsapp_number);
 const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
-const tc = shop.theme_config;
 const { googleMapsUrl, yandexMapsUrl } = buildShopMapLinks(shop);
 const googleMapLabel = lang === 'ru' ? 'Google Карты' : lang === 'ar' ? 'خرائط جوجل' : 'Google Maps';
 const yandexMapLabel = lang === 'ru' ? 'Яндекс Карты' : lang === 'ar' ? 'خرائط ياندكس' : 'Yandex Maps';

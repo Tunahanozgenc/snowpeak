@@ -162,35 +162,37 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       </span>
     </div>
 
-    <PackageWizard
-      client:load
-      lang={lang}
-      shopId={shop.id}
-      shopName={shop.name}
-      shopWhatsapp={shop.whatsapp_number}
-      products={wizardProducts}
-      variants={wizardVariants}
-      campaigns={wizardCampaigns}
-      showPrices={shop.features.show_prices}
-      turnstileSiteKey={turnstileSiteKey}
-      initialProductId={initialProductId}
-      initialVariantId={initialVariantId}
-      initialPackageSlug={initialPackageSlug}
-      initialHeight={initialHeight}
-      initialWeight={initialWeight}
-      initialBoot={initialBoot}
-      initialHelmet={initialHelmet}
-      initialSkill={initialSkill}
-      initialDiscipline={initialDiscipline}
-      initialPiste={initialPiste}
-      initialDays={initialDays}
-      initialStep={initialStep}
-      peakModeEnabled={Boolean(shop.peak_mode_enabled)}
-      peakMultiplierPercent={shop.peak_multiplier_percent ?? 15}
-      peakModeNote={shop.peak_mode_note ?? null}
-      hotelDeliveryEnabled={shop.hotel_delivery_enabled !== false}
-      hotelDeliveryFee={shop.hotel_delivery_fee ?? 0}
-      damageProtectionFee={shop.damage_protection_fee ?? 150}
-    />
+    <div id="wizard-stage" class="scroll-mt-24">
+      <PackageWizard
+        client:load
+        lang={lang}
+        shopId={shop.id}
+        shopName={shop.name}
+        shopWhatsapp={shop.whatsapp_number}
+        products={wizardProducts}
+        variants={wizardVariants}
+        campaigns={wizardCampaigns}
+        showPrices={shop.features.show_prices}
+        turnstileSiteKey={turnstileSiteKey}
+        initialProductId={initialProductId}
+        initialVariantId={initialVariantId}
+        initialPackageSlug={initialPackageSlug}
+        initialHeight={initialHeight}
+        initialWeight={initialWeight}
+        initialBoot={initialBoot}
+        initialHelmet={initialHelmet}
+        initialSkill={initialSkill}
+        initialDiscipline={initialDiscipline}
+        initialPiste={initialPiste}
+        initialDays={initialDays}
+        initialStep={initialStep}
+        peakModeEnabled={Boolean(shop.peak_mode_enabled)}
+        peakMultiplierPercent={shop.peak_multiplier_percent ?? 15}
+        peakModeNote={shop.peak_mode_note ?? null}
+        hotelDeliveryEnabled={shop.hotel_delivery_enabled !== false}
+        hotelDeliveryFee={shop.hotel_delivery_fee ?? 0}
+        damageProtectionFee={shop.damage_protection_fee ?? 150}
+      />
+    </div>
   </div>
 </Layout>

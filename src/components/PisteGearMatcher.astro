@@ -63,7 +63,7 @@ const defaultActive = 'red';
   {PALANDOKEN_PISTE_MATCHES.map((match) => {
     const active = match.id === defaultActive;
     const targetHref = wizardEnabled
-      ? `/${lang}/paket?package=${match.packageSlug}&skill=${match.skill}&piste=${match.id}`
+      ? `/${lang}/paket?package=${match.packageSlug}&skill=${match.skill}&piste=${match.id}#wizard-stage`
       : `/${lang}/urunler`;
     return (
       <div

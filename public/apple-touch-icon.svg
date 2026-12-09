@@ -1,6 +1,20 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="8" fill="#06080D" />
-  <path d="M5 23L12.5 10L17.5 18.5L22 12L27 23H5Z" stroke="#F4F6FA" stroke-width="2" stroke-linejoin="round" />
-  <path d="M9.5 23L19.5 7.5" stroke="#38BDF8" stroke-width="1.9" stroke-linecap="round" />
-  <circle cx="22.5" cy="8.5" r="1.6" fill="#38BDF8" />
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <linearGradient id="sp-apple-bg" x1="12" y1="12" x2="168" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131A24" />
+      <stop offset="100%" stop-color="#06080D" />
+    </linearGradient>
+    <linearGradient id="sp-apple-glacial" x1="38" y1="48" x2="142" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="58%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#sp-apple-bg)" />
+  <rect x="3" y="3" width="174" height="174" rx="37" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="2" />
+  <path d="M26 134L70 50L98 100L122 66L154 134H26Z" fill="#0B1017" stroke="#38BDF8" stroke-opacity="0.42" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M70 50L98 100L81 134H26L70 50Z" fill="url(#sp-apple-glacial)" />
+  <path d="M70 50L85 77L73 84L65 75L53 82L70 50Z" fill="#F8FBFF" />
+  <path d="M122 66L138 100L123 107L115 93L105 100L122 66Z" fill="#7DD3FC" fill-opacity="0.9" />
+  <path d="M32 134H148" stroke="#F8FBFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round" />
 </svg>

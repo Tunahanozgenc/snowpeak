@@ -1,19 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
   <defs>
-    <linearGradient id="sp-bg-192" x1="24" y1="16" x2="168" y2="176" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1A222B" />
-      <stop offset="100%" stop-color="#0F1419" />
+    <linearGradient id="sp-bg-192" x1="16" y1="16" x2="176" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131A24" />
+      <stop offset="100%" stop-color="#06080D" />
     </linearGradient>
-    <linearGradient id="sp-ice-192" x1="96" y1="42" x2="96" y2="144" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E9F6FF" />
-      <stop offset="100%" stop-color="#7DD3FC" />
+    <linearGradient id="sp-glacial-192" x1="40" y1="52" x2="152" y2="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" />
+      <stop offset="58%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0284C7" />
     </linearGradient>
   </defs>
-  <rect width="192" height="192" rx="40" fill="url(#sp-bg-192)" />
-  <rect x="4" y="4" width="184" height="184" rx="36" stroke="#3F484E" stroke-width="2" />
-  <path d="M28 142L78 52L108 104L126 76L164 142H28Z" fill="#171C21" stroke="#3F484E" stroke-width="2" stroke-linejoin="round" />
-  <path d="M78 52L99 88L84 96L78 86L66 96L54 95L78 52Z" fill="url(#sp-ice-192)" />
-  <path d="M126 76L144 107L131 112L126 102L117 110L109 102L126 76Z" fill="#7DD3FC" fill-opacity="0.88" />
-  <path d="M32 142H160" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" stroke-opacity="0.7" />
-  <circle cx="144" cy="48" r="8" fill="#F97316" />
+  <rect width="192" height="192" rx="42" fill="url(#sp-bg-192)" />
+  <rect x="4" y="4" width="184" height="184" rx="38" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="2" />
+  <path d="M28 142L75 52L104 106L130 70L164 142H28Z" fill="#0B1017" stroke="#38BDF8" stroke-opacity="0.42" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M75 52L104 106L86 142H28L75 52Z" fill="url(#sp-glacial-192)" />
+  <path d="M75 52L91 82L78 89L70 79L57 87L75 52Z" fill="#F8FBFF" />
+  <path d="M130 70L148 107L131 114L123 99L112 106L130 70Z" fill="#7DD3FC" fill-opacity="0.9" />
+  <path d="M34 142H158" stroke="#F8FBFF" stroke-opacity="0.7" stroke-width="3.2" stroke-linecap="round" />
 </svg>

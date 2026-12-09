@@ -50,6 +50,13 @@ export function pickInstructorBio(rec: ShopInstructorRecord, lang: Lang): string
   return (map[lang] || rec.bio_tr || rec.bio_en || rec.bio_ru || rec.bio_ar || '').trim();
 }
 
+export const ANONYMOUS_INSTRUCTOR_AVATAR = '/images/instructors/anonymous-instructor.jpg';
+
+export function resolveInstructorPhoto(photoUrl: string | null | undefined): string {
+  const clean = photoUrl?.trim();
+  return clean ? clean : ANONYMOUS_INSTRUCTOR_AVATAR;
+}
+
 export function localizeCertification(cert: string | null | undefined, lang: Lang): string {
   if (!cert) return '';
   const clean = cert.trim();
@@ -74,6 +81,13 @@ export function localizeCertification(cert: string | null | undefined, lang: Lan
       : lang === 'ru'
         ? 'TDF 2-я категория · Дети и новички'
         : 'مدرب أطفال ومبتدئين TDF المستوى 2';
+  }
+  if (clean === 'TDF 2. Kademe Freeride & Kayak/Snowboard') {
+    return lang === 'en'
+      ? 'TDF Level 2 Freeride & Ski/Snowboard'
+      : lang === 'ru'
+        ? 'TDF 2-я категория · Фрирайд, лыжи и сноуборд'
+        : 'مدرب فري رايد وتزلج وسنوبورد TDF المستوى 2';
   }
   return clean;
 }

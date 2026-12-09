@@ -726,6 +726,22 @@ export default function PackageWizard({
     skillLevel,
   ]);
 
+  const wizardRef = useRef<HTMLDivElement>(null);
+  const hasUserSteppedRef = useRef(false);
+
+  const navigateToStep = (nextStep: 1 | 2 | 3) => {
+    hasUserSteppedRef.current = true;
+    setStep(nextStep);
+  };
+
+  useEffect(() => {
+    if (!hasUserSteppedRef.current) return;
+    hasUserSteppedRef.current = false;
+    window.requestAnimationFrame(() => {
+      wizardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [step]);
+
   const toggleAddon = (productId: string) => {
     setAddonQuantities((prev) => {
       const current = prev[productId] ?? 0;
@@ -745,20 +761,20 @@ export default function PackageWizard({
         setErrorMsg(dict.errValidation);
         return;
       }
-      setStep(2);
+      navigateToStep(2);
     } else if (step === 2) {
       if (activeHotelDelivery && resolvedHotelName.length < 2) {
         setErrorMsg(dict.errValidation);
         return;
       }
-      setStep(3);
+      navigateToStep(3);
     }
   };
 
   const handleBack = () => {
     setErrorMsg('');
-    if (step === 2) setStep(1);
-    else if (step === 3) setStep(2);
+    if (step === 2) navigateToStep(1);
+    else if (step === 3) navigateToStep(2);
   };
 
   const handleSubmit = async (e: Event) => {
@@ -767,13 +783,13 @@ export default function PackageWizard({
 
     if (!primaryProduct) {
       setErrorMsg(dict.errValidation);
-      setStep(1);
+      navigateToStep(1);
       return;
     }
 
     if (activeHotelDelivery && resolvedHotelName.length < 2) {
       setErrorMsg(dict.errValidation);
-      setStep(2);
+      navigateToStep(2);
       return;
     }
 
@@ -978,7 +994,7 @@ export default function PackageWizard({
     step === 1 ? dict.wizardStep1 : step === 2 ? dict.wizardStep2 : dict.wizardStep3;
 
   return (
-    <div class="mx-auto w-full max-w-3xl flex flex-col gap-6 pb-20 sm:pb-6">
+    <div ref={wizardRef} class="mx-auto w-full max-w-3xl scroll-mt-24 flex flex-col gap-6 pb-20 sm:pb-6">
       {/* Peak Season Scarcity Banner */}
       {peakModeEnabled && (
         <div class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ShopRole } from '../../lib/types.ts';
-import type { InstructorDiscipline, ShopInstructorRecord } from '../../lib/instructors.ts';
+import { resolveInstructorPhoto, type InstructorDiscipline, type ShopInstructorRecord } from '../../lib/instructors.ts';
 
 export interface InstructorsPanelProps {
   role: ShopRole;
@@ -337,6 +337,7 @@ export default function InstructorsPanel({ role }: InstructorsPanelProps) {
                 placeholder="+90 5xx xxx xx xx"
                 class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
               />
+              <span class="text-[11px] text-slate-500">Boş bırakılırsa mağaza ana hattı otomatik kullanılır</span>
             </label>
 
             <label class="flex flex-col gap-1.5 text-xs text-slate-400">
@@ -346,6 +347,18 @@ export default function InstructorsPanel({ role }: InstructorsPanelProps) {
                 value={form.whatsapp}
                 onInput={(e) => setForm((p) => ({ ...p, whatsapp: (e.currentTarget as HTMLInputElement).value }))}
                 placeholder="+90 5xx xxx xx xx"
+                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+              />
+              <span class="text-[11px] text-slate-500">Boş bırakılırsa mağaza ana hattı otomatik kullanılır</span>
+            </label>
+
+            <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+              <span>Instagram (opsiyonel)</span>
+              <input
+                type="text"
+                value={form.instagram}
+                onInput={(e) => setForm((p) => ({ ...p, instagram: (e.currentTarget as HTMLInputElement).value }))}
+                placeholder="snowpeakpalandoken"
                 class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
               />
             </label>
@@ -363,18 +376,26 @@ export default function InstructorsPanel({ role }: InstructorsPanelProps) {
             </label>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
             <label class="flex flex-col gap-1.5 text-xs text-slate-400">
               <span>Profil Fotoğrafı URL</span>
-              <input
-                type="text"
-                value={form.photoUrl}
-                onInput={(e) => setForm((p) => ({ ...p, photoUrl: (e.currentTarget as HTMLInputElement).value }))}
-                placeholder="https://... veya yükleyin"
-                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
-              />
+              <div class="flex items-center gap-2.5">
+                <img
+                  src={resolveInstructorPhoto(form.photoUrl)}
+                  alt="Önizleme"
+                  class="h-11 w-11 rounded-xl object-cover border border-white/15 shrink-0 bg-[#06080D]"
+                />
+                <input
+                  type="text"
+                  value={form.photoUrl}
+                  onInput={(e) => setForm((p) => ({ ...p, photoUrl: (e.currentTarget as HTMLInputElement).value }))}
+                  placeholder="https://... veya yükleyin"
+                  class="min-h-11 w-full rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+                />
+              </div>
+              <span class="text-[11px] text-slate-500">Görsel eklenmezse anonim alpin avatar otomatik atanır</span>
             </label>
-            <label class="inline-flex items-center justify-center min-h-11 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer">
+            <label class="inline-flex items-center justify-center min-h-11 sm:mt-6 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer">
               <span>{uploading ? 'Fotoğraf Yükleniyor...' : 'Profil Fotoğrafı Yükle (≤ 3MB)'}</span>
               <input
                 type="file"
@@ -476,17 +497,11 @@ export default function InstructorsPanel({ role }: InstructorsPanelProps) {
                 class="rounded-2xl border border-white/[0.08] bg-[#06080D]/90 p-4 flex flex-col gap-3"
               >
                 <div class="flex items-center gap-3">
-                  {rec.photo_url ? (
-                    <img
-                      src={rec.photo_url}
-                      alt={rec.full_name}
-                      class="h-14 w-14 rounded-xl object-cover border border-white/15 shrink-0"
-                    />
-                  ) : (
-                    <div class="h-14 w-14 rounded-xl border border-white/15 bg-[#0D111A] flex items-center justify-center font-display text-lg font-bold text-[#38BDF8] shrink-0">
-                      {rec.full_name.slice(0, 2).toUpperCase()}
-                    </div>
-                  )}
+                  <img
+                    src={resolveInstructorPhoto(rec.photo_url)}
+                    alt={rec.full_name}
+                    class="h-14 w-14 rounded-xl object-cover border border-white/15 shrink-0 bg-[#0D111A]"
+                  />
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
                       <h3 class="font-display text-sm font-bold text-[#F4F6FA] truncate">{rec.full_name}</h3>

@@ -24,7 +24,7 @@ const title = pickLocalized(product.title, lang);
 const description = pickLocalized(product.description, lang);
 const slug = slugifyProduct(product.title, product.id);
 const detailHref = `/${lang}/urunler/${slug}`;
-const wizardHref = `/${lang}/paket?product=${product.id}`;
+const wizardHref = `/${lang}/paket?product=${product.id}#wizard-stage`;
 const waMsg =
   lang === 'en'
     ? `Hello ${shopName}, I would like info/reservation for: ${title}`
@@ -189,7 +189,7 @@ const techBars = [
             const canQuickPick = wizardEnabled && product.category !== 'sale' && available;
             return canQuickPick ? (
               <a
-                href={`/${lang}/paket?product=${product.id}&variant=${variant.id}`}
+                href={`/${lang}/paket?product=${product.id}&variant=${variant.id}#wizard-stage`}
                 class="sp-size-chip sp-transition"
               >
                 <span>{variant.size_label}</span>
