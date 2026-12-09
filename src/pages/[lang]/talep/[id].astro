@@ -157,6 +157,38 @@ const passRecord = {
   lang,
 };
 const passRecordJson = JSON.stringify(passRecord);
+
+const depositIban = shop.deposit_enabled && shop.deposit_iban?.trim() ? sanitizeText(shop.deposit_iban.trim()) : null;
+const depositCopy = {
+  tr: {
+    heading: 'Kapora / IBAN Bilgisi',
+    bank: 'Banka',
+    holder: 'Hesap Sahibi',
+    copy: 'IBAN Kopyala',
+    copied: 'IBAN Kopyalandı!',
+  },
+  en: {
+    heading: 'Deposit / IBAN Details',
+    bank: 'Bank',
+    holder: 'Account Holder',
+    copy: 'Copy IBAN',
+    copied: 'IBAN Copied!',
+  },
+  ru: {
+    heading: 'Депозит / Реквизиты IBAN',
+    bank: 'Банк',
+    holder: 'Получатель',
+    copy: 'Копировать IBAN',
+    copied: 'IBAN скопирован!',
+  },
+  ar: {
+    heading: 'بيانات العربون / IBAN',
+    bank: 'البنك',
+    holder: 'صاحب الحساب',
+    copy: 'نسخ IBAN',
+    copied: 'تم نسخ IBAN!',
+  },
+}[lang];
 ---
 
 <Layout
@@ -282,6 +314,47 @@ const passRecordJson = JSON.stringify(passRecord);
         </div>
       )}
 
+      {depositIban && (
+        <div
+          data-sp-snow-roof="card"
+          class="rounded-2xl border border-[#38BDF8]/30 bg-[#06080D]/90 p-4 flex flex-col gap-3"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
+              {depositCopy.heading}
+            </span>
+            <button
+              type="button"
+              data-copy-iban={depositIban}
+              data-copied-label={depositCopy.copied}
+              data-default-label={depositCopy.copy}
+              class="inline-flex items-center gap-1.5 min-h-9 rounded-full border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-3.5 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/25 cursor-pointer"
+            >
+              <Icon name="copy" size={13} class="text-[#38BDF8]" />
+              <span>{depositCopy.copy}</span>
+            </button>
+          </div>
+          <p class="font-mono text-sm font-bold tracking-wide text-[#F4F6FA] break-all">
+            {depositIban}
+          </p>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
+            {shop.deposit_bank_name && (
+              <span>
+                <strong class="text-slate-400">{depositCopy.bank}:</strong> {sanitizeText(shop.deposit_bank_name)}
+              </span>
+            )}
+            {shop.deposit_account_holder && (
+              <span>
+                <strong class="text-slate-400">{depositCopy.holder}:</strong> {sanitizeText(shop.deposit_account_holder)}
+              </span>
+            )}
+          </div>
+          {shop.deposit_note && (
+            <p class="text-xs text-slate-400 leading-relaxed">{sanitizeText(shop.deposit_note)}</p>
+          )}
+        </div>
+      )}
+
       <div class="flex flex-col sm:flex-row gap-3">
         {whatsappUrl ? (
           <a
@@ -346,6 +419,23 @@ const passRecordJson = JSON.stringify(passRecord);
         localStorage.setItem(key, JSON.stringify([record].concat(filtered).slice(0, 5)));
       } catch (e) {
         // Ignore storage errors
+      }
+      var copyBtn = document.querySelector('[data-copy-iban]');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var iban = copyBtn.getAttribute('data-copy-iban') || '';
+          var copiedLabel = copyBtn.getAttribute('data-copied-label') || 'Copied';
+          var defaultLabel = copyBtn.getAttribute('data-default-label') || 'Copy IBAN';
+          if (navigator.clipboard && iban) {
+            navigator.clipboard.writeText(iban).then(function () {
+              var span = copyBtn.querySelector('span');
+              if (span) {
+                span.textContent = copiedLabel;
+                setTimeout(function () { span.textContent = defaultLabel; }, 2200);
+              }
+            }).catch(function () {});
+          }
+        });
       }
     })();
   </script>

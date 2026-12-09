@@ -95,6 +95,11 @@ export default function StorefrontPanel({
   const [googleReviewUrl, setGoogleReviewUrl] = useState<string>(initialReviewUrl);
   const [googleRating, setGoogleRating] = useState<number>(initialRating);
   const [googleReviewCount, setGoogleReviewCount] = useState<number>(initialReviewCount);
+  const [depositEnabled, setDepositEnabled] = useState<boolean>(Boolean(shop.deposit_enabled));
+  const [depositBankName, setDepositBankName] = useState<string>(shop.deposit_bank_name ?? '');
+  const [depositAccountHolder, setDepositAccountHolder] = useState<string>(shop.deposit_account_holder ?? '');
+  const [depositIban, setDepositIban] = useState<string>(shop.deposit_iban ?? '');
+  const [depositNote, setDepositNote] = useState<string>(shop.deposit_note ?? '');
 
   const [saving, setSaving] = useState(false);
   const [uploadingSlot, setUploadingSlot] = useState<'hero' | 'atelier' | null>(null);
@@ -213,6 +218,11 @@ export default function StorefrontPanel({
           googleReviewUrl: trimmedReviewUrl || null,
           googleRating: safeRating,
           googleReviewCount: safeReviewCount,
+          depositEnabled,
+          depositBankName: depositBankName.trim() || null,
+          depositAccountHolder: depositAccountHolder.trim() || null,
+          depositIban: depositIban.trim() || null,
+          depositNote: depositNote.trim() || null,
         }),
       });
       if (res.status === 401) {
@@ -418,7 +428,81 @@ export default function StorefrontPanel({
               placeholder={fallback}
               class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 text-xs text-[#F4F6FA]"
             />
-            {isOwner && (
+            {/* Kapora & IBAN Bilgileri */}
+      <section data-sp-snow-roof="inset" class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-start">
+            <h2 class="font-display text-base font-bold text-[#F4F6FA]">
+              Kapora &amp; IBAN Bilgileri
+            </h2>
+            <p class="text-xs text-slate-400">
+              Aktif edildiğinde müşterilerin Dijital Rezervasyon Kartında tek tıkla kopyalanabilir IBAN kutusu gösterilir.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#F4F6FA] cursor-pointer">
+            <input
+              type="checkbox"
+              disabled={!isOwner}
+              checked={depositEnabled}
+              onChange={(e) => setDepositEnabled((e.currentTarget as HTMLInputElement).checked)}
+            />
+            <span>IBAN Kutusu Aktif</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start">
+            <span>Banka Adı</span>
+            <input
+              type="text"
+              maxLength={80}
+              disabled={!isOwner}
+              value={depositBankName}
+              onInput={(e) => setDepositBankName((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Örn. Garanti BBVA"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start">
+            <span>Hesap Sahibi</span>
+            <input
+              type="text"
+              maxLength={120}
+              disabled={!isOwner}
+              value={depositAccountHolder}
+              onInput={(e) => setDepositAccountHolder((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Firma veya Yetkili Adı"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start sm:col-span-2">
+            <span>IBAN</span>
+            <input
+              type="text"
+              maxLength={42}
+              disabled={!isOwner}
+              value={depositIban}
+              onInput={(e) => setDepositIban((e.currentTarget as HTMLInputElement).value)}
+              placeholder="TR00 0000 0000 0000 0000 0000 00"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start sm:col-span-2">
+            <span>Kapora Açıklaması (Opsiyonel)</span>
+            <input
+              type="text"
+              maxLength={240}
+              disabled={!isOwner}
+              value={depositNote}
+              onInput={(e) => setDepositNote((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Yoğun dönemlerde rezervasyon kesinleşmesi için %20 kapora"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+        </div>
+      </section>
+
+      {isOwner && (
               <label class="inline-flex items-center justify-center min-h-10 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer">
                 <span>
                   {uploadingSlot === slot ? 'Yükleniyor...' : 'Dosya Yükle (JPG/PNG/WebP ≤ 3MB)'}
@@ -788,6 +872,80 @@ export default function StorefrontPanel({
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Kapora & IBAN Bilgileri */}
+      <section data-sp-snow-roof="inset" class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-start">
+            <h2 class="font-display text-base font-bold text-[#F4F6FA]">
+              Kapora &amp; IBAN Bilgileri
+            </h2>
+            <p class="text-xs text-slate-400">
+              Aktif edildiğinde müşterilerin Dijital Rezervasyon Kartında tek tıkla kopyalanabilir IBAN kutusu gösterilir.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#F4F6FA] cursor-pointer">
+            <input
+              type="checkbox"
+              disabled={!isOwner}
+              checked={depositEnabled}
+              onChange={(e) => setDepositEnabled((e.currentTarget as HTMLInputElement).checked)}
+            />
+            <span>IBAN Kutusu Aktif</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start">
+            <span>Banka Adı</span>
+            <input
+              type="text"
+              maxLength={80}
+              disabled={!isOwner}
+              value={depositBankName}
+              onInput={(e) => setDepositBankName((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Örn. Garanti BBVA"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start">
+            <span>Hesap Sahibi</span>
+            <input
+              type="text"
+              maxLength={120}
+              disabled={!isOwner}
+              value={depositAccountHolder}
+              onInput={(e) => setDepositAccountHolder((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Firma veya Yetkili Adı"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start sm:col-span-2">
+            <span>IBAN</span>
+            <input
+              type="text"
+              maxLength={42}
+              disabled={!isOwner}
+              value={depositIban}
+              onInput={(e) => setDepositIban((e.currentTarget as HTMLInputElement).value)}
+              placeholder="TR00 0000 0000 0000 0000 0000 00"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
+          <label class="flex flex-col gap-1 text-xs text-slate-400 text-start sm:col-span-2">
+            <span>Kapora Açıklaması (Opsiyonel)</span>
+            <input
+              type="text"
+              maxLength={240}
+              disabled={!isOwner}
+              value={depositNote}
+              onInput={(e) => setDepositNote((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Yoğun dönemlerde rezervasyon kesinleşmesi için %20 kapora"
+              class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 text-base sm:text-sm text-[#F4F6FA]"
+            />
+          </label>
         </div>
       </section>
 

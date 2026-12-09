@@ -12,6 +12,7 @@ import {
   normalizeWhatsAppPhone,
 } from '../../lib/whatsapp.ts';
 import AdminIcon from './AdminIcon.tsx';
+import WalkInDrawer, { type ShelfVariantItem } from './WalkInDrawer.tsx';
 
 export interface LeadsPanelProps {
   shopName: string;
@@ -118,6 +119,41 @@ export default function LeadsPanel({
   const [savingNotesId, setSavingNotesId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const [walkInOpen, setWalkInOpen] = useState(false);
+  const [shelfVariants, setShelfVariants] = useState<ShelfVariantItem[]>([]);
+  const [liveKpis, setLiveKpis] = useState<{
+    activeSetsCount: number;
+    dueTodayCount: number;
+    overdueCount: number;
+    pendingLeadsCount: number;
+    collectedTry: number;
+    remainingTry: number;
+  } | null>(null);
+  const [custodyBusyId, setCustodyBusyId] = useState<string | null>(null);
+
+  const loadInventoryMeta = async () => {
+    try {
+      const res = await fetch('/api/admin/inventory', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        variants?: ShelfVariantItem[];
+        kpis?: typeof liveKpis;
+        leads?: LeadRentalRecord[];
+      };
+      if (Array.isArray(data.variants)) setShelfVariants(data.variants);
+      if (data.kpis) setLiveKpis(data.kpis);
+      if (Array.isArray(data.leads) && data.leads.length > 0) {
+        setLeads(data.leads);
+      }
+    } catch {
+      // Ignore silent refresh failure
+    }
+  };
+
+  useEffect(() => {
+    void loadInventoryMeta();
+  }, []);
 
   // Quick quote drawer
   const [showQuote, setShowQuote] = useState(false);
@@ -478,40 +514,104 @@ export default function LeadsPanel({
     return total;
   }, [leads]);
 
+  const handleLeadShelfAction = async (
+    lead: LeadRentalRecord,
+    mode: 'checkout' | 'return'
+  ) => {
+    if (custodyBusyId) return;
+    setCustodyBusyId(lead.id);
+    try {
+      if (mode === 'checkout') {
+        const items = extractItems(lead.selected_items).filter((i) => i.productId && i.variantId);
+        if (items.length > 0) {
+          const assignRes = await fetch('/api/admin/inventory', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'assign_allocations',
+              leadId: lead.id,
+              checkoutNow: true,
+              allocations: items.map((i) => ({
+                productId: i.productId,
+                variantId: i.variantId!,
+                quantity: Math.max(1, i.quantity || 1),
+                serialNo: noteDrafts[lead.id]?.serial?.trim() || null,
+              })),
+            }),
+          });
+          if (!assignRes.ok) {
+            const errBody = (await assignRes.json().catch(() => ({}))) as { error?: string };
+            showToast(
+              errBody.error === 'insufficient_stock'
+                ? 'Rafta yeterli stok kalmadı!'
+                : 'Raftan düşme işlemi başarısız.'
+            );
+            return;
+          }
+        } else {
+          await changeLeadStatus(lead.id, 'active');
+        }
+        await loadInventoryMeta();
+        showToast('Ekipman teslim edildi ve raftan düşüldü.');
+      } else {
+        const retRes = await fetch('/api/admin/inventory', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'return', leadId: lead.id }),
+        });
+        if (!retRes.ok) {
+          showToast('Rafa iade işlemi başarısız.');
+          return;
+        }
+        await loadInventoryMeta();
+        showToast('Ekipman teslim alındı ve rafa eklendi.');
+      }
+    } finally {
+      setCustodyBusyId(null);
+    }
+  };
+
   return (
     <div class="flex flex-col gap-5">
       {/* Executive Command Center KPI Strip */}
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
-          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-            TOPLAM TALEP
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#38BDF8]">
+            ŞU AN KİRADA (SET)
           </div>
-          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
-            {counts.all}
+          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#38BDF8]">
+            {liveKpis?.activeSetsCount ?? counts.active}
           </div>
         </div>
         <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
           <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-amber-400">
-            BEKLEYEN ONAY
+            BUGÜN İADE / GECİKEN
           </div>
           <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
-            {counts.pending}
-          </div>
-        </div>
-        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
-          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#38BDF8]">
-            AKTİF KİRADA
-          </div>
-          <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#38BDF8]">
-            {counts.active}
+            {liveKpis?.dueTodayCount ?? 0} /{' '}
+            <span class={(liveKpis?.overdueCount ?? 0) > 0 ? 'text-rose-400' : 'text-slate-400'}>
+              {liveKpis?.overdueCount ?? 0}
+            </span>
           </div>
         </div>
         <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
           <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-            TAHMİNİ HACİM
+            YENİ TALEPLER
           </div>
           <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F4F6FA]">
-            {showPrices ? formatCurrencyTRY(estimatedPipeline, 'tr') : '—'}
+            {liveKpis?.pendingLeadsCount ?? counts.pending}
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4">
+          <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-400">
+            BUGÜNKÜ TAHSİLAT / KALAN
+          </div>
+          <div class="mt-1 font-display text-base sm:text-lg font-extrabold tabular-nums text-[#F4F6FA]">
+            {showPrices
+              ? `${formatCurrencyTRY(liveKpis?.collectedTry ?? 0, 'tr')} / ${formatCurrencyTRY(liveKpis?.remainingTry ?? estimatedPipeline, 'tr')}`
+              : '—'}
           </div>
         </div>
       </div>
@@ -543,6 +643,13 @@ export default function LeadsPanel({
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setWalkInOpen(true)}
+            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-100 hover:bg-emerald-500/25 cursor-pointer"
+          >
+            <span>+ Kapıdan Müşteri</span>
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -1104,12 +1211,44 @@ export default function LeadsPanel({
                       <option value="cancelled">İptal</option>
                     </select>
                   </div>
+
+                  {(lead.status === 'pending' || lead.status === 'contacted' || lead.status === 'active') && (
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      {(lead.status === 'pending' || lead.status === 'contacted') && (
+                        <button
+                          type="button"
+                          disabled={custodyBusyId === lead.id}
+                          onClick={() => void handleLeadShelfAction(lead, 'checkout')}
+                          class="flex-1 min-h-10 rounded-xl border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-3 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/25 cursor-pointer disabled:opacity-50"
+                        >
+                          {custodyBusyId === lead.id ? 'İşleniyor...' : 'Ekipmanı Teslim Et (Raftan Düş)'}
+                        </button>
+                      )}
+                      {lead.status === 'active' && (
+                        <button
+                          type="button"
+                          disabled={custodyBusyId === lead.id}
+                          onClick={() => void handleLeadShelfAction(lead, 'return')}
+                          class="flex-1 min-h-10 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3 text-xs font-bold text-emerald-100 hover:bg-emerald-500/25 cursor-pointer disabled:opacity-50"
+                        >
+                          {custodyBusyId === lead.id ? 'İşleniyor...' : 'İade Al (Rafa Ekle)'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             );
           })}
         </div>
       )}
+
+      <WalkInDrawer
+        open={walkInOpen}
+        onClose={() => setWalkInOpen(false)}
+        variants={shelfVariants}
+        onSaved={loadInventoryMeta}
+      />
     </div>
   );
 }

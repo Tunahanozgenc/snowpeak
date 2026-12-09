@@ -254,3 +254,18 @@ export type CampaignInput = z.infer<typeof campaignInputSchema>;
 export type CampaignPatchInput = z.infer<typeof campaignPatchSchema>;
 export type ProductPatchInput = z.infer<typeof productPatchSchema>;
 export type ShopFeaturesPatchInput = z.infer<typeof shopFeaturesPatchSchema>;
+
+export function normalizeIban(raw: string): string {
+  return raw.replace(/\s+/g, '').toUpperCase();
+}
+
+export function isValidIban(raw: string): boolean {
+  const compact = normalizeIban(raw);
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/.test(compact)) {
+    return false;
+  }
+  if (compact.startsWith('TR')) {
+    return /^TR[0-9]{24}$/.test(compact);
+  }
+  return true;
+}

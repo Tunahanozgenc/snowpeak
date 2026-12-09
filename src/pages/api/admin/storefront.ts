@@ -56,6 +56,11 @@ const storefrontPatchSchema = z
     ),
     googleRating: z.number().min(1).max(5).optional(),
     googleReviewCount: z.number().int().min(0).max(100000).optional(),
+    depositEnabled: z.boolean().optional(),
+    depositBankName: z.string().trim().max(80).nullable().optional(),
+    depositAccountHolder: z.string().trim().max(120).nullable().optional(),
+    depositIban: z.string().trim().max(42).nullable().optional(),
+    depositNote: z.string().trim().max(240).nullable().optional(),
   })
   .strict();
 
@@ -213,6 +218,25 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
   }
   if (d.googleReviewCount !== undefined) {
     patchRow.google_review_count = d.googleReviewCount;
+  }
+  if (d.depositEnabled !== undefined) {
+    patchRow.deposit_enabled = d.depositEnabled;
+  }
+  if (d.depositBankName !== undefined) {
+    const cleanBank = d.depositBankName ? sanitizeText(d.depositBankName).slice(0, 80) : null;
+    patchRow.deposit_bank_name = cleanBank || null;
+  }
+  if (d.depositAccountHolder !== undefined) {
+    const cleanHolder = d.depositAccountHolder ? sanitizeText(d.depositAccountHolder).slice(0, 120) : null;
+    patchRow.deposit_account_holder = cleanHolder || null;
+  }
+  if (d.depositIban !== undefined) {
+    const cleanIban = d.depositIban ? sanitizeText(d.depositIban).replace(/\s+/g, '').toUpperCase().slice(0, 42) : null;
+    patchRow.deposit_iban = cleanIban || null;
+  }
+  if (d.depositNote !== undefined) {
+    const cleanNote = d.depositNote ? sanitizeText(d.depositNote).slice(0, 240) : null;
+    patchRow.deposit_note = cleanNote || null;
   }
 
   try {

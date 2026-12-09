@@ -52,6 +52,7 @@ export interface SupabaseClient {
     options: UpsertOptions
   ): Promise<T[]>;
   delete<T>(table: string, options: FilterOptions): Promise<T[]>;
+  rpc<T>(fnName: string, args?: Record<string, unknown>): Promise<T>;
 }
 
 export interface AuthUser {
@@ -269,6 +270,14 @@ function createRestClient(
         headers: defaultHeaders({
           Prefer: 'return=representation',
         }),
+      });
+    },
+
+    async rpc<T>(fnName: string, args: Record<string, unknown> = {}): Promise<T> {
+      return requestJson<T>(`rpc/${encodeURIComponent(fnName)}`, {
+        method: 'POST',
+        headers: defaultHeaders(),
+        body: JSON.stringify(args),
       });
     },
   };

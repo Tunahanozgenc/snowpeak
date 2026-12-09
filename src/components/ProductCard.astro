@@ -35,9 +35,29 @@ const waMsg =
         : `Merhaba ${shopName}, şu ürün hakkında bilgi/rezervasyon almak istiyorum: ${title}`;
 const waHref = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}` : null;
 
-const totalStock = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
+const totalStock = variants.reduce(
+  (sum, v) => sum + Math.max(0, Number(v.available_stock ?? v.stock_count ?? 0)),
+  0
+);
 const hasVariants = variants.length > 0;
 const inStock = hasVariants ? totalStock > 0 : product.is_available;
+const stockBadgeLabel = inStock
+  ? lang === 'en'
+    ? 'Available'
+    : lang === 'ru'
+      ? 'В наличии'
+      : lang === 'ar'
+        ? 'متوفر'
+        : 'Müsait'
+  : hasVariants
+    ? lang === 'en'
+      ? 'Currently Rented — Ask Availability'
+      : lang === 'ru'
+        ? 'Сейчас в прокате — уточнить'
+        : lang === 'ar'
+          ? 'مؤجر حالياً — استفسر عن التوفر'
+          : 'Şu An Kirada — Müsaitlik Sor'
+    : dict.outOfStock;
 const stockRatio = hasVariants ? Math.min(100, Math.max(12, Math.round((totalStock / Math.max(variants.length * 4, 1)) * 100))) : inStock ? 85 : 0;
 const primaryImage = resolveProductImages(product).images[0];
 
@@ -128,7 +148,7 @@ const techBars = [
         <StatusBadge
           tone={inStock ? 'success' : 'danger'}
           icon={inStock ? 'check' : 'close'}
-          label={inStock ? dict.inStock : dict.outOfStock}
+          label={stockBadgeLabel}
         />
       </div>
     </a>

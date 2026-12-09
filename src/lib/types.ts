@@ -1,6 +1,10 @@
 export type Lang = 'tr' | 'en' | 'ru' | 'ar';
 export type ShopRole = 'owner' | 'staff';
 
+export type ShopPlanTier = 'starter' | 'standard' | 'pro';
+export type LeadSource = 'web' | 'walk_in' | 'whatsapp' | 'instagram';
+export type AllocationStatus = 'reserved' | 'checked_out' | 'returned';
+
 export interface ShopFeatures {
   arabic: boolean;
   wizard: boolean;
@@ -8,6 +12,14 @@ export interface ShopFeatures {
   weather: boolean;
   push: boolean;
   show_prices: boolean;
+  multiLanguage?: boolean;
+  instructors?: boolean;
+  liveShelfInventory?: boolean;
+  qrScanner?: boolean;
+  snowPhysics?: boolean;
+  referrals?: boolean;
+  hotelDelivery?: boolean;
+  pisteBoard?: boolean;
 }
 
 export type PisteStatusCode = 'open' | 'windy' | 'maintenance' | 'night' | 'unknown';
@@ -80,6 +92,12 @@ export interface ShopPublic {
   damage_protection_fee?: number;
   google_rating?: number;
   google_review_count?: number;
+  deposit_enabled?: boolean;
+  deposit_iban?: string | null;
+  deposit_account_holder?: string | null;
+  deposit_bank_name?: string | null;
+  deposit_note?: string | null;
+  plan_tier?: ShopPlanTier;
 }
 
 export interface ShopPrivate extends ShopPublic {
@@ -113,6 +131,24 @@ export interface ProductVariantRecord {
   shop_id: string;
   size_label: string;
   stock_count: number;
+  total_stock?: number;
+  available_stock?: number;
+  sku_code?: string | null;
+  shelf_location?: string | null;
+}
+
+export interface RentalAllocationRecord {
+  id: string;
+  shop_id: string;
+  lead_id: string;
+  product_id: string;
+  variant_id: string;
+  quantity: number;
+  serial_no: string | null;
+  status: AllocationStatus;
+  checked_out_at: string | null;
+  returned_at: string | null;
+  created_at: string;
 }
 
 export interface CampaignRecord {
@@ -198,6 +234,12 @@ export interface LeadRentalRecord {
   damage_protection?: boolean;
   rider_count?: number;
   reservation_code?: string | null;
+  source?: LeadSource;
+  expected_return_at?: string | null;
+  paid_amount_try?: number;
+  remaining_amount_try?: number;
+  customer_notes?: string | null;
+  kvkk_accepted_at?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -1,6 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro';
-import { parseLang, t } from '../../lib/i18n';
+import { parseLang, sanitizeText, t } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
 
 const lang = parseLang(Astro.params.lang);
@@ -16,6 +16,76 @@ if (lang === 'ar') {
 }
 
 const dict = t(lang);
+const shopName = sanitizeText(shop.name);
+const shopAddress = sanitizeText(shop.theme_config?.address ?? 'Palandöken, Erzurum');
+const shopContact = sanitizeText(shop.whatsapp_number ?? '—');
+
+const legal = {
+  tr: {
+    sections: [
+      {
+        h: '1. Veri Sorumlusu',
+        p: `${shopName} (${shopAddress}) olarak 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında ad-soyad, telefon numarası, ekipman uyumu için boy/kilo/ayakkabı numarası ve rezervasyon bilgilerinizi yalnızca kiralama sözleşmesinin kurulması ve ekipman teslimatı amacıyla işliyoruz.`,
+      },
+      {
+        h: '2. T.C. Kimlik Numarası ve Hassas Veri Politikası',
+        p: 'Sistemimiz T.C. Kimlik Numarası, pasaport taraması veya ödeme kartı numarası talep etmez ve dijital olarak saklamaz. Rezervasyon onay kutusu varsayılan olarak işaretsizdir ve açık rızanızla kaydedilir.',
+      },
+      {
+        h: '3. Saklama Süresi ve Kalıcı Silme Hakkı',
+        p: `Kiralama ve zimmet iadesi tamamlandıktan sonra talebiniz üzerine tüm kişisel kayıtlarınız kalıcı olarak silinir. Veri silme veya bilgi talepleriniz için ${shopContact} üzerinden bizimle doğrudan iletişime geçebilirsiniz.`,
+      },
+    ],
+  },
+  en: {
+    sections: [
+      {
+        h: '1. Data Controller & Purpose',
+        p: `As ${shopName} (${shopAddress}), we process your name, phone number, optional height/weight/boot size for alpine binding calibration, and booking details strictly to prepare and fulfill your equipment rental under KVKK Law No. 6698.`,
+      },
+      {
+        h: '2. Zero National ID / Card Storage Policy',
+        p: 'We never collect or store national ID numbers, passport copies, or payment card credentials online. Privacy consent is unchecked by default and recorded only with your explicit confirmation.',
+      },
+      {
+        h: '3. Retention & Permanent Deletion',
+        p: `Once rented equipment is returned, you may request permanent deletion of your customer record at any time via ${shopContact}.`,
+      },
+    ],
+  },
+  ru: {
+    sections: [
+      {
+        h: '1. Оператор данных и цель обработки',
+        p: `${shopName} (${shopAddress}) обрабатывает ваше имя, телефон, параметры роста/веса/размера ботинок и детали заказа исключительно для подбора инвентаря и исполнения проката в соответствии с законом KVKK № 6698.`,
+      },
+      {
+        h: '2. Отказ от сбора паспортных и карточных данных',
+        p: 'Мы не запрашиваем и не храним онлайн номера паспортов, ИИН/T.C. Kimlik или банковских карт. Согласие на обработку данных подтверждается вами явно.',
+      },
+      {
+        h: '3. Срок хранения и удаление данных',
+        p: `После возврата снаряжения вы можете в любой момент запросить полное удаление ваших данных через контакт проката: ${shopContact}.`,
+      },
+    ],
+  },
+  ar: {
+    sections: [
+      {
+        h: '1. مسؤول البيانات والغرض',
+        p: `بصفتنا ${shopName} (${shopAddress})، نقوم بمعالجة الاسم ورقم الهاتف ومقاسات التزلج وتفاصيل الحجز فقط لتجهيز المعدات وإتمام عقد الإيجار وفق قانون حماية البيانات التركي KVKK رقم 6698.`,
+      },
+      {
+        h: '2. عدم جمع أرقام الهوية أو البطاقات',
+        p: 'لا نطلب ولا نخزن أرقام الهوية أو جوازات السفر أو بطاقات الدفع إلكترونياً. وتُسجل موافقة الخصوصية بإقرار صريح منك.',
+      },
+      {
+        h: '3. مدة الحفظ وحق الحذف النهائي',
+        p: `بعد إعادة المعدات المؤجرة، يمكنك طلب الحذف النهائي لسجلك في أي وقت عبر التواصل على ${shopContact}.`,
+      },
+    ],
+  },
+}[lang];
 ---
 
 <Layout
@@ -35,6 +105,16 @@ const dict = t(lang);
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
         {dict.privacyBody}
       </p>
+
+      <div class="flex flex-col gap-4 border-t border-white/[0.08] pt-5">
+        {legal.sections.map((sec) => (
+          <section class="flex flex-col gap-1.5">
+            <h2 class="font-display text-base font-bold text-[#F4F6FA]">{sec.h}</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">{sec.p}</p>
+          </section>
+        ))}
+      </div>
+
       <p class="text-xs text-slate-400 border-t border-white/[0.08] pt-4">
         {dict.noTcNote}
       </p>

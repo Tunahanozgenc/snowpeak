@@ -288,6 +288,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       damage_protection: damageProtection,
       rider_count: quote.riderCount,
       reservation_code: reservationCode,
+      kvkk_accepted_at: new Date().toISOString(),
     });
 
     const createdLead = insertedLeads[0];

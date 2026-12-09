@@ -1,0 +1,54 @@
+---
+import AdminLayout from '../../components/admin/AdminLayout.astro';
+import InventoryPanel from '../../islands/admin/InventoryPanel.tsx';
+import { requireAdminSession } from '../../lib/auth.ts';
+import { loadInventorySnapshot } from '../api/admin/inventory.ts';
+
+const shop = Astro.locals.shop;
+if (!shop) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const auth = await requireAdminSession(Astro.request, shop.id, {
+  allowedRoles: ['owner', 'staff'],
+});
+if (!auth.session) {
+  return Astro.redirect('/admin', 302);
+}
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+for (const cookie of auth.session.setCookies) {
+  Astro.response.headers.append('Set-Cookie', cookie);
+}
+
+let snapshot = null;
+let loadError = false;
+try {
+  snapshot = await loadInventorySnapshot(auth.session.accessToken, shop.id);
+} catch {
+  loadError = true;
+}
+---
+
+<AdminLayout
+  title={`Canlı Raf & Zimmet — ${shop.name}`}
+  pageTitle="Canlı Raf & Zimmet"
+  shop={shop}
+  activeTab="inventory"
+  role={auth.session.role}
+>
+  {
+    loadError || !snapshot ? (
+      <div class="rounded-[var(--radius-lg)] border border-[var(--color-danger)]/40 bg-[var(--color-error-container)]/40 p-4 text-start text-sm text-[var(--color-on-error-container)]">
+        Envanter verileri yüklenirken bir sorun oluştu. Lütfen sayfayı yenileyin.
+      </div>
+    ) : (
+      <InventoryPanel
+        client:load
+        shopName={shop.name}
+        role={auth.session.role}
+        initialSnapshot={snapshot}
+      />
+    )
+  }
+</AdminLayout>
