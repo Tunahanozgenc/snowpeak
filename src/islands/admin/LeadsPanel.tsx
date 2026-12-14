@@ -647,8 +647,8 @@ export default function LeadsPanel({
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
+      <div class="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex w-full min-w-0 flex-wrap gap-2 sm:flex-1">
           {FILTER_ORDER.map((key) => {
             const active = filter === key;
             const label = key === 'all' ? 'Tümü' : STATUS_META[key].label;
@@ -658,7 +658,7 @@ export default function LeadsPanel({
                 type="button"
                 onClick={() => setFilter(key)}
                 class={[
-                  'sp-transition inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer',
+                  'sp-transition inline-flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-2 text-xs font-semibold whitespace-normal text-start cursor-pointer',
                   active
                     ? 'border-[var(--color-accent)] bg-[var(--color-accent-container)]/40 text-[var(--color-accent-on-container)]'
                     : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text)]',
@@ -673,18 +673,11 @@ export default function LeadsPanel({
           })}
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={downloadLeadsCsv}
-            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-100 hover:bg-sky-500/20 cursor-pointer"
-          >
-            <span>Tek Tıkla CSV (Excel) İndir</span>
-          </button>
+        <div class="grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
           <button
             type="button"
             onClick={() => setWalkInOpen(true)}
-            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-100 hover:bg-emerald-500/25 cursor-pointer"
+            class="col-span-2 transition-colors duration-150 inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-500/15 px-3.5 py-2 text-center text-xs leading-tight font-bold whitespace-normal text-emerald-100 hover:bg-emerald-500/25 cursor-pointer sm:col-span-1 sm:w-auto sm:text-sm"
           >
             <span>+ Kapıdan Müşteri</span>
           </button>
@@ -696,7 +689,7 @@ export default function LeadsPanel({
               setManualCode('');
               setScannerOpen(true);
             }}
-            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#F97316]/60 bg-[#F97316]/15 px-3.5 py-2 text-xs font-bold text-[#F4F6FA] hover:bg-[#F97316]/25 cursor-pointer"
+            class="transition-colors duration-150 inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#F97316]/60 bg-[#F97316]/15 px-3 py-2 text-center text-xs leading-tight font-bold whitespace-normal text-[#F4F6FA] hover:bg-[#F97316]/25 cursor-pointer sm:w-auto sm:px-3.5 sm:text-sm"
           >
             <svg
               width="15"
@@ -723,7 +716,7 @@ export default function LeadsPanel({
           <button
             type="button"
             onClick={() => setShowQuote((v) => !v)}
-            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer"
+            class="transition-colors duration-150 inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-center text-xs leading-tight font-bold whitespace-normal text-[#F4F6FA] hover:bg-[#38BDF8]/20 cursor-pointer sm:w-auto sm:text-sm"
           >
             <AdminIcon name="tag" size={14} className="text-[#38BDF8]" />
             <span>Hızlı Teklif</span>
@@ -731,12 +724,20 @@ export default function LeadsPanel({
 
           <button
             type="button"
+            onClick={downloadLeadsCsv}
+            class="transition-colors duration-150 inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/10 px-3 py-2 text-center text-xs leading-tight font-bold whitespace-normal text-sky-100 hover:bg-sky-500/20 cursor-pointer sm:w-auto sm:text-sm"
+          >
+            <span>CSV İndir (Excel)</span>
+          </button>
+
+          <button
+            type="button"
             onClick={refreshLeads}
             disabled={refreshing}
-            class="sp-transition inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] disabled:opacity-60 cursor-pointer"
+            class="sp-transition inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-center text-xs leading-tight font-semibold whitespace-normal text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] disabled:opacity-60 cursor-pointer sm:w-auto sm:text-sm"
           >
             <AdminIcon name="refresh" size={16} className={refreshing ? 'animate-spin' : ''} />
-            <span class="hidden sm:inline">Yenile</span>
+            <span>Yenile</span>
           </button>
         </div>
       </div>
@@ -914,9 +915,9 @@ export default function LeadsPanel({
 
       {showQuote && (
         <div class="rounded-2xl border border-[#38BDF8]/35 bg-[#0D111A] p-4 sm:p-5 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <span class="font-display text-sm font-bold text-[#F4F6FA]">Instagram DM / WhatsApp Hızlı Teklif</span>
-            <button type="button" onClick={() => setShowQuote(false)} class="text-xs text-slate-400 cursor-pointer">Kapat</button>
+          <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <span class="min-w-0 font-display text-sm font-bold text-[#F4F6FA]">Instagram DM / WhatsApp Hızlı Teklif</span>
+            <button type="button" onClick={() => setShowQuote(false)} class="min-h-11 shrink-0 px-2 text-xs text-slate-400 cursor-pointer">Kapat</button>
           </div>
           <div class="grid grid-cols-3 gap-2.5">
             <select

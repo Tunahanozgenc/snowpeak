@@ -292,14 +292,14 @@ export default function ProductsPanel({
         </button>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <p class="text-xs font-medium text-[var(--color-muted)]">
+      <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="min-w-0 text-xs font-medium text-[var(--color-muted)]">
           Toplam {products.length} ürün
         </p>
         <button
           type="button"
           onClick={() => setShowCreateForm((v) => !v)}
-          class="sp-transition inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent-container)]/40 px-3.5 py-2 text-xs font-semibold text-[var(--color-accent-on-container)] hover:bg-[var(--color-accent-container)]/60"
+          class="sp-transition inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-accent-container)]/40 px-3.5 py-2 text-center text-xs font-semibold text-[var(--color-accent-on-container)] hover:bg-[var(--color-accent-container)]/60 sm:w-auto"
         >
           <AdminIcon name={showCreateForm ? 'close' : 'plus'} size={16} />
           <span>{showCreateForm ? 'Vazgeç' : 'Yeni Ürün'}</span>

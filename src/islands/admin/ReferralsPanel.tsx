@@ -249,8 +249,8 @@ export default function ReferralsPanel({
         onSubmit={handleCreate}
         class="grid grid-cols-1 gap-3 rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4 sm:p-5 sm:grid-cols-3"
       >
-        <div class="flex items-center justify-between gap-2 sm:col-span-3">
-          <div class="text-start">
+        <div class="flex min-w-0 flex-col gap-2 sm:col-span-3 sm:flex-row sm:items-start sm:justify-between">
+          <div class="min-w-0 text-start">
             <h2 class="font-display text-base font-bold text-[#F4F6FA]">
               Yeni Partner Referans Bağlantısı &amp; QR
             </h2>
@@ -262,7 +262,7 @@ export default function ReferralsPanel({
             type="button"
             onClick={refreshSources}
             disabled={refreshing}
-            class="sp-transition inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-[#06080D] px-3 py-2 text-xs font-semibold text-[#F4F6FA] hover:border-[#38BDF8]/50 disabled:opacity-60 cursor-pointer"
+            class="sp-transition inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#06080D] px-3 py-2 text-xs font-semibold text-[#F4F6FA] hover:border-[#38BDF8]/50 disabled:opacity-60 cursor-pointer sm:w-auto"
           >
             <AdminIcon name="refresh" size={15} className={refreshing ? 'animate-spin' : ''} />
             <span class="hidden sm:inline">Yenile</span>

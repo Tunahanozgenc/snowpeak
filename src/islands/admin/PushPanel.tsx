@@ -123,13 +123,13 @@ export default function PushPanel({
         </div>
 
         <div class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-start sm:col-span-2">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-xs font-medium text-[var(--color-muted)]">Cihaz Dağılımı</p>
             <button
               type="button"
               disabled={refreshing}
               onClick={refreshStats}
-              class="sp-transition inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]"
+              class="sp-transition inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] sm:w-auto"
             >
               <AdminIcon name="refresh" size={14} className={refreshing ? 'animate-spin' : ''} />
               <span>Yenile</span>
