@@ -51,12 +51,12 @@ const adminPath = getAdminPath();
     <title>{title}</title>
     {themeVars && <style is:inline set:html={`:root { ${themeVars} }`} />}
   </head>
-  <body class="flex min-h-dvh flex-col bg-[#06080D] text-[#F4F6FA] antialiased">
+  <body class="flex min-h-dvh flex-col overflow-x-clip bg-[#06080D] text-[#F4F6FA] antialiased">
     <SnowPhysicsLayer client:only="preact" />
     {
       showNav && (
         <header class="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#06080D]/95 backdrop-blur-md">
-          <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+          <div class="mx-auto flex min-w-0 max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4">
             <div class="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-start">
               <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/30 bg-[#0D111A] text-[#F4F6FA]">
                 <BrandLogo size={20} />
@@ -106,8 +106,8 @@ const adminPath = getAdminPath();
 
     <main
       class:list={[
-        'mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-4',
-        showNav ? 'pb-32 md:pb-10' : 'pb-10',
+        'mx-auto flex w-full max-w-6xl flex-1 flex-col overflow-x-clip px-3 pt-4 sm:px-4',
+        showNav ? 'pb-28 md:pb-10' : 'pb-10',
       ]}
     >
       <slot />

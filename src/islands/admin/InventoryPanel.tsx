@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { formatCurrencyTRY, formatDateTime } from '../../lib/i18n.ts';
 import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
+import { updateRecordById } from '../../lib/inventory-state.ts';
 import type { LeadRentalRecord, RentalAllocationRecord, ShopRole } from '../../lib/types.ts';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp.ts';
 import WalkInDrawer, { type ShelfVariantItem } from './WalkInDrawer.tsx';
@@ -77,9 +78,14 @@ export default function InventoryPanel({
 }: InventoryPanelProps) {
   const isOwner = role === 'owner';
   const [snapshot, setSnapshot] = useState<InventorySnapshot>(initialSnapshot);
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
   const [tab, setTab] = useState<InventoryTab>('custody');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [savingVariantById, setSavingVariantById] = useState<Record<string, boolean>>({});
+  const [variantErrorById, setVariantErrorById] = useState<Record<string, string>>({});
+  const savingVariantIdsRef = useRef<Record<string, boolean>>({});
   const [expandedVariantId, setExpandedVariantId] = useState<string | null>(null);
   const [shelfFilter, setShelfFilter] = useState('');
   const [vaultQuery, setVaultQuery] = useState('');
@@ -99,6 +105,7 @@ export default function InventoryPanel({
       }
       if (!res.ok) return;
       const data = (await res.json()) as InventorySnapshot;
+      snapshotRef.current = data;
       setSnapshot(data);
     } catch {
       showToast('Envanter yenilenemedi.');
@@ -128,28 +135,72 @@ export default function InventoryPanel({
     }
   };
 
-  const adjustVariantStock = async (v: EnrichedVariant, delta: number) => {
-    if (!isOwner || busyId) return;
-    const nextTotal = Math.max(v.rentedOut, v.totalStock + delta);
-    if (nextTotal === v.totalStock) return;
-    setBusyId(v.id);
+  const adjustVariantStock = async (variantId: string, delta: number) => {
+    if (!isOwner || savingVariantIdsRef.current[variantId]) return;
+    const variant = snapshotRef.current.variants.find((item) => item.id === variantId);
+    if (!variant) return;
+    const nextTotal = Math.max(variant.rentedOut, variant.totalStock + delta);
+    if (nextTotal === variant.totalStock) return;
+
+    savingVariantIdsRef.current = { ...savingVariantIdsRef.current, [variantId]: true };
+    setSavingVariantById((previous) => ({ ...previous, [variantId]: true }));
+    setVariantErrorById((previous) => {
+      const next = { ...previous };
+      delete next[variantId];
+      return next;
+    });
     try {
       const res = await fetch('/api/admin/inventory', {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ variantId: v.id, totalStock: nextTotal }),
+        body: JSON.stringify({ variantId, totalStock: nextTotal }),
       });
-      if (!res.ok) {
-        showToast('Stok güncellenemedi.');
+      const data = (await res.json().catch(() => ({}))) as {
+        variant?: {
+          id: string;
+          total_stock?: number | null;
+          available_stock?: number | null;
+          stock_count?: number | null;
+          shelf_location?: string | null;
+          sku_code?: string | null;
+        } | null;
+      };
+      if (res.status === 401) {
+        redirectToAdminLogin();
         return;
       }
-      await refreshSnapshot();
+      if (!res.ok || !data.variant || data.variant.id !== variantId) {
+        throw new Error('stock_update_failed');
+      }
+      const updated = data.variant;
+      const totalStock = Number(updated.total_stock ?? updated.stock_count ?? 0);
+      const availableStock = Number(updated.available_stock ?? updated.stock_count ?? 0);
+      setSnapshot((previous) => {
+        const next = {
+          ...previous,
+          variants: updateRecordById(previous.variants, variantId, (current) => ({
+            ...current,
+            totalStock,
+            availableStock,
+            rentedOut: Math.max(0, totalStock - availableStock),
+          })),
+        };
+        snapshotRef.current = next;
+        return next;
+      });
       showToast('Raf stoku güncellendi.');
     } catch {
-      showToast('Bağlantı hatası.');
+      setVariantErrorById((previous) => ({ ...previous, [variantId]: 'Stok güncellenemedi. Yeniden deneyin.' }));
     } finally {
-      setBusyId(null);
+      const nextSaving = { ...savingVariantIdsRef.current };
+      delete nextSaving[variantId];
+      savingVariantIdsRef.current = nextSaving;
+      setSavingVariantById((previous) => {
+        const next = { ...previous };
+        delete next[variantId];
+        return next;
+      });
     }
   };
 
@@ -253,12 +304,12 @@ export default function InventoryPanel({
       </div>
 
       {/* Header Action Bar & Tabs */}
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-2">
+      <div class="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+        <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <button
             type="button"
             onClick={() => setTab('custody')}
-            class={`min-h-11 rounded-xl border px-4 text-xs font-bold cursor-pointer ${
+            class={`min-h-11 w-full rounded-xl border px-4 text-xs font-bold cursor-pointer sm:w-auto ${
               tab === 'custody'
                 ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]'
                 : 'border-white/10 bg-[#0D111A] text-slate-300'
@@ -269,7 +320,7 @@ export default function InventoryPanel({
           <button
             type="button"
             onClick={() => setTab('shelves')}
-            class={`min-h-11 rounded-xl border px-4 text-xs font-bold cursor-pointer ${
+            class={`min-h-11 w-full rounded-xl border px-4 text-xs font-bold cursor-pointer sm:w-auto ${
               tab === 'shelves'
                 ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]'
                 : 'border-white/10 bg-[#0D111A] text-slate-300'
@@ -280,7 +331,7 @@ export default function InventoryPanel({
           <button
             type="button"
             onClick={() => setTab('vault')}
-            class={`min-h-11 rounded-xl border px-4 text-xs font-bold cursor-pointer ${
+            class={`min-h-11 w-full rounded-xl border px-4 text-xs font-bold cursor-pointer sm:w-auto ${
               tab === 'vault'
                 ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]'
                 : 'border-white/10 bg-[#0D111A] text-slate-300'
@@ -293,7 +344,7 @@ export default function InventoryPanel({
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          class="min-h-11 rounded-xl border border-[#F97316]/60 bg-[#F97316]/20 px-4 text-xs font-extrabold text-[#F4F6FA] hover:bg-[#F97316]/30 cursor-pointer"
+          class="min-h-11 w-full rounded-xl border border-[#F97316]/60 bg-[#F97316]/20 px-4 text-xs font-extrabold text-[#F4F6FA] hover:bg-[#F97316]/30 cursor-pointer sm:w-auto"
         >
           + Kapıdan Müşteri &amp; Raf Çıkışı
         </button>
@@ -431,10 +482,10 @@ export default function InventoryPanel({
               return (
                 <div
                   key={v.id}
-                  class="rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4 flex flex-col gap-2.5"
+                  class="min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4 flex flex-col gap-3"
                 >
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
+                  <div class="flex min-w-0 items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
                       <h3 class="font-display text-sm font-bold text-[#F4F6FA] truncate">
                         {v.productTitle}
                       </h3>
@@ -443,34 +494,45 @@ export default function InventoryPanel({
                         {v.shelf_location ? ` · ${v.shelf_location}` : ''}
                       </p>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      {isOwner && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busyId === v.id || v.totalStock <= v.rentedOut}
-                            onClick={() => void adjustVariantStock(v, -1)}
-                            class="h-8 w-8 rounded-lg border border-white/15 bg-[#06080D] text-sm font-bold text-slate-200 cursor-pointer disabled:opacity-40"
-                          >
-                            −
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyId === v.id}
-                            onClick={() => void adjustVariantStock(v, 1)}
-                            class="h-8 w-8 rounded-lg border border-white/15 bg-[#06080D] text-sm font-bold text-slate-200 cursor-pointer disabled:opacity-40"
-                          >
-                            +
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    <span class={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${
+                      v.availableStock === 0
+                        ? 'border-rose-400/35 bg-rose-500/10 text-rose-200'
+                        : pct <= 25
+                          ? 'border-amber-400/35 bg-amber-500/10 text-amber-200'
+                          : 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
+                    }`}>
+                      {v.availableStock === 0 ? 'Tükendi' : pct <= 25 ? 'Az' : 'Yeterli'}
+                    </span>
                   </div>
 
-                  <div class="flex items-center justify-between font-mono text-xs">
+                  <div class="flex items-center justify-between gap-2 font-mono text-xs">
                     <span class="text-emerald-300">Rafta: {v.availableStock} / {v.totalStock}</span>
                     <span class="text-amber-300">Kirada: {v.rentedOut}</span>
                   </div>
+                  {isOwner && (
+                    <div class="grid grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        aria-label={`${v.size_label} stok azalt`}
+                        disabled={savingVariantById[v.id] || v.totalStock <= v.rentedOut}
+                        onClick={() => void adjustVariantStock(v.id, -1)}
+                        class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/15 bg-[#06080D] text-lg font-bold text-slate-200 disabled:opacity-40"
+                      >−</button>
+                      <span class="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-white/10 bg-[#06080D] font-mono text-sm font-bold text-[#F4F6FA]">
+                        {v.totalStock}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`${v.size_label} stok artır`}
+                        disabled={savingVariantById[v.id]}
+                        onClick={() => void adjustVariantStock(v.id, 1)}
+                        class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-white/15 bg-[#06080D] text-lg font-bold text-slate-200 disabled:opacity-40"
+                      >+</button>
+                    </div>
+                  )}
+                  {variantErrorById[v.id] && (
+                    <p role="alert" class="text-xs text-rose-300">{variantErrorById[v.id]}</p>
+                  )}
                   <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                     <div
                       class={`h-full rounded-full ${v.availableStock === 0 ? 'bg-rose-500' : 'bg-[#38BDF8]'}`}

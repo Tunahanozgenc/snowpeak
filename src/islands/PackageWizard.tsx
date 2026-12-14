@@ -1428,12 +1428,12 @@ export default function PackageWizard({
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] items-center gap-2 pt-1">
                 <button
                   type="button"
                   aria-label="-"
                   onClick={() => setDays((d) => Math.max(1, d - 1))}
-                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                  class="touch-target inline-flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
                 >
                   <Icon name="minus" size={18} />
                 </button>
@@ -1448,13 +1448,13 @@ export default function PackageWizard({
                     const v = Number.parseInt((e.currentTarget as HTMLInputElement).value, 10);
                     if (Number.isFinite(v)) setDays(Math.min(60, Math.max(1, v)));
                   }}
-                  class="h-11 w-20 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-lg font-bold text-[var(--color-text)]"
+                  class="h-11 w-full min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-base font-bold text-[var(--color-text)]"
                 />
                 <button
                   type="button"
                   aria-label="+"
                   onClick={() => setDays((d) => Math.min(60, d + 1))}
-                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                  class="touch-target inline-flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
                 >
                   <Icon name="plus" size={18} />
                 </button>
@@ -1474,16 +1474,16 @@ export default function PackageWizard({
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 pt-1">
                 <button
                   type="button"
                   aria-label="-"
                   onClick={() => setRiderCount((r) => Math.max(1, r - 1))}
-                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
+                  class="touch-target inline-flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
                 >
                   <Icon name="minus" size={18} />
                 </button>
-                <div class="flex items-center gap-2">
+                <div class="flex min-w-0 items-center justify-end gap-2">
                   <input
                     id="wizard-riders"
                     name="riderCount"
@@ -1495,7 +1495,7 @@ export default function PackageWizard({
                       const v = Number.parseInt((e.currentTarget as HTMLInputElement).value, 10);
                       if (Number.isFinite(v)) setRiderCount(Math.min(10, Math.max(1, v)));
                     }}
-                    class="h-11 w-16 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-lg font-bold text-[var(--color-text)]"
+                    class="h-11 w-16 min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-base font-bold text-[var(--color-text)]"
                   />
                   <span class="text-xs font-semibold text-slate-400">{dict.wizardRidersUnit}</span>
                 </div>

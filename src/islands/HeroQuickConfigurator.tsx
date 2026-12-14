@@ -273,37 +273,45 @@ export default function HeroQuickConfigurator({
         </div>
       )}
 
-      <div class="grid grid-cols-2 gap-3">
-        <div class="rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
-          <p class="mb-1 text-[11px] font-semibold text-[var(--color-muted)]">{labelHeight}</p>
-          <div class="flex items-center justify-between gap-1">
-            <button type="button" aria-label="Decrease height" disabled={heightCm <= 110} onClick={() => { setHeightCm((value) => Math.max(110, value - 1)); setManualVariantId(''); }} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
-            <span class="font-display text-sm font-bold tabular-nums text-[var(--color-text)]">{formatNumber(heightCm, lang)} cm</span>
-            <button type="button" aria-label="Increase height" disabled={heightCm >= 210} onClick={() => { setHeightCm((value) => Math.min(210, value + 1)); setManualVariantId(''); }} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
+      <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
+          <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
+            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{labelHeight}</span>
+            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(heightCm, lang)} cm</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" aria-label="Decrease height" disabled={heightCm <= 110} onClick={() => { setHeightCm((value) => Math.max(110, value - 1)); setManualVariantId(''); }} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
+            <button type="button" aria-label="Increase height" disabled={heightCm >= 210} onClick={() => { setHeightCm((value) => Math.min(210, value + 1)); setManualVariantId(''); }} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
           </div>
         </div>
-        <div class="rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
-          <p class="mb-1 text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.weight}</p>
-          <div class="flex items-center justify-between gap-1">
-            <button type="button" aria-label="Decrease weight" disabled={weightKg <= 25} onClick={() => setWeightKg((value) => Math.max(25, value - 1))} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
-            <span class="font-display text-sm font-bold tabular-nums text-[var(--color-text)]">{formatNumber(weightKg, lang)} kg</span>
-            <button type="button" aria-label="Increase weight" disabled={weightKg >= 130} onClick={() => setWeightKg((value) => Math.min(130, value + 1))} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
+        <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
+          <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
+            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.weight}</span>
+            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(weightKg, lang)} kg</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" aria-label="Decrease weight" disabled={weightKg <= 25} onClick={() => setWeightKg((value) => Math.max(25, value - 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
+            <button type="button" aria-label="Increase weight" disabled={weightKg >= 130} onClick={() => setWeightKg((value) => Math.min(130, value + 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
           </div>
         </div>
-        <div class="rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
-          <p class="mb-1 text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.boot}</p>
-          <div class="flex items-center justify-between gap-1">
-            <button type="button" aria-label="Decrease EU boot size" disabled={bootEu <= 26} onClick={() => setBootEu((value) => Math.max(26, value - 1))} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
-            <span class="font-display text-sm font-bold tabular-nums text-[var(--color-text)]">EU {formatNumber(bootEu, lang)}</span>
-            <button type="button" aria-label="Increase EU boot size" disabled={bootEu >= 48} onClick={() => setBootEu((value) => Math.min(48, value + 1))} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
+        <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
+          <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
+            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.boot}</span>
+            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">EU {formatNumber(bootEu, lang)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" aria-label="Decrease EU boot size" disabled={bootEu <= 26} onClick={() => setBootEu((value) => Math.max(26, value - 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
+            <button type="button" aria-label="Increase EU boot size" disabled={bootEu >= 48} onClick={() => setBootEu((value) => Math.min(48, value + 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
           </div>
         </div>
-        <div class="rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
-          <p class="mb-1 text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.days}</p>
-          <div class="flex items-center justify-between gap-1">
-            <button type="button" aria-label="Decrease days" disabled={days <= 1} onClick={() => setDays((value) => Math.max(1, value - 1))} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
-            <span class="font-display text-sm font-bold tabular-nums text-[var(--color-text)]">{formatNumber(days, lang)}</span>
-            <button type="button" aria-label="Increase days" disabled={days >= 14} onClick={() => setDays((value) => Math.min(14, value + 1))} class="min-h-11 min-w-11 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
+        <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
+          <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
+            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.days}</span>
+            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(days, lang)} {lang === 'tr' ? 'gün' : lang === 'ru' ? 'дн.' : lang === 'ar' ? 'أيام' : 'days'}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" aria-label="Decrease days" disabled={days <= 1} onClick={() => setDays((value) => Math.max(1, value - 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
+            <button type="button" aria-label="Increase days" disabled={days >= 14} onClick={() => setDays((value) => Math.min(14, value + 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">+</button>
           </div>
         </div>
       </div>

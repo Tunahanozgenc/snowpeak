@@ -525,7 +525,10 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
         updateValues,
         { eq: { id: d.variantId, shop_id: shop.id } }
       );
-      return json({ variant: updated[0] ?? null }, 200, auth.session.setCookies);
+      if (!updated[0]) {
+        return json({ error: 'variant_not_found' }, 404, auth.session.setCookies);
+      }
+      return json({ variant: updated[0] }, 200, auth.session.setCookies);
     }
 
     const leadUpdate: Record<string, unknown> = { updated_at: new Date().toISOString() };
