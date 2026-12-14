@@ -573,6 +573,36 @@ export default function LeadsPanel({
     }
   };
 
+  function downloadLeadsCsv() {
+    const cell = (value: unknown) => {
+      const text = String(value ?? '').replace(/^[\u0000-\u0020]*([=+\-@])/, "'$1");
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+    const rows = [
+      ['Talep Kodu', 'Tarih', 'Ad Soyad', 'Telefon', 'Durum', 'Ekipman', 'Gün', 'Kişi', 'Tahmini Tutar'],
+      ...leads.map((lead) => [
+        getReservationCode(lead),
+        lead.created_at,
+        lead.customer_name,
+        lead.customer_phone,
+        STATUS_META[lead.status]?.label ?? lead.status,
+        extractItems(lead.selected_items)
+          .map((item) => `${pickLocalized(item.title, 'tr')} ${item.size ?? ''} x${item.quantity}`)
+          .join(' | '),
+        lead.days,
+        lead.rider_count,
+        lead.estimated_total ?? '',
+      ]),
+    ];
+    const content = `\uFEFF${rows.map((row) => row.map(cell).join(';')).join('\r\n')}`;
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `snowpeak-talepler-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div class="flex flex-col gap-5">
       {/* Executive Command Center KPI Strip */}
@@ -643,6 +673,13 @@ export default function LeadsPanel({
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={downloadLeadsCsv}
+            class="transition-colors duration-150 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-100 hover:bg-sky-500/20 cursor-pointer"
+          >
+            <span>Tek Tıkla CSV (Excel) İndir</span>
+          </button>
           <button
             type="button"
             onClick={() => setWalkInOpen(true)}

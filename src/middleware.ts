@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 import { parseCookies } from './lib/auth.ts';
-import { isProductionRuntime, setCloudflareRuntimeEnv } from './lib/env.ts';
+import { getAdminPath, isProductionRuntime, setCloudflareRuntimeEnv } from './lib/env.ts';
 import { resolveTenant } from './lib/tenant.ts';
 
 let cfEnvHydrated = false;
@@ -40,6 +40,10 @@ function isAdminPath(pathname: string): boolean {
     pathname === '/api/admin' ||
     pathname.startsWith('/api/admin/')
   );
+}
+
+function isAdminPagePath(pathname: string, basePath: string): boolean {
+  return pathname === basePath || pathname.startsWith(`${basePath}/`);
 }
 
 function applyResponseHeaders(
@@ -82,12 +86,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   await hydrateCloudflareEnv();
   const url = new URL(context.request.url);
   const { pathname } = url;
+  const adminPath = getAdminPath();
 
   if (isStaticAssetPath(pathname)) {
     return next();
   }
 
-  const adminRoute = isAdminPath(pathname);
+  const adminRoute =
+    isAdminPath(pathname) || isAdminPagePath(pathname, adminPath);
 
   let refCookieHeader: string | null = null;
   const refQuery = url.searchParams.get('ref')?.trim();
@@ -150,6 +156,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const target = `/tr/${url.search}`;
     const redirectResponse = context.redirect(target, 302);
     return applyResponseHeaders(redirectResponse, false, refCookieHeader);
+  }
+
+  if (!pathname.startsWith('/api/')) {
+    if (adminPath !== '/admin' && isAdminPagePath(pathname, adminPath)) {
+      const internalPath = `/admin${pathname.slice(adminPath.length)}`;
+      const rewritten = await context.rewrite(`${internalPath}${url.search}`);
+      return applyResponseHeaders(rewritten, true, refCookieHeader);
+    }
+
+    if (adminPath !== '/admin' && isAdminPagePath(pathname, '/admin')) {
+      const publicPath = `${adminPath}${pathname.slice('/admin'.length)}${url.search}`;
+      return applyResponseHeaders(context.redirect(publicPath, 302), true, refCookieHeader);
+    }
   }
 
   const response = await next();

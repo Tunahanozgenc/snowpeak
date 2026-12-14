@@ -201,8 +201,10 @@ test('getGroupDiscountPercent & getMultiDayDiscountPercent: tier boundaries', ()
   assert.equal(getGroupDiscountPercent(2), 0);
   assert.equal(getGroupDiscountPercent(3), 10);
   assert.equal(getGroupDiscountPercent(4), 10);
-  assert.equal(getGroupDiscountPercent(5), 15);
-  assert.equal(getGroupDiscountPercent(12), 15);
+  assert.equal(getGroupDiscountPercent(5), 10);
+  assert.equal(getGroupDiscountPercent(12), 10);
+  assert.equal(getGroupDiscountPercent(3, 5), 5);
+  assert.equal(getGroupDiscountPercent(2, 5), 0);
 
   assert.equal(getMultiDayDiscountPercent(1), 0);
   assert.equal(getMultiDayDiscountPercent(2), 0);
@@ -262,13 +264,13 @@ test('calculatePackageQuote: group, multi-day, and 25% combined cap', () => {
   assert.equal(combined20.discountAmount, 1800);
   assert.equal(combined20.finalTotal, 7200);
 
-  // 5 riders, 5 days -> 15% + 15% capped at 25%
+  // 5 riders, 5 days -> 10% + 15% capped at 25%
   const capped25 = calculatePackageQuote({
     items: [{ productId: '11111111-1111-4111-8111-111111111111', quantity: 5, unitPriceDaily: 1000 }],
     days: 5,
     riderCount: 5,
   });
-  assert.equal(capped25.groupDiscountPercent, 15);
+  assert.equal(capped25.groupDiscountPercent, 10);
   assert.equal(capped25.multiDayDiscountPercent, 15);
   assert.equal(capped25.tieredDiscountPercent, 25);
   assert.equal(capped25.tieredDiscountType, 'combined');

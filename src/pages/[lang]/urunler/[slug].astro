@@ -10,6 +10,7 @@ import { maskPriceForShop, requirePageFeature } from '../../../lib/flags';
 import { resolveProductImages } from '../../../lib/media';
 import { buildSingleProductLd } from '../../../lib/seo';
 import { getAnonClient } from '../../../lib/supabase';
+import { isDemoMode } from '../../../lib/env';
 
 const lang = parseLang(Astro.params.lang);
 const slug = Astro.params.slug?.trim();
@@ -25,6 +26,7 @@ if (lang === 'ar') {
 }
 
 const dict = t(lang);
+const isDemo = isDemoMode();
 const anon = getAnonClient();
 
 let products: ProductRecord[] = [];
@@ -146,6 +148,7 @@ const productJsonLd = buildSingleProductLd({
             stockCount: v.stock_count,
           }))}
           wizardEnabled={shop.features.wizard}
+          isDemo={isDemo}
         />
       </section>
 

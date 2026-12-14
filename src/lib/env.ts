@@ -72,6 +72,19 @@ export function getPublicEnv(
   return getServerEnv(key, overrides);
 }
 
+export function isDemoMode(overrides?: Record<string, string | undefined>): boolean {
+  return getServerEnv('PUBLIC_IS_DEMO', overrides)?.toLowerCase() === 'true';
+}
+
+export function getAdminPath(overrides?: Record<string, string | undefined>): string {
+  const raw = getServerEnv('ADMIN_PATH', overrides)?.trim() ?? '/shop-owner-access';
+  const path = raw.startsWith('/') ? raw : `/${raw}`;
+  if (!/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(path) || path.startsWith('/api/')) {
+    return '/shop-owner-access';
+  }
+  return path;
+}
+
 export interface CloudflareKvLike {
   get(key: string, type?: 'text' | 'json'): Promise<unknown>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;

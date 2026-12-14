@@ -14,7 +14,7 @@ export const PALANDOKEN_PISTES: PalandokenPisteItem[] = [
   {
     id: 'ejder-3200',
     code: 'LIFT 01',
-    elevation: '3,176M',
+    elevation: '3.176 m',
     hours: '08:30 – 16:30',
     defaultStatus: 'open',
     name: {
@@ -151,15 +151,51 @@ export const PISTE_STATUS_LABELS: Record<PisteStatusCode, Record<Lang, string>> 
   windy: { tr: 'RÜZGARLI', en: 'WINDY', ru: 'ВЕТРЕНО', ar: 'رياح' },
   maintenance: { tr: 'BAKIMDA', en: 'MAINT.', ru: 'СЕРВИС', ar: 'صيانة' },
   night: { tr: 'GECE KAYAĞI', en: 'NIGHT SKI', ru: 'НОЧЬ 16-20', ar: 'ليلي' },
+  closed: { tr: 'KAPALI', en: 'CLOSED', ru: 'ЗАКРЫТО', ar: 'مغلق' },
   unknown: { tr: 'KONTROL EDİLİYOR', en: 'CHECKING', ru: 'ПРОВЕРЯЕТСЯ', ar: 'قيد الفحص' },
 };
 
 export function resolvePisteStatuses(
-  overrides?: Record<string, PisteStatusCode>
+  overrides?: Record<string, PisteStatusCode>,
+  now = new Date(),
+  lang: Lang = 'tr'
 ): Array<PalandokenPisteItem & { status: PisteStatusCode }> {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Istanbul',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const hour = Number(parts.find((part) => part.type === 'hour')?.value ?? 0);
+  const minute = Number(parts.find((part) => part.type === 'minute')?.value ?? 0);
+  const localMinutes = hour * 60 + minute;
+  const daytimeOpen = localMinutes >= 8 * 60 + 30 && localMinutes < 16 * 60 + 30;
+  const nightOpen = localMinutes >= 16 * 60 && localMinutes < 20 * 60;
+  const tomorrowLabel: Record<Lang, string> = {
+    tr: 'Yarın 08:30',
+    en: 'Tomorrow 08:30',
+    ru: 'Завтра 08:30',
+    ar: 'غداً 08:30',
+  };
+
   return PALANDOKEN_PISTES.map((p) => ({
     ...p,
-    status: overrides?.[p.id] ?? 'unknown',
+    hours:
+      p.id === 'gece-kayagi'
+        ? '16:00 – 20:00'
+        : daytimeOpen
+          ? '08:30 – 16:30'
+          : tomorrowLabel[lang],
+    status:
+      overrides?.[p.id] === 'maintenance' || overrides?.[p.id] === 'windy'
+        ? overrides[p.id]
+        : p.id === 'gece-kayagi'
+          ? nightOpen
+            ? 'night'
+            : 'closed'
+          : daytimeOpen
+            ? 'open'
+            : 'closed',
   }));
 }
 

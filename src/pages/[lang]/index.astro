@@ -1,7 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import WeatherCard from '../../components/WeatherCard.astro';
 import CategoryGrid from '../../components/CategoryGrid.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import TrustStrip from '../../components/TrustStrip.astro';
@@ -25,7 +24,7 @@ import type {
   ProductVariantRecord,
   WeatherData,
 } from '../../lib/types';
-import { formatNumber, parseLang, pickLocalized, t } from '../../lib/i18n';
+import { formatAltitudeMeters, formatNumber, parseLang, pickLocalized, t } from '../../lib/i18n';
 import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
 import { DEFAULT_HERO_IMAGE, EDITORIAL_IMAGES, resolveProductImages } from '../../lib/media';
 import { getAnonClient } from '../../lib/supabase';
@@ -86,9 +85,16 @@ if (shop.features.weather) {
 }
 
 const featuredProduct =
-  products.find((p) => p.category === 'rental' && p.is_featured) ??
+  products.find((p) => {
+    if (p.category !== 'rental') return false;
+    const title = pickLocalized(p.title, 'tr').toLowerCase();
+    return title.includes('performans') || title.includes('performance') || title.includes('salomon');
+  }) ??
+  products.find((p) => {
+    if (p.category !== 'rental') return false;
+    return !pickLocalized(p.title, 'tr').toLowerCase().includes('snowboard');
+  }) ??
   products.find((p) => p.category === 'rental') ??
-  products[0] ??
   null;
 
 const configuratorProducts: ConfiguratorProduct[] = products
@@ -108,8 +114,32 @@ const configuratorVariants: ConfiguratorVariant[] = variants.map((v) => ({
 }));
 
 const primaryCtaHref = shop.features.wizard ? `/${lang}/paket` : `/${lang}/urunler`;
-const primaryCtaLabel = shop.features.wizard ? dict.heroCta : dict.heroSecondaryCta;
+const primaryCtaLabel = shop.features.wizard
+  ? lang === 'en'
+    ? 'Reserve Your Set in 30 Seconds'
+    : lang === 'ru'
+      ? 'Забронировать комплект за 30 секунд'
+      : lang === 'ar'
+        ? 'احجز طقمك خلال 30 ثانية'
+        : 'Setini 30 Saniyede Ayırt'
+  : dict.heroSecondaryCta;
 const totalUnits = variants.reduce((sum, v) => sum + Math.max(0, v.stock_count), 0);
+const localClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Istanbul',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+}).formatToParts(new Date());
+const localMinutes =
+  Number(localClock.find((part) => part.type === 'hour')?.value ?? 0) * 60 +
+  Number(localClock.find((part) => part.type === 'minute')?.value ?? 0);
+const showTomorrowBooking = localMinutes >= 16 * 60 + 30;
+const tomorrowBookingLabel = {
+  tr: 'Yarın sabah 08:30 ilk teleferik için setini şimdiden ayırt, sırada bekleme.',
+  en: 'Reserve your set now for tomorrow’s first lift at 08:30 and skip the queue.',
+  ru: 'Забронируйте комплект к первому подъёмнику завтра в 08:30 и приезжайте без очереди.',
+  ar: 'احجز طقمك الآن لأول تلفريك غدًا الساعة 08:30 وتجنب الانتظار.',
+}[lang];
 
 const heroImg = shop.theme_config.heroImageUrl || DEFAULT_HERO_IMAGE;
 const atelierImg = shop.theme_config.atelierImageUrl || EDITORIAL_IMAGES.loungeAtelier;
@@ -119,7 +149,7 @@ const faqJsonLd = buildFaqPageLd(dict.faqItems);
 
 const stats = [
   {
-    value: `${formatNumber(3125, lang)}m`,
+    value: formatAltitudeMeters(3176, lang),
     label: dict.heroStatsPeak,
   },
   {
@@ -151,7 +181,7 @@ const descentBeats = [
           : lang === 'ar'
             ? '01 · القمة'
             : '01 · Zirve',
-    metric: `${formatNumber(3176, lang)}M`,
+    metric: formatAltitudeMeters(3176, lang),
     title:
       lang === 'en'
         ? 'High-Altitude Alpine Powder'
@@ -172,29 +202,29 @@ const descentBeats = [
   {
     kicker:
       lang === 'en'
-        ? '02 · Live Slope Weather'
+        ? '02 · Pickup Ready'
         : lang === 'ru'
-          ? '02 · Погода на склоне'
+          ? '02 · Готово к выдаче'
           : lang === 'ar'
-            ? '02 · طقس المنحدرات'
-            : '02 · Canlı Pist Havası',
-    metric: weather && weather.tempC !== null ? `${formatNumber(weather.tempC, lang)}°C` : '—',
+            ? '02 · جاهز للاستلام'
+            : '02 · Teslime Hazır',
+    metric: '100%',
     title:
       lang === 'en'
-        ? 'Crisp Sub-Zero Conditions'
+        ? 'Prepared Before Every Pickup'
         : lang === 'ru'
-          ? 'Сухой мороз и идеальный вельвет'
+          ? 'Подготовлено к каждой выдаче'
           : lang === 'ar'
-            ? 'أجواء مثالية للتزلج'
-            : 'Kristal Kar ve Keskin Görüş',
+            ? 'تجهيز قبل كل عملية تسليم'
+            : 'Her Teslimattan Önce Hazır',
     sub:
       lang === 'en'
-        ? `Live mountain telemetry · Snow depth ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} cm` : '—'} · Wind ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} km/h` : '—'}.`
+        ? 'Our team prepares and checks each set before pickup.'
         : lang === 'ru'
-          ? `Телеметрия склона · Снег ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} см` : '—'} · Ветер ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} км/ч` : '—'}.`
+          ? 'Каждый комплект проверяется перед выдачей.'
           : lang === 'ar'
-            ? `بيانات مباشرة · الثلج ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} سم` : '—'} · الرياح ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} كم/س` : '—'}.`
-            : `Canlı zirve verisi · Kar ${weather?.snowDepthCm !== null && weather?.snowDepthCm !== undefined ? `${formatNumber(weather.snowDepthCm, lang)} cm` : '—'} · Rüzgar ${weather?.windKmh !== null && weather?.windKmh !== undefined ? `${formatNumber(weather.windKmh, lang)} km/s` : '—'}.`,
+            ? 'يتم فحص كل طقم وتجهيزه قبل التسليم.'
+            : 'Her set teslim öncesinde kontrol edilip hazırlanır.',
   },
   {
     kicker:
@@ -206,7 +236,7 @@ const descentBeats = [
             ? '03 · بدون انتظار'
             : '03 · Sıfır Bekleme',
     metric:
-      lang === 'en' ? '60 SEC' : lang === 'ru' ? '60 СЕК' : lang === 'ar' ? '60 ثانية' : '60 SN',
+      lang === 'en' ? '30 SEC' : lang === 'ru' ? '30 СЕК' : lang === 'ar' ? '30 ثانية' : '30 SN',
     title:
       lang === 'en'
         ? 'Pick Your Size, Ride Immediately'
@@ -243,7 +273,7 @@ const heroDisciplines = [
 
 const studioLabels = {
   tr: {
-    kicker: 'ALPİN FİTTİNG STÜDYOSU',
+    kicker: 'HIZLI TESLİM',
     title: 'Boyuna Göre Anlık Kurulum & Boyut Önerisi',
     sub: 'Boyunu ve süreyi seç; sana en uygun kayak/board uzunluğunu ve tahmini bütçeni anında görelim.',
     guideCta: 'Detaylı Beden & Kask Hesaplayıcı',
@@ -362,6 +392,11 @@ const studioLabels = {
         <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
           {dict.heroSubtitle}
         </p>
+        {showTomorrowBooking && (
+          <p class="max-w-xl rounded-xl border border-[#F97316]/40 bg-[#F97316]/10 px-4 py-3 text-sm font-semibold text-[#F4F6FA]">
+            {tomorrowBookingLabel}
+          </p>
+        )}
 
         <div class="grid grid-cols-3 gap-4 border-t border-white/[0.1] pt-4 max-w-lg">
           {stats.map((st) => (
@@ -422,35 +457,40 @@ const studioLabels = {
       </div>
     </section>
 
-    <!-- Swiss-Grid 4-Column Telemetry & Service Manifesto Band -->
+    <!-- Compact service and stock summary; live weather remains in the hero and piste board. -->
     <section
-      aria-label="Alpine Telemetry"
+      aria-label={lang === 'tr' ? 'Alp telemetrisi' : lang === 'ru' ? 'Телеметрия горы' : lang === 'ar' ? 'بيانات الجبل' : 'Alpine telemetry'}
       class="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A] divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]"
     >
       <div class="p-6 flex flex-col gap-1.5">
-        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">EJDER PEAK</span>
-        <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#F4F6FA]">3,176M</span>
+        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
+          {lang === 'tr' ? 'ZİRVE RAKIMI' : lang === 'ru' ? 'ВЫСОТА ВЕРШИНЫ' : lang === 'ar' ? 'ارتفاع القمة' : 'SUMMIT ELEVATION'}
+        </span>
+        <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#F4F6FA]">{formatAltitudeMeters(3176, lang)}</span>
         <span class="text-xs text-slate-500">39°51&apos;N · 41°16&apos;E</span>
       </div>
       <div class="p-6 flex flex-col gap-1.5">
-        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">LIVE CONDITION</span>
+        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
+          {lang === 'tr' ? 'HAZIR EKİPMAN' : lang === 'ru' ? 'ГОТОВОЕ СНАРЯЖЕНИЕ' : lang === 'ar' ? 'معدات جاهزة' : 'READY EQUIPMENT'}
+        </span>
         <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#38BDF8]">
-          {weather && weather.tempC !== null ? `${formatNumber(weather.tempC, lang)}°C` : '—'}
+          {totalUnits > 0 ? `${formatNumber(totalUnits, lang)}+` : '—'}
         </span>
-        <span class="text-xs text-slate-500">
-          {weather && weather.snowDepthCm !== null ? `${formatNumber(weather.snowDepthCm, lang)} cm · ` : ''}
-          {weather?.pisteStatus === 'caution' ? dict.weatherPisteCaution : weather?.pisteStatus === 'open' ? dict.weatherPisteOpen : '—'}
-        </span>
+        <span class="text-xs text-slate-500">{dict.heroStatsStock}</span>
       </div>
       <div class="p-6 flex flex-col gap-1.5">
-        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">FAST FITTING</span>
+        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
+          {lang === 'tr' ? 'HIZLI TESLİM' : lang === 'ru' ? 'БЫСТРАЯ ВЫДАЧА' : lang === 'ar' ? 'تسليم سريع' : 'FAST PICKUP'}
+        </span>
         <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#F4F6FA]">
-          {lang === 'en' ? '2 MIN' : lang === 'ru' ? '2 МИН' : lang === 'ar' ? '2 د' : '2 DK'}
+          {lang === 'en' ? '2 MIN' : lang === 'ru' ? '2 МИН' : lang === 'ar' ? 'دقيقتان' : '2 DK'}
         </span>
         <span class="text-xs text-slate-500">{dict.trustNoPrepayment}</span>
       </div>
       <div class="p-6 flex flex-col gap-1.5">
-        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">EDGE &amp; WAX</span>
+        <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
+          {lang === 'tr' ? 'BAKIM & WAX' : lang === 'ru' ? 'УХОД И ВОСК' : lang === 'ar' ? 'العناية والواكس' : 'TUNING & WAX'}
+        </span>
         <span class="font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#F4F6FA]">100%</span>
         <span class="text-xs text-slate-500">{dict.trustSizeGuarantee}</span>
       </div>
@@ -513,7 +553,7 @@ const studioLabels = {
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
       <div class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-5 py-2">
         <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-[#38BDF8]">
-          01 / PALANDÖKEN ATELIER
+          {lang === 'tr' ? '01 / PALANDÖKEN ATÖLYESİ' : '01 / PALANDÖKEN ATELIER'}
         </span>
         <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA] leading-[1.08]">
           {lang === 'en'
@@ -548,7 +588,7 @@ const studioLabels = {
         <div class="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A] aspect-[16/10]">
           <img
             src={atelierImg}
-            alt="SnowPeak Palandöken Ski Fitting Atelier"
+            alt={lang === 'tr' ? 'SnowPeak Palandöken Kayak Atölyesi' : 'SnowPeak Palandöken Ski Fitting Atelier'}
             width="1600"
             height="1000"
             decoding="async"
@@ -557,7 +597,7 @@ const studioLabels = {
           />
           <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D]/80 via-transparent to-transparent" />
           <span class="absolute bottom-4 start-5 font-mono text-[11px] tracking-[0.18em] uppercase text-slate-300">
-            PALANDÖKEN BASE STUDIO · 2,200M
+            {lang === 'tr' ? 'PALANDÖKEN ATÖLYESİ · 2.200 m' : 'PALANDÖKEN BASE STUDIO · 2,200 m'}
           </span>
         </div>
       </div>
@@ -568,7 +608,7 @@ const studioLabels = {
       <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
         <div>
           <span class="font-mono text-[11px] tracking-[0.2em] uppercase text-[#38BDF8]">
-            02 / STUDIO HARDWARE
+            {lang === 'tr' ? '02 / ATÖLYE EKİPMANLARI' : '02 / STUDIO HARDWARE'}
           </span>
           <h2 class="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
             {dict.featuredTitle}
@@ -587,7 +627,7 @@ const studioLabels = {
         {[
           {
             img: EDITORIAL_IMAGES.gearSkis,
-            tag: 'ALPINE CARVING',
+            tag: lang === 'tr' ? 'PİST CARVING' : 'ALPINE CARVING',
             title:
               lang === 'en'
                 ? 'Matte Titanium Ski Sets'
@@ -601,7 +641,7 @@ const studioLabels = {
           },
           {
             img: EDITORIAL_IMAGES.gearSnowboard,
-            tag: 'CARBON FREERIDE',
+            tag: lang === 'tr' ? 'FREERIDE SERİSİ' : 'CARBON FREERIDE',
             title:
               lang === 'en'
                 ? 'Carbon All-Mountain Boards'
@@ -615,14 +655,14 @@ const studioLabels = {
           },
           {
             img: EDITORIAL_IMAGES.gearHelmetGoggles,
-            tag: 'MIPS & OTG OPTICS',
+            tag: lang === 'tr' ? 'KASK & GÖZLÜK' : 'MIPS & OTG OPTICS',
             title: lang === 'en' ? 'MIPS Helmets & S1–S3 Goggles' : lang === 'ru' ? 'Шлемы MIPS и маски S1–S3' : lang === 'ar' ? 'خوذات MIPS ونظارات ثلج' : 'MIPS Kask & S1–S3 Gözlük',
             spec: '51–63 CM · ANTI-FOG',
             href: `/${lang}/urunler?category=addon`,
           },
           {
             img: EDITORIAL_IMAGES.gearOuterwear,
-            tag: '20K SHELL & BOOTS',
+            tag: lang === 'tr' ? 'TEKNİK KIYAFET & BOT' : '20K SHELL & BOOTS',
             title: lang === 'en' ? '20K Alpine Shells & Thermo Boots' : lang === 'ru' ? 'Мембрана 20K и термоботинки' : lang === 'ar' ? 'ملابس 20K وأحذية حرارية' : '20K Teknik Kıyafet & Bot',
             spec: '20K/20K · EU 26–48',
             href: `/${lang}/urunler?category=addon`,
@@ -734,12 +774,7 @@ const studioLabels = {
         data-sp-delay="120"
         class="sp-scroll-reveal grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch"
       >
-        {weather && (
-          <div class="lg:col-span-5 flex flex-col">
-            <WeatherCard weather={weather} lang={lang} />
-          </div>
-        )}
-        <div class={`${weather ? 'lg:col-span-7' : 'lg:col-span-12'} flex flex-col`}>
+        <div class="lg:col-span-12 flex flex-col">
           <TrustStrip lang={lang} />
         </div>
       </section>
@@ -815,7 +850,7 @@ const studioLabels = {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-col gap-1">
               <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#38BDF8]">
-                PALANDÖKEN LIVE FEED
+                {lang === 'tr' ? 'PALANDÖKEN CANLI AKIŞ' : lang === 'en' ? 'PALANDÖKEN LIVE FEED' : lang === 'ru' ? 'ПАЛАНДОКЕН · ПРЯМОЙ ЭФИР' : 'بث بالاندوكن المباشر'}
               </span>
               <h3 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6FA]">
                 @{igHandle}
@@ -848,10 +883,10 @@ const studioLabels = {
 
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              { img: EDITORIAL_IMAGES.actionCarving, label: 'Ejder 3,176M Dusk' },
-              { img: EDITORIAL_IMAGES.nightSkiing, label: 'Night Floodlight Runs' },
-              { img: EDITORIAL_IMAGES.palandokenGondola, label: 'Gondola Lift 350m' },
-              { img: EDITORIAL_IMAGES.gearSkis, label: 'Ceramic Edge Lab' },
+              { img: EDITORIAL_IMAGES.actionCarving, label: `${formatNumber(3176, lang)} m ${lang === 'tr' ? 'Ejder Zirvesi' : 'Ejder Summit'}` },
+              { img: EDITORIAL_IMAGES.nightSkiing, label: lang === 'tr' ? 'Gece Kayağı Pistleri' : lang === 'en' ? 'Night Skiing Runs' : lang === 'ru' ? 'Трассы для ночного катания' : 'مسارات التزلج الليلي' },
+              { img: EDITORIAL_IMAGES.palandokenGondola, label: lang === 'tr' ? '350 m Teleferik' : lang === 'en' ? '350 m Gondola Lift' : lang === 'ru' ? 'Гондола · 350 м' : 'التلفريك · 350 م' },
+              { img: EDITORIAL_IMAGES.gearSkis, label: lang === 'tr' ? 'Seramik Kenar Bakım Atölyesi' : lang === 'en' ? 'Ceramic Edge Lab' : lang === 'ru' ? 'Мастерская керамической заточки' : 'ورشة صقل الحواف الخزفية' },
             ].map((shot) => (
               <div class="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#06080D] aspect-square">
                 <img

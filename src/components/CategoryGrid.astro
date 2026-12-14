@@ -1,6 +1,7 @@
 ---
 import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, pickLocalized, t } from '../lib/i18n';
+import { currencyDisclosure } from '../lib/currency';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -33,17 +34,28 @@ const saleTitle = dict.categorySale;
 const addonTitle = dict.categoryAddon;
 
 function summarize(filterFn: (p: ProductRecord) => boolean): {
-  priceLabel: string | null;
+  priceValue: number | null;
+  pricePrefix: string;
+  priceSuffix: string;
   sizesLabel: string | null;
 } {
   const matched = products.filter(filterFn);
-  if (matched.length === 0) return { priceLabel: null, sizesLabel: null };
+  if (matched.length === 0) return { priceValue: null, pricePrefix: '', priceSuffix: '', sizesLabel: null };
 
   const minPrice = Math.min(...matched.map((p) => Number(p.price_daily)));
-  const priceLabel =
-    showPrices && Number.isFinite(minPrice)
-      ? `${formatCurrencyTRY(minPrice, lang)} ${dict.perDay}`
-      : null;
+  const isDailyPrice = matched.some((product) => product.category !== 'sale');
+  const pricePrefix = isDailyPrice
+    ? { tr: '', en: 'Starting from ', ru: 'От ', ar: 'ابتداءً من ' }[lang]
+    : '';
+  const priceSuffix = isDailyPrice
+    ? {
+        tr: ` ${dict.perDay}'den başlayan`,
+        en: ` ${dict.perDay}`,
+        ru: ` ${dict.perDay}`,
+        ar: ` ${dict.perDay}`,
+      }[lang]
+    : '';
+  const priceValue = showPrices && Number.isFinite(minPrice) ? minPrice : null;
 
   const matchedIds = new Set(matched.map((p) => p.id));
   const labels = variants
@@ -53,7 +65,7 @@ function summarize(filterFn: (p: ProductRecord) => boolean): {
   const sizesLabel =
     uniqueLabels.length > 0 ? uniqueLabels.slice(0, 3).join(' · ') : null;
 
-  return { priceLabel, sizesLabel };
+  return { priceValue, pricePrefix, priceSuffix, sizesLabel };
 }
 
 const skiSummary = summarize((p) => {
@@ -166,9 +178,16 @@ const categories = [
               {cat.fallbackCount > 0 ? countLabel(cat.fallbackCount) : dict.navCatalog}
             </span>
           )}
-          {cat.summary.priceLabel && (
+          {cat.summary.priceValue !== null && (
             <span class="text-xs sm:text-sm font-extrabold text-[var(--color-accent)] pt-0.5">
-              {cat.summary.priceLabel}
+              {cat.summary.pricePrefix}
+              <span data-price-try={cat.summary.priceValue}>
+                {formatCurrencyTRY(cat.summary.priceValue, lang)}
+              </span>
+              {cat.summary.priceSuffix}
+              <span data-fx-note hidden class="mt-1 block text-[10px] font-medium text-[var(--color-muted)]">
+                {currencyDisclosure(lang)}
+              </span>
             </span>
           )}
         </div>

@@ -51,13 +51,13 @@ export function buildSportsActivityLocationLd(params: {
   }
 
   const ratingValue =
-    typeof shop.google_rating === 'number' && Number.isFinite(shop.google_rating)
-      ? Math.min(5, Math.max(1, shop.google_rating))
-      : 4.9;
+    typeof shop.google_rating === 'number' && Number.isFinite(shop.google_rating) && shop.google_rating > 0
+      ? Math.min(5, shop.google_rating)
+      : null;
   const reviewCount =
-    typeof shop.google_review_count === 'number' && Number.isFinite(shop.google_review_count)
-      ? Math.max(1, Math.trunc(shop.google_review_count))
-      : 128;
+    typeof shop.google_review_count === 'number' && Number.isFinite(shop.google_review_count) && shop.google_review_count > 0
+      ? Math.trunc(shop.google_review_count)
+      : null;
 
   const availableLanguage = shop.features.arabic ? ['tr', 'en', 'ru', 'ar'] : ['tr', 'en', 'ru'];
 
@@ -104,14 +104,17 @@ export function buildSportsActivityLocationLd(params: {
       name: 'Palandöken Ski Resort, Erzurum',
     },
     availableLanguage,
-    aggregateRating: {
+  };
+
+  if (ratingValue !== null && reviewCount !== null) {
+    ld.aggregateRating = {
       '@type': 'AggregateRating',
       ratingValue: ratingValue.toFixed(1),
       reviewCount: String(reviewCount),
       bestRating: '5',
       worstRating: '1',
-    },
-  };
+    };
+  }
 
   if (sameAs.length > 0) {
     ld.sameAs = sameAs;

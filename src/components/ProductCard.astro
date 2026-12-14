@@ -1,6 +1,7 @@
 ---
 import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, pickLocalized, slugifyProduct, t } from '../lib/i18n';
+import { currencyDisclosure } from '../lib/currency';
 import { resolveProductImages } from '../lib/media';
 import { normalizeWhatsAppPhone } from '../lib/whatsapp';
 import Icon from './Icon.astro';
@@ -232,14 +233,21 @@ const techBars = [
     <div class="flex items-baseline justify-between gap-2">
       {showPrices ? (
         <div class="flex items-baseline gap-1.5">
-          <span class="font-display text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
+          <span data-price-try={Number(product.price_daily)} class="font-display text-2xl font-extrabold tabular-nums text-[#F8FAFC]">
             {formatCurrencyTRY(Number(product.price_daily), lang)}
           </span>
-          <span class="text-xs font-medium text-slate-400">{dict.perDay}</span>
+          {product.category !== 'sale' && (
+            <span class="text-xs font-medium text-slate-400">{dict.perDay}</span>
+          )}
         </div>
       ) : (
         <span class="text-xs font-medium text-slate-400">
           {dict.priceOnRequest}
+        </span>
+      )}
+      {showPrices && (
+        <span data-fx-note hidden class="text-[10px] font-medium text-slate-400">
+          {currencyDisclosure(lang)}
         </span>
       )}
     </div>

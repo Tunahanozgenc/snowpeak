@@ -39,6 +39,14 @@ export const leadMeasurementsSchema = z
   })
   .strict();
 
+export const leadParticipantSchema = z.object({
+  heightCm: z.number().int().min(80).max(230),
+  equipmentType: z.enum(['ski', 'snowboard', 'kids']),
+  productId: z.uuid(),
+  variantId: z.uuid().optional(),
+  addonProductIds: z.array(z.uuid()).max(10).default([]),
+}).strict();
+
 export const hotelDeliveryInputSchema = z
   .object({
     enabled: z.boolean(),
@@ -60,7 +68,9 @@ export const leadInputSchema = z
     kvkkConsent: z.literal(true),
     marketingConsent: z.boolean(),
     days: z.number().int().min(1).max(60),
-    items: z.array(leadItemInputSchema).min(1).max(20),
+    items: z.array(leadItemInputSchema).max(20).default([]),
+    participants: z.array(leadParticipantSchema).min(1).max(20).optional(),
+    groupDiscountPercent: z.number().int().min(0).max(50).optional(),
     measurements: leadMeasurementsSchema.nullable().optional(),
     couponCode: z
       .string()
@@ -74,7 +84,11 @@ export const leadInputSchema = z
     selectedPiste: z.enum(['blue', 'red', 'black']).optional(),
     turnstileToken: optionalTurnstileSchema,
   })
-  .strict();
+  .strict()
+  .refine((value) => value.items.length > 0 || (value.participants?.length ?? 0) > 0, {
+    message: 'At least one item or group participant is required',
+    path: ['items'],
+  });
 
 export const couponInputSchema = z
   .object({

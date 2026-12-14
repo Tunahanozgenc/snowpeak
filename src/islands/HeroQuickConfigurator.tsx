@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Lang } from '../lib/types';
-import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
+import { formatNumber, t } from '../lib/i18n';
+import { useCurrency } from '../lib/currency-client';
 import Icon from './Icon';
 
 export interface ConfiguratorProduct {
@@ -58,6 +59,7 @@ export default function HeroQuickConfigurator({
   wizardEnabled,
 }: HeroQuickConfiguratorProps) {
   const dict = t(lang);
+  const currency = useCurrency(lang);
   const [selectedProductId, setSelectedProductId] = useState<string>(products[0]?.id ?? '');
   const [heightCm, setHeightCm] = useState<number>(175);
   const [days, setDays] = useState<number>(2);
@@ -177,8 +179,11 @@ export default function HeroQuickConfigurator({
         {showPrices && selectedProduct.priceDaily !== null && (
           <div class="text-end shrink-0">
             <span class="font-display text-lg font-extrabold text-[var(--color-accent)]">
-              {formatCurrencyTRY(selectedProduct.priceDaily, lang)}
+              {currency.format(selectedProduct.priceDaily)}
             </span>
+            {currency.currency !== 'TRY' && (
+              <span class="block text-[10px] font-medium text-[var(--color-muted)]">{currency.note}</span>
+            )}
             <span class="block text-[11px] text-[var(--color-muted)]">{dict.perDay}</span>
           </div>
         )}
@@ -296,9 +301,14 @@ export default function HeroQuickConfigurator({
         <div class="text-end">
           <span class="block text-[11px] text-[var(--color-muted)]">{labelTotal}</span>
           {total !== null ? (
-            <span class="font-display text-xl font-extrabold text-[var(--color-accent)]">
-              {formatCurrencyTRY(total, lang)}
-            </span>
+            <>
+              <span class="font-display text-xl font-extrabold text-[var(--color-accent)]">
+                {currency.format(total)}
+              </span>
+              {currency.currency !== 'TRY' && (
+                <span class="block text-[10px] text-[var(--color-muted)]">{currency.note}</span>
+              )}
+            </>
           ) : (
             <span class="text-xs font-semibold text-[var(--color-accent)]">WhatsApp</span>
           )}
@@ -307,6 +317,10 @@ export default function HeroQuickConfigurator({
 
       <a
         href={ctaHref}
+        data-sp-track="calculator_used"
+        data-sp-track-height={heightCm}
+        data-sp-track-equipment-type={selectedProduct.title.toLowerCase().includes('snowboard') ? 'snowboard' : selectedProduct.title.toLowerCase().includes('çocuk') || selectedProduct.title.toLowerCase().includes('kids') ? 'kids' : 'ski'}
+        data-sp-track-size={activeVariant?.sizeLabel ?? ''}
         class="sp-cta-glow inline-flex items-center justify-center gap-2 min-h-12 rounded-xl px-5 font-display text-sm sm:text-base font-bold sp-transition w-full"
       >
         <span>{dict.heroCta}</span>

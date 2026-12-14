@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { HotelDeliveryInfo, Lang, ProductCategory } from '../lib/types';
-import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
+import { formatNumber, t } from '../lib/i18n';
+import { trackStorefrontEvent } from '../lib/analytics-client';
+import { useCurrency } from '../lib/currency-client';
 import { calculatePackageQuote, DEFAULT_DAMAGE_PROTECTION_FEE_PER_RIDER } from '../lib/pricing';
 import { renderQrSvg } from '../lib/qr';
 import {
@@ -49,6 +51,7 @@ interface PackageWizardProps {
   campaigns: WizardCampaignItem[];
   showPrices: boolean;
   turnstileSiteKey: string;
+  isDemo?: boolean;
   initialProductId?: string;
   initialVariantId?: string;
   initialPackageSlug?: string;
@@ -64,6 +67,7 @@ interface PackageWizardProps {
   peakModeEnabled?: boolean;
   peakMultiplierPercent?: number;
   peakModeNote?: string | null;
+  groupDiscountPercent?: number;
   hotelDeliveryEnabled?: boolean;
   hotelDeliveryFee?: number;
   damageProtectionFee?: number;
@@ -90,6 +94,52 @@ interface WizardDraft {
   hotelRoomNote: string;
   hotelWindow: 'morning' | 'evening';
   couponCode: string;
+}
+
+type EquipmentType = 'ski' | 'snowboard' | 'kids';
+
+interface ParticipantDraft {
+  heightCm: number;
+  equipmentType: EquipmentType;
+  productId: string;
+  variantId: string;
+  addonProductIds: string[];
+}
+
+function inferEquipmentType(title: string): EquipmentType {
+  const value = title.toLowerCase();
+  if (value.includes('snowboard') || value.includes('burton') || value.includes('сноуборд') || value.includes('سنوبورد')) {
+    return 'snowboard';
+  }
+  if (value.includes('kid') || value.includes('child') || value.includes('junior') || value.includes('çocuk') || value.includes('дет') || value.includes('أطفال')) {
+    return 'kids';
+  }
+  return 'ski';
+}
+
+function matchesEquipmentType(product: WizardProductItem, type: EquipmentType): boolean {
+  return inferEquipmentType(product.title) === type;
+}
+
+function recommendVariantForMember(
+  heightCm: number,
+  productId: string,
+  variants: WizardVariantItem[]
+): WizardVariantItem | undefined {
+  const available = variants.filter((variant) => variant.productId === productId && variant.stockCount > 0);
+  const numeric = available
+    .map((variant) => {
+      const match = variant.sizeLabel.match(/(\d{2,3})/);
+      return match ? { variant, value: Number.parseInt(match[1]!, 10) } : null;
+    })
+    .filter((item): item is { variant: WizardVariantItem; value: number } => Boolean(item));
+  if (numeric.length) {
+    const target = Math.max(80, Math.min(185, heightCm - 15));
+    numeric.sort((a, b) => Math.abs(a.value - target) - Math.abs(b.value - target));
+    return numeric[0]?.variant;
+  }
+  const letter = heightCm < 168 ? 's' : heightCm <= 182 ? 'm' : 'l';
+  return available.find((variant) => variant.sizeLabel.trim().toLowerCase() === letter) ?? available[0];
 }
 
 const PALANDOKEN_HOTELS = [
@@ -195,6 +245,7 @@ export default function PackageWizard({
   campaigns,
   showPrices,
   turnstileSiteKey,
+  isDemo = false,
   initialProductId,
   initialVariantId,
   initialPackageSlug,
@@ -210,11 +261,13 @@ export default function PackageWizard({
   peakModeEnabled = false,
   peakMultiplierPercent = 15,
   peakModeNote = null,
+  groupDiscountPercent = 10,
   hotelDeliveryEnabled = true,
   hotelDeliveryFee = 0,
   damageProtectionFee = DEFAULT_DAMAGE_PROTECTION_FEE_PER_RIDER,
 }: PackageWizardProps) {
   const dict = t(lang);
+  const currency = useCurrency(lang);
   const storageKey = `sp_wizard_draft_${shopId}`;
 
   const rentalProducts = useMemo(
@@ -275,6 +328,13 @@ export default function PackageWizard({
   const [primaryVariantId, setPrimaryVariantId] = useState<string>(defaultVariantId);
   const [days, setDays] = useState<number>(initialDays);
   const [riderCount, setRiderCount] = useState<number>(1);
+  const [participants, setParticipants] = useState<ParticipantDraft[]>(() => [{
+    heightCm: Number(initialHeight) || 175,
+    equipmentType: inferEquipmentType(rentalProducts.find((product) => product.id === defaultPrimaryId)?.title ?? ''),
+    productId: defaultPrimaryId,
+    variantId: defaultVariantId,
+    addonProductIds: [],
+  }]);
   const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>(initialAddons);
   const [addonVariants, setAddonVariants] = useState<Record<string, string>>({});
   const [heightCm, setHeightCm] = useState<string>(initialHeight ?? '');
@@ -295,6 +355,33 @@ export default function PackageWizard({
   const [hotelWindow, setHotelWindow] = useState<'morning' | 'evening'>('morning');
   const [couponCode, setCouponCode] = useState<string>('');
 
+  useEffect(() => {
+    setParticipants((current) => {
+      const next = current.slice(0, riderCount);
+      while (next.length < riderCount) {
+        const type = inferEquipmentType(rentalProducts.find((product) => product.id === primaryProductId)?.title ?? '');
+        next.push({
+          heightCm: 175,
+          equipmentType: type,
+          productId: primaryProductId,
+          variantId: '',
+          addonProductIds: [],
+        });
+      }
+      return next;
+    });
+  }, [riderCount, primaryProductId, rentalProducts]);
+
+  useEffect(() => {
+    const parsedHeight = Number.parseInt(heightCm, 10);
+    if (!Number.isFinite(parsedHeight)) return;
+    setParticipants((current) => current.map((person, index) =>
+      index === 0 && person.heightCm !== parsedHeight
+        ? { ...person, heightCm: parsedHeight, variantId: '' }
+        : person
+    ));
+  }, [heightCm]);
+
   const [customerName, setCustomerName] = useState<string>('');
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [isStudent, setIsStudent] = useState<boolean>(false);
@@ -304,6 +391,7 @@ export default function PackageWizard({
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [whatsappPreview, setWhatsappPreview] = useState<{ url: string; message: string } | null>(null);
   const [draftRestored, setDraftRestored] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);
 
@@ -576,7 +664,20 @@ export default function PackageWizard({
 
   const selectedItemsForPricing = useMemo(() => {
     const items: Array<{ productId: string; quantity: number; unitPriceDaily: number }> = [];
-    if (primaryProduct) {
+    const groupCounts = new Map<string, number>();
+    for (const person of participants) {
+      if (person.productId) {
+        groupCounts.set(person.productId, (groupCounts.get(person.productId) ?? 0) + 1);
+      }
+      for (const addonId of person.addonProductIds) {
+        groupCounts.set(addonId, (groupCounts.get(addonId) ?? 0) + 1);
+      }
+    }
+    for (const [productId, quantity] of groupCounts) {
+      const product = products.find((item) => item.id === productId);
+      if (product) items.push({ productId, quantity, unitPriceDaily: product.priceDaily ?? 0 });
+    }
+    if (primaryProduct && participants.length === 0) {
       items.push({
         productId: primaryProduct.id,
         quantity: riderCount,
@@ -594,7 +695,7 @@ export default function PackageWizard({
       }
     }
     return items;
-  }, [primaryProduct, riderCount, addonProducts, addonQuantities]);
+  }, [primaryProduct, riderCount, addonProducts, addonQuantities, participants, products]);
 
   const bestCampaignDiscount = useMemo(() => {
     let maxDiscount = 0;
@@ -619,6 +720,7 @@ export default function PackageWizard({
       days,
       riderCount,
       campaignDiscountPercent: bestCampaignDiscount,
+      groupDiscountPercent,
       damageProtection,
       damageProtectionFeePerRider: damageProtectionFee,
       hotelDelivery: activeHotelDelivery,
@@ -632,6 +734,7 @@ export default function PackageWizard({
     days,
     riderCount,
     bestCampaignDiscount,
+    groupDiscountPercent,
     damageProtection,
     damageProtectionFee,
     activeHotelDelivery,
@@ -810,14 +913,7 @@ export default function PackageWizard({
       return;
     }
 
-    const itemsPayload: Array<{ productId: string; variantId?: string; quantity: number }> = [
-      {
-        productId: primaryProduct.id,
-        ...(primaryVariantId ? { variantId: primaryVariantId } : {}),
-        quantity: riderCount,
-      },
-    ];
-
+    const itemsPayload: Array<{ productId: string; variantId?: string; quantity: number }> = [];
     for (const addon of addonProducts) {
       const qty = addonQuantities[addon.id] ?? 0;
       if (qty > 0) {
@@ -829,6 +925,21 @@ export default function PackageWizard({
         });
       }
     }
+    const participantPayload = participants.map((person) => {
+      const recommended = recommendVariantForMember(person.heightCm, person.productId, variants);
+      const selected = variants.find((variant) =>
+        variant.id === person.variantId &&
+        variant.productId === person.productId &&
+        variant.stockCount > 0
+      );
+      return {
+        heightCm: person.heightCm,
+        equipmentType: person.equipmentType,
+        productId: person.productId,
+        ...((selected ?? recommended) ? { variantId: (selected ?? recommended)!.id } : {}),
+        addonProductIds: person.addonProductIds,
+      };
+    });
 
     const parsedHeight = heightCm.trim() ? Number.parseInt(heightCm.trim(), 10) : undefined;
     const parsedWeight = weightKg.trim() ? Number.parseInt(weightKg.trim(), 10) : undefined;
@@ -868,7 +979,11 @@ export default function PackageWizard({
           kvkkConsent: true,
           marketingConsent,
           days,
-          riderCount,
+          riderCount: participantPayload.length,
+          participants: participantPayload,
+          groupDiscountPercent:
+            quote?.groupDiscountPercent ??
+            (participantPayload.length >= 3 ? groupDiscountPercent : 0),
           damageProtection,
           items: itemsPayload,
           ...(hotelPayload ? { hotelDelivery: hotelPayload } : {}),
@@ -891,6 +1006,7 @@ export default function PackageWizard({
           riderCount?: number;
           days?: number;
         };
+        whatsappUrl?: string | null;
         error?: string;
       };
 
@@ -913,6 +1029,9 @@ export default function PackageWizard({
 
       const reservationCode =
         data.reservationCode || `SP-${data.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+      trackStorefrontEvent('whatsapp_order_click', lang, {
+        estimatedTotal: data.estimatedTotal ?? 0,
+      });
 
       // Persist signed pass summary + scannable inline SVG QR into localStorage before redirect
       try {
@@ -980,6 +1099,20 @@ export default function PackageWizard({
         sessionStorage.removeItem(storageKey);
       } catch {
         // Ignore
+      }
+
+      if (isDemo && data.whatsappUrl && /^https:\/\/wa\.me\/\d+(?:\?.*)?$/.test(data.whatsappUrl)) {
+        const url = new URL(data.whatsappUrl);
+        setWhatsappPreview({
+          url: data.whatsappUrl,
+          message: url.searchParams.get('text') ?? '',
+        });
+        return;
+      }
+
+      if (data.whatsappUrl && /^https:\/\/wa\.me\/\d+(?:\?.*)?$/.test(data.whatsappUrl)) {
+        window.location.assign(data.whatsappUrl);
+        return;
       }
 
       window.location.assign(`/${lang}/talep/${data.id}?t=${encodeURIComponent(data.token)}`);
@@ -1127,6 +1260,16 @@ export default function PackageWizard({
                       aria-checked={selected}
                       onClick={(e) => {
                         setPrimaryProductId(product.id);
+                        setParticipants((current) => current.map((person, index) =>
+                          index === 0
+                            ? {
+                                ...person,
+                                productId: product.id,
+                                equipmentType: inferEquipmentType(product.title),
+                                variantId: '',
+                              }
+                            : person
+                        ));
                         const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
                         triggerSnowPuff({
                           x: rect.left + rect.width / 2,
@@ -1174,7 +1317,7 @@ export default function PackageWizard({
                       <div class="pt-2 border-t border-white/10 w-full">
                         {showPrices && product.priceDaily !== null ? (
                           <span class="font-display text-xl font-extrabold tabular-nums text-[#F8FAFC]">
-                            {formatCurrencyTRY(product.priceDaily, lang)}{' '}
+                            {currency.format(product.priceDaily)}{' '}
                             <span class="text-xs font-normal text-slate-400">
                               {dict.perDay}
                             </span>
@@ -1229,7 +1372,12 @@ export default function PackageWizard({
                       type="button"
                       aria-pressed={active}
                       data-selected={active ? 'true' : 'false'}
-                      onClick={() => setPrimaryVariantId(variant.id)}
+                      onClick={() => {
+                        setPrimaryVariantId(variant.id);
+                        setParticipants((current) => current.map((person, index) =>
+                          index === 0 ? { ...person, variantId: variant.id } : person
+                        ));
+                      }}
                       class="sp-size-chip sp-transition"
                     >
                       <span>{variant.sizeLabel}</span>
@@ -1351,17 +1499,158 @@ export default function PackageWizard({
                   />
                   <span class="text-xs font-semibold text-slate-400">{dict.wizardRidersUnit}</span>
                 </div>
-                <button
-                  type="button"
-                  aria-label="+"
-                  onClick={() => setRiderCount((r) => Math.min(10, r + 1))}
-                  class="touch-target rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-[var(--color-text)] hover:border-[var(--color-accent)] sp-transition"
-                >
-                  <Icon name="plus" size={18} />
-                </button>
               </div>
+              <button
+                type="button"
+                disabled={riderCount >= 10}
+                onClick={() => setRiderCount((r) => Math.min(10, r + 1))}
+                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-accent)]/45 bg-[var(--color-accent)]/10 text-sm font-bold text-[var(--color-accent)] hover:bg-[var(--color-accent)]/15 disabled:opacity-50"
+              >
+                <Icon name="plus" size={17} />
+                <span>
+                  {lang === 'tr' ? '+ Kişi Ekle' : lang === 'ru' ? '+ Добавить человека' : lang === 'ar' ? '+ أضف شخصًا' : '+ Add Person'}
+                </span>
+              </button>
             </div>
           </div>
+
+          <section class="rounded-2xl border border-[var(--color-border)]/60 bg-[var(--color-surface)] p-5 flex flex-col gap-4">
+            <div>
+              <h3 class="font-display text-base font-bold text-[var(--color-text)]">
+                {lang === 'tr' ? 'Aile / Grup Katılımcıları' : lang === 'ru' ? 'Участники группы' : lang === 'ar' ? 'أفراد المجموعة' : 'Family / Group Members'}
+              </h3>
+              <p class="mt-1 text-xs text-[var(--color-muted)]">
+                {lang === 'tr' ? `3+ kişide %${groupDiscountPercent} grup indirimi uygulanır.` : lang === 'ru' ? `Скидка ${groupDiscountPercent}% для группы от 3 человек.` : lang === 'ar' ? `خصم ${groupDiscountPercent}% للمجموعات من 3 أشخاص.` : `${groupDiscountPercent}% group discount applies to 3 or more people.`}
+              </p>
+            </div>
+            <div class="grid gap-3 lg:grid-cols-2">
+              {participants.map((person, index) => {
+                const typedProducts = rentalProducts.filter((product) =>
+                  matchesEquipmentType(product, person.equipmentType)
+                );
+                const memberProducts = typedProducts.length ? typedProducts : rentalProducts;
+                const selectedMemberProduct =
+                  memberProducts.find((product) => product.id === person.productId) ?? memberProducts[0];
+                const memberVariants = selectedMemberProduct
+                  ? variants.filter((variant) => variant.productId === selectedMemberProduct.id && variant.stockCount > 0)
+                  : [];
+                const recommendedVariant = selectedMemberProduct
+                  ? recommendVariantForMember(person.heightCm, selectedMemberProduct.id, memberVariants)
+                  : undefined;
+                const selectedMemberVariant = memberVariants.find((variant) => variant.id === person.variantId);
+                const activeVariant = selectedMemberVariant ?? recommendedVariant;
+                return (
+                  <article key={`member-${index}`} class="rounded-xl border border-white/10 bg-[#06080D]/70 p-4 flex flex-col gap-3">
+                    <h4 class="text-sm font-bold text-[#F4F6FA]">
+                      {lang === 'tr' ? `Kişi ${index + 1}` : lang === 'ru' ? `Участник ${index + 1}` : lang === 'ar' ? `الشخص ${index + 1}` : `Person ${index + 1}`}
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2">
+                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                        <span>{lang === 'tr' ? 'Boy (cm)' : lang === 'ru' ? 'Рост (см)' : lang === 'ar' ? 'الطول (سم)' : 'Height (cm)'}</span>
+                        <input
+                          type="number"
+                          min={80}
+                          max={230}
+                          value={person.heightCm}
+                          onInput={(event) => {
+                            const value = Number.parseInt((event.currentTarget as HTMLInputElement).value, 10);
+                            if (!Number.isInteger(value) || value < 80 || value > 230) return;
+                            setParticipants((current) => current.map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, heightCm: value, variantId: '' } : item
+                            ));
+                            if (index === 0) setHeightCm(String(value));
+                          }}
+                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                        />
+                      </label>
+                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                        <span>{lang === 'tr' ? 'Ekipman' : lang === 'ru' ? 'Снаряжение' : lang === 'ar' ? 'المعدات' : 'Equipment'}</span>
+                        <select
+                          value={person.equipmentType}
+                          onChange={(event) => {
+                            const type = (event.currentTarget as HTMLSelectElement).value as EquipmentType;
+                            const nextProduct = rentalProducts.find((product) => matchesEquipmentType(product, type));
+                            setParticipants((current) => current.map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, equipmentType: type, productId: nextProduct?.id ?? item.productId, variantId: '' }
+                                : item
+                            ));
+                          }}
+                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                        >
+                          <option value="ski">{lang === 'tr' ? 'Kayak' : lang === 'ru' ? 'Лыжи' : lang === 'ar' ? 'تزلج' : 'Ski'}</option>
+                          <option value="snowboard">Snowboard</option>
+                          <option value="kids">{lang === 'tr' ? 'Çocuk' : lang === 'ru' ? 'Детское' : lang === 'ar' ? 'أطفال' : 'Kids'}</option>
+                        </select>
+                      </label>
+                    </div>
+                    {memberProducts.length > 1 && (
+                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                        <span>{lang === 'tr' ? 'Ekipman modeli' : lang === 'ru' ? 'Модель' : lang === 'ar' ? 'نوع المعدات' : 'Equipment model'}</span>
+                        <select
+                          value={selectedMemberProduct?.id ?? ''}
+                          onChange={(event) => {
+                            const productId = (event.currentTarget as HTMLSelectElement).value;
+                            setParticipants((current) => current.map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, productId, variantId: '' } : item
+                            ));
+                          }}
+                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                        >
+                          {memberProducts.map((product) => <option value={product.id}>{product.title}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    {activeVariant && (
+                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                        <span>{lang === 'tr' ? 'Önerilen beden / boy' : lang === 'ru' ? 'Рекомендуемый размер' : lang === 'ar' ? 'المقاس المقترح' : 'Recommended size / length'}</span>
+                        <select
+                          value={activeVariant.id}
+                          onChange={(event) => {
+                            const variantId = (event.currentTarget as HTMLSelectElement).value;
+                            setParticipants((current) => current.map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, variantId } : item
+                            ));
+                          }}
+                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                        >
+                          {memberVariants.map((variant) => <option value={variant.id}>{variant.sizeLabel}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    {addonProducts.length > 0 && (
+                      <fieldset class="flex flex-col gap-2">
+                        <legend class="text-[11px] text-slate-400">{lang === 'tr' ? 'Ekstralar' : lang === 'ru' ? 'Дополнительно' : lang === 'ar' ? 'إضافات' : 'Extras'}</legend>
+                        <div class="flex flex-wrap gap-2">
+                          {addonProducts.map((addon) => {
+                            const checked = person.addonProductIds.includes(addon.id);
+                            return (
+                              <label key={addon.id} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2 text-xs text-slate-200">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => setParticipants((current) => current.map((item, itemIndex) => {
+                                    if (itemIndex !== index) return item;
+                                    return {
+                                      ...item,
+                                      addonProductIds: checked
+                                        ? item.addonProductIds.filter((id) => id !== addon.id)
+                                        : [...item.addonProductIds, addon.id],
+                                    };
+                                  }))}
+                                />
+                                {addon.title}
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          </section>
 
           {/* Add-ons */}
           {addonProducts.length > 0 && (
@@ -1395,7 +1684,7 @@ export default function PackageWizard({
                             <p class="text-sm font-bold text-[var(--color-text)]">{addon.title}</p>
                             {showPrices && addon.priceDaily !== null && (
                               <p class="text-xs text-[var(--color-muted)]">
-                                {formatCurrencyTRY(addon.priceDaily, lang)} {dict.perDay}
+                                {currency.format(addon.priceDaily)} {dict.perDay}
                               </p>
                             )}
                           </div>
@@ -1470,7 +1759,7 @@ export default function PackageWizard({
                   </span>
                   {showPrices && (
                     <span class="font-mono text-xs font-bold text-[#38BDF8]">
-                      +{formatCurrencyTRY(damageProtectionFee, lang)} {dict.wizardProtectionPerRider}
+                      +{currency.format(damageProtectionFee)} {dict.wizardProtectionPerRider}
                     </span>
                   )}
                 </div>
@@ -1516,7 +1805,7 @@ export default function PackageWizard({
                       </span>
                       <span class="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
                         {hotelDeliveryFee > 0 && showPrices
-                          ? `+${formatCurrencyTRY(hotelDeliveryFee, lang)}`
+                          ? `+${currency.format(hotelDeliveryFee)}`
                           : dict.wizardHotelFreeBadge}
                       </span>
                     </div>
@@ -1803,22 +2092,34 @@ export default function PackageWizard({
               </h3>
               {quote && quote.discountPercent > 0 && (
                 <span class="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-bold text-emerald-300">
-                  {dict.wizardSavingsBadgePrefix}: -{quote.discountPercent}% (-{formatCurrencyTRY(quote.discountAmount, lang)})
+                  {dict.wizardSavingsBadgePrefix}: -{quote.discountPercent}% (-{currency.format(quote.discountAmount)})
                 </span>
               )}
             </div>
 
             <div class="flex flex-col gap-1.5 text-sm text-[var(--color-muted)]">
-              {primaryProduct && (
-                <div class="flex items-center justify-between gap-2 text-[var(--color-text)]">
-                  <span>
-                    {primaryProduct.title} × {formatNumber(riderCount, lang)} {dict.wizardRidersUnit} × {formatNumber(days, lang)}
-                  </span>
-                  {showPrices && primaryProduct.priceDaily !== null && (
-                    <span>{formatCurrencyTRY(primaryProduct.priceDaily * riderCount * days, lang)}</span>
-                  )}
-                </div>
-              )}
+              {participants.map((person, index) => {
+                const product = products.find((item) => item.id === person.productId);
+                const memberAddons = person.addonProductIds
+                  .map((id) => addonProducts.find((addon) => addon.id === id))
+                  .filter((addon): addon is WizardProductItem => Boolean(addon));
+                const selectedSize = variants.find((variant) => variant.id === person.variantId)?.sizeLabel;
+                const memberTotal =
+                  ((product?.priceDaily ?? 0) +
+                    memberAddons.reduce((sum, addon) => sum + (addon.priceDaily ?? 0), 0)) *
+                  days;
+                return (
+                  <div key={`summary-member-${index}`} class="flex items-center justify-between gap-2 text-[var(--color-text)]">
+                    <span>
+                      {lang === 'tr' ? `Kişi ${index + 1}` : lang === 'ru' ? `Участник ${index + 1}` : lang === 'ar' ? `الشخص ${index + 1}` : `Person ${index + 1}`}:
+                      {' '}{product?.title ?? primaryProduct?.title ?? ''} · {formatNumber(person.heightCm, lang)} cm
+                      {selectedSize ? ` · ${selectedSize}` : ''}
+                      {memberAddons.length > 0 ? ` · ${memberAddons.map((addon) => addon.title).join(', ')}` : ''}
+                    </span>
+                    {showPrices && <span>{currency.format(memberTotal)}</span>}
+                  </div>
+                );
+              })}
               {addonProducts
                 .filter((a) => (addonQuantities[a.id] ?? 0) > 0)
                 .map((addon) => (
@@ -1828,9 +2129,8 @@ export default function PackageWizard({
                     </span>
                     {showPrices && addon.priceDaily !== null && (
                       <span>
-                        {formatCurrencyTRY(
-                          addon.priceDaily * (addonQuantities[addon.id] ?? 1) * days,
-                          lang
+                        {currency.format(
+                          addon.priceDaily * (addonQuantities[addon.id] ?? 1) * days
                         )}
                       </span>
                     )}
@@ -1840,7 +2140,7 @@ export default function PackageWizard({
                 <div class="flex items-center justify-between gap-2 text-slate-200">
                   <span>+ {dict.wizardProtectionLabel} (×{formatNumber(riderCount, lang)})</span>
                   {showPrices && quote && (
-                    <span>{formatCurrencyTRY(quote.damageProtectionFee, lang)}</span>
+                    <span>{currency.format(quote.damageProtectionFee)}</span>
                   )}
                 </div>
               )}
@@ -1851,9 +2151,63 @@ export default function PackageWizard({
                   </span>
                   <span>
                     {showPrices && quote && quote.hotelDeliveryFee > 0
-                      ? formatCurrencyTRY(quote.hotelDeliveryFee, lang)
+                      ? currency.format(quote.hotelDeliveryFee)
                       : dict.wizardHotelFreeBadge}
                   </span>
+                </div>
+              )}
+
+              {whatsappPreview && (
+                <div
+                  class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+                  role="presentation"
+                  onClick={(event) => {
+                    if (event.target === event.currentTarget) setWhatsappPreview(null);
+                  }}
+                >
+                  <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="whatsapp-preview-title"
+                    class="w-full max-w-xl rounded-3xl border border-emerald-400/40 bg-[#0D111A] p-6 shadow-2xl"
+                  >
+                    <div class="flex items-start justify-between gap-4">
+                      <div>
+                        <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">
+                          {lang === 'tr' ? 'DEMO SİPARİŞ ÖNİZLEMESİ' : lang === 'ru' ? 'ПРЕДПРОСМОТР ЗАКАЗА' : lang === 'ar' ? 'معاينة الطلب' : 'DEMO ORDER PREVIEW'}
+                        </p>
+                        <h2 id="whatsapp-preview-title" class="mt-1 font-display text-xl font-bold text-[#F4F6FA]">
+                          {lang === 'tr' ? 'WhatsApp Sipariş Önizlemesi' : lang === 'ru' ? 'Предпросмотр заказа WhatsApp' : lang === 'ar' ? 'معاينة طلب واتساب' : 'WhatsApp Order Preview'}
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={lang === 'tr' ? 'Kapat' : lang === 'ru' ? 'Закрыть' : lang === 'ar' ? 'إغلاق' : 'Close'}
+                        onClick={() => setWhatsappPreview(null)}
+                        class="min-h-11 rounded-xl border border-white/15 px-3 text-sm text-slate-200"
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <pre class="mt-5 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#06080D] p-4 text-sm leading-relaxed text-slate-200">{whatsappPreview.message}</pre>
+                    <div class="mt-5 flex flex-wrap justify-end gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setWhatsappPreview(null)}
+                        class="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-slate-200"
+                      >
+                        {lang === 'tr' ? 'Kapat' : lang === 'ru' ? 'Закрыть' : lang === 'ar' ? 'إغلاق' : 'Close'}
+                      </button>
+                      <a
+                        href={whatsappPreview.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-5 text-sm font-bold text-[#062016] hover:bg-emerald-400"
+                      >
+                        {lang === 'tr' ? 'WhatsApp’ta Aç' : lang === 'ru' ? 'Открыть WhatsApp' : lang === 'ar' ? 'افتح واتساب' : 'Open WhatsApp'}
+                      </a>
+                    </div>
+                  </section>
                 </div>
               )}
             </div>
@@ -1864,7 +2218,7 @@ export default function PackageWizard({
               </span>
               {showPrices && quote ? (
                 <span class="font-display text-xl font-extrabold text-[var(--color-accent)]">
-                  {formatCurrencyTRY(quote.finalTotal, lang)}
+                  {currency.format(quote.finalTotal)}
                 </span>
               ) : (
                 <span class="text-xs font-medium text-[var(--color-muted)]">
@@ -1872,7 +2226,12 @@ export default function PackageWizard({
                 </span>
               )}
             </div>
-            {showPrices && <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>}
+            {showPrices && currency.currency !== 'TRY' && (
+              <p class="text-xs text-[var(--color-muted)]">{currency.note}</p>
+            )}
+            {showPrices && isDemo && (
+              <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
+            )}
           </div>
 
           {/* Customer Fields (NO T.C. Kimlik No) */}
@@ -2017,7 +2376,7 @@ export default function PackageWizard({
             </div>
             {quote && quote.discountPercent > 0 && (
               <span class="inline-flex w-fit items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
-                {dict.wizardSavingsBadgePrefix}: -{quote.discountPercent}% (-{formatCurrencyTRY(quote.discountAmount, lang)})
+                {dict.wizardSavingsBadgePrefix}: -{quote.discountPercent}% (-{currency.format(quote.discountAmount)})
               </span>
             )}
           </div>
@@ -2028,7 +2387,7 @@ export default function PackageWizard({
                 {dict.wizardEstimatedTotal}
               </p>
               <p class="font-display text-lg sm:text-xl font-extrabold tabular-nums text-[#38BDF8]">
-                {showPrices && quote ? formatCurrencyTRY(quote.finalTotal, lang) : dict.priceOnRequest}
+                {showPrices && quote ? currency.format(quote.finalTotal) : dict.priceOnRequest}
               </p>
             </div>
           </div>

@@ -1,5 +1,4 @@
 export const GROUP_TIER_3_PERCENT = 10;
-export const GROUP_TIER_5_PERCENT = 15;
 export const MULTIDAY_TIER_3_PERCENT = 10;
 export const MULTIDAY_TIER_5_PERCENT = 15;
 export const MAX_TIERED_DISCOUNT_PERCENT = 25;
@@ -27,6 +26,7 @@ export interface PackageQuoteInput {
   riderCount?: number;
   campaignDiscountPercent?: number;
   couponDiscountPercent?: number;
+  groupDiscountPercent?: number;
   damageProtection?: boolean;
   damageProtectionFeePerRider?: number;
   hotelDelivery?: boolean;
@@ -121,10 +121,9 @@ export function calculateRentalTotal(params: {
   };
 }
 
-export function getGroupDiscountPercent(riderCount: number): number {
+export function getGroupDiscountPercent(riderCount: number, configuredPercent = GROUP_TIER_3_PERCENT): number {
   if (!Number.isInteger(riderCount) || riderCount < 3) return 0;
-  if (riderCount >= 5) return GROUP_TIER_5_PERCENT;
-  return GROUP_TIER_3_PERCENT;
+  return clampPercent(configuredPercent);
 }
 
 export function getMultiDayDiscountPercent(days: number): number {
@@ -140,6 +139,7 @@ export function calculatePackageQuote(params: PackageQuoteInput): PackageQuoteRe
     riderCount = 1,
     campaignDiscountPercent = 0,
     couponDiscountPercent = 0,
+    groupDiscountPercent: configuredGroupDiscountPercent = GROUP_TIER_3_PERCENT,
     damageProtection = false,
     damageProtectionFeePerRider = DEFAULT_DAMAGE_PROTECTION_FEE_PER_RIDER,
     hotelDelivery = false,
@@ -174,7 +174,7 @@ export function calculatePackageQuote(params: PackageQuoteInput): PackageQuoteRe
     safePeakMultiplier > 0 ? roundCurrency((baseGrossTotal * safePeakMultiplier) / 100) : 0;
   const rentalGrossTotal = roundCurrency(baseGrossTotal + peakAdjustmentAmount);
 
-  const groupDiscountPercent = getGroupDiscountPercent(riderCount);
+  const groupDiscountPercent = getGroupDiscountPercent(riderCount, configuredGroupDiscountPercent);
   const multiDayDiscountPercent = getMultiDayDiscountPercent(days);
   const tieredDiscountPercent = Math.min(
     MAX_TIERED_DISCOUNT_PERCENT,

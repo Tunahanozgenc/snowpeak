@@ -2,7 +2,7 @@
 import Layout from '../../components/Layout.astro';
 import CouponForm from '../../islands/CouponForm';
 import type { CampaignRecord } from '../../lib/types';
-import { parseLang, t } from '../../lib/i18n';
+import { formatAltitudeMeters, parseLang, t } from '../../lib/i18n';
 import { requirePageFeature } from '../../lib/flags';
 import { getPublicEnv } from '../../lib/env';
 import { EDITORIAL_IMAGES } from '../../lib/media';
@@ -62,7 +62,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       <div class="relative z-10 flex flex-col gap-2.5 text-center sm:text-start max-w-2xl">
         <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
           <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-          <span>3,176M · DIGITAL ALPINE SKI PASS</span>
+          <span>{formatAltitudeMeters(3176, lang)} · {lang === 'tr' ? 'DİJİTAL KAYAK KARTI' : lang === 'ru' ? 'ЦИФРОВАЯ КАРТА ЛЫЖНИКА' : lang === 'ar' ? 'بطاقة تزلج رقمية' : 'DIGITAL ALPINE SKI PASS'}</span>
         </span>
         <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA]">
           {dict.couponPageTitle}

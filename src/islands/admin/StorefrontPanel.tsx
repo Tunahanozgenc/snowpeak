@@ -1,7 +1,18 @@
-import { useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import type { AnnouncementMessageItem, PisteStatusCode, ShopPublic, ShopRole } from '../../lib/types.ts';
 import { EDITORIAL_IMAGES } from '../../lib/media.ts';
 import { PALANDOKEN_PISTES, PISTE_STATUS_LABELS } from '../../lib/pistes.ts';
+import { renderQrSvg } from '../../lib/qr.ts';
+import { sanitizeText } from '../../lib/i18n.ts';
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export interface StorefrontPanelProps {
   shop: ShopPublic;
@@ -92,6 +103,9 @@ export default function StorefrontPanel({
   const [hotelDeliveryEnabled, setHotelDeliveryEnabled] = useState<boolean>(initialHotelEnabled);
   const [hotelDeliveryFee, setHotelDeliveryFee] = useState<number>(initialHotelFee);
   const [damageProtectionFee, setDamageProtectionFee] = useState<number>(initialDamageFee);
+  const [groupDiscountPercent, setGroupDiscountPercent] = useState<number>(
+    typeof tc.groupDiscountPercent === 'number' ? tc.groupDiscountPercent : 10
+  );
   const [googleReviewUrl, setGoogleReviewUrl] = useState<string>(initialReviewUrl);
   const [googleRating, setGoogleRating] = useState<number>(initialRating);
   const [googleReviewCount, setGoogleReviewCount] = useState<number>(initialReviewCount);
@@ -100,6 +114,15 @@ export default function StorefrontPanel({
   const [depositAccountHolder, setDepositAccountHolder] = useState<string>(shop.deposit_account_holder ?? '');
   const [depositIban, setDepositIban] = useState<string>(shop.deposit_iban ?? '');
   const [depositNote, setDepositNote] = useState<string>(shop.deposit_note ?? '');
+  const reviewQr = useMemo(() => {
+    const url = googleReviewUrl.trim();
+    if (!/^https:\/\//i.test(url)) return null;
+    try {
+      return renderQrSvg(url, { size: 220, ariaLabel: 'Google review QR code' });
+    } catch {
+      return null;
+    }
+  }, [googleReviewUrl]);
 
   const [saving, setSaving] = useState(false);
   const [uploadingSlot, setUploadingSlot] = useState<'hero' | 'atelier' | null>(null);
@@ -215,6 +238,7 @@ export default function StorefrontPanel({
           hotelDeliveryEnabled,
           hotelDeliveryFee: safeHotelFee,
           damageProtectionFee: safeDamageFee,
+          groupDiscountPercent: Math.max(0, Math.min(50, Math.round(groupDiscountPercent))),
           googleReviewUrl: trimmedReviewUrl || null,
           googleRating: safeRating,
           googleReviewCount: safeReviewCount,
@@ -239,6 +263,22 @@ export default function StorefrontPanel({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handlePrintReviewCard = () => {
+    if (!reviewQr) {
+      showToast('QR üretilemedi. Kısa bir https://g.page/ yorum bağlantısı kullanın.');
+      return;
+    }
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      showToast('Yazdırma penceresi açılamadı. Tarayıcı açılır pencere iznini kontrol edin.');
+      return;
+    }
+    const shopName = escapeHtml(sanitizeText(shop.name));
+    printWindow.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${shopName} · Google Yorum</title><style>@page{size:A5;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#10212c;text-align:center}.card{min-height:180mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid #38bdf8;border-radius:20px;padding:18mm}h1{font-size:27px;margin:0}p{font-size:16px;margin:0}.shop{font-size:20px;font-weight:700;color:#087da8}.qr{width:75mm;height:75mm}.stars{color:#dc9a00;font-size:26px;letter-spacing:4px}</style></head><body><main class="card"><p class="shop">${shopName}</p><h1>Bizi Google’da Değerlendirin</h1><p>Rate Us · Оцените нас · قيّمنا على Google</p><div class="stars">★★★★★</div><div class="qr">${reviewQr}</div><p>Kameranızı QR koda yöneltin</p></main><script>window.addEventListener('load',function(){window.print()})</script></body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
   };
 
   const mapsPreviewUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
@@ -306,7 +346,7 @@ export default function StorefrontPanel({
             <line x1="0" y1="130" x2="600" y2="130" stroke="#FFFFFF" stroke-opacity="0.06" />
           </svg>
           <span class="pointer-events-none absolute top-3 start-3 rounded-lg bg-[#06080D]/80 px-2.5 py-1 font-mono text-[10px] text-slate-400">
-            EJDER 3,176M · GONDOLA AXIS
+            EJDER 3.176 m · GONDOLA AXIS
           </span>
 
           <div
@@ -583,6 +623,19 @@ export default function StorefrontPanel({
 
         {/* Hotel Concierge & Damage Protection & Snow Depth */}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <label class="rounded-xl border border-white/[0.08] bg-[#06080D]/80 p-3.5 flex flex-col justify-between gap-2 text-xs text-slate-400 text-start">
+            <span class="font-semibold text-[#F4F6FA]">Grup İndirimi (%3+ kişi)</span>
+            <input
+              type="number"
+              min={0}
+              max={50}
+              step={1}
+              disabled={!isOwner}
+              value={groupDiscountPercent}
+              onInput={(e) => setGroupDiscountPercent(Number((e.currentTarget as HTMLInputElement).value))}
+              class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-3 font-mono text-sm text-[#F4F6FA]"
+            />
+          </label>
           <div class="rounded-xl border border-white/[0.08] bg-[#06080D]/80 p-3.5 flex flex-col justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#F4F6FA] cursor-pointer">
               <input
@@ -625,7 +678,7 @@ export default function StorefrontPanel({
 
           <label class="rounded-xl border border-white/[0.08] bg-[#06080D]/80 p-3.5 flex flex-col justify-between gap-2 text-xs text-slate-400 sm:col-span-2 text-start">
             <span class="font-semibold text-[#F4F6FA]">
-              Manuel Kar Kalınlığı Override (cm — boş = otomatik Open-Meteo)
+              Manuel Kar Kalınlığı (cm — boş bırakılırsa gösterilmez)
             </span>
             <input
               type="number"
@@ -681,6 +734,32 @@ export default function StorefrontPanel({
               class="min-h-11 rounded-xl border border-white/15 bg-[#0D111A] px-3 font-mono text-sm text-[#F4F6FA]"
             />
           </label>
+          <div class="sm:col-span-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
+            <div class="flex items-center gap-4">
+              {reviewQr ? (
+                <div
+                  class="rounded-xl bg-white p-2"
+                  dangerouslySetInnerHTML={{ __html: reviewQr }}
+                />
+              ) : (
+                <p class="max-w-sm text-xs text-slate-400">
+                  Google yorum bağlantısı girin. QR üreticisi kısa bağlantıları (en fazla 134 bayt) destekler.
+                </p>
+              )}
+              <div class="text-start">
+                <p class="font-display text-sm font-bold text-[#F4F6FA]">Google Yorum QR Kartı</p>
+                <p class="mt-1 text-xs text-slate-400">A5 yazdırılabilir, çok dilli masa kartı.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={!isOwner || !reviewQr}
+              onClick={handlePrintReviewCard}
+              class="min-h-11 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-4 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/25 disabled:opacity-40"
+            >
+              Yazdır / PDF Kaydet
+            </button>
+          </div>
         </div>
       </section>
 

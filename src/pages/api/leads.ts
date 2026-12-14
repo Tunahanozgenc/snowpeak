@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { signLeadToken } from '../../lib/auth';
 import { maskPriceForShop, requireApiFeature } from '../../lib/flags';
 import { parseLang, pickLocalized, sanitizeText } from '../../lib/i18n';
-import { calculatePackageQuote, isWithinValidityWindow } from '../../lib/pricing';
+import { calculatePackageQuote, getGroupDiscountPercent, isWithinValidityWindow } from '../../lib/pricing';
 import { checkRateLimit, getClientIp } from '../../lib/rate-limit';
 import { getServiceClient, SupabaseError } from '../../lib/supabase';
 import { verifyTurnstileToken } from '../../lib/turnstile';
@@ -44,6 +44,21 @@ function inferLangFromRequest(request: Request): Lang {
     }
   }
   return 'tr';
+}
+
+function productTitles(product: ProductRecord): string {
+  return Object.values(product.title).filter((value): value is string => typeof value === 'string').join(' ').toLowerCase();
+}
+
+function productMatchesEquipment(product: ProductRecord, equipmentType: 'ski' | 'snowboard' | 'kids'): boolean {
+  const title = productTitles(product);
+  if (equipmentType === 'snowboard') {
+    return /snowboard|burton|сноуборд|سنوبورد/.test(title);
+  }
+  if (equipmentType === 'kids') {
+    return /kid|child|junior|çocuk|детск|أطفال/.test(title);
+  }
+  return !/snowboard|burton|сноуборд|سنوبорд|kid|child|junior|çocuk|детск|أطفال/.test(title);
 }
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -93,7 +108,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const service = getServiceClient();
 
-    const productIds = Array.from(new Set(input.items.map((item) => item.productId)));
+    const participants = input.participants ?? [];
+    if (participants.length > 0 && input.riderCount !== undefined && input.riderCount !== participants.length) {
+      return jsonResponse({ error: 'invalid_participant_count' }, 400);
+    }
+    const productIds = Array.from(new Set([
+      ...input.items.map((item) => item.productId),
+      ...participants.flatMap((person) => [person.productId, ...person.addonProductIds]),
+    ]));
     const products = await service.select<ProductRecord>('products', {
       eq: { shop_id: shop.id, is_available: true },
       in: { id: productIds },
@@ -106,8 +128,37 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
     }
 
+    let requestedItems = input.items;
+    if (participants.length > 0) {
+      if (input.items.some((item) => productMap.get(item.productId)?.category !== 'addon')) {
+        return jsonResponse({ error: 'invalid_group_items' }, 400);
+      }
+      for (const person of participants) {
+        const product = productMap.get(person.productId);
+        if (
+          !product ||
+          product.category !== 'rental' ||
+          !productMatchesEquipment(product, person.equipmentType)
+        ) {
+          return jsonResponse({ error: 'invalid_participant_equipment' }, 400);
+        }
+        for (const addonId of person.addonProductIds) {
+          if (productMap.get(addonId)?.category !== 'addon') {
+            return jsonResponse({ error: 'invalid_participant_addon' }, 400);
+          }
+        }
+      }
+      requestedItems = [
+        ...participants.flatMap((person) => [
+          { productId: person.productId, ...(person.variantId ? { variantId: person.variantId } : {}), quantity: 1 },
+          ...person.addonProductIds.map((productId) => ({ productId, quantity: 1 })),
+        ]),
+        ...input.items,
+      ];
+    }
+
     const variantIds = Array.from(
-      new Set(input.items.map((item) => item.variantId).filter((v): v is string => Boolean(v)))
+      new Set(requestedItems.map((item) => item.variantId).filter((v): v is string => Boolean(v)))
     );
     const variantMap = new Map<string, ProductVariantRecord>();
     if (variantIds.length > 0) {
@@ -120,7 +171,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
 
       const requestedQtyByVariant = new Map<string, number>();
-      for (const item of input.items) {
+      for (const item of requestedItems) {
         if (item.variantId) {
           const v = variantMap.get(item.variantId);
           if (!v || v.product_id !== item.productId) {
@@ -186,7 +237,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       appliedCouponCode = coupon.code;
     }
 
-    const resolvedItems: LeadSelectedItem[] = input.items.map((item) => {
+    const resolvedItems: LeadSelectedItem[] = requestedItems.map((item) => {
       const product = productMap.get(item.productId)!;
       const variant = item.variantId ? variantMap.get(item.variantId) : undefined;
       return {
@@ -202,9 +253,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const totalQty = resolvedItems.reduce((sum, item) => sum + item.quantity, 0);
     const requestedRiderCount = Math.max(
       1,
-      Math.min(20, Math.trunc(input.riderCount ?? input.items[0]?.quantity ?? 1))
+      Math.min(20, Math.trunc(participants.length || input.riderCount || input.items[0]?.quantity || 1))
     );
-    const riderCount = Math.max(1, Math.min(20, totalQty, requestedRiderCount));
+    const riderCount = participants.length > 0
+      ? participants.length
+      : Math.max(1, Math.min(20, totalQty, requestedRiderCount));
 
     const hotelDeliveryEnabled = Boolean(
       input.hotelDelivery?.enabled && shop.hotel_delivery_enabled !== false
@@ -235,6 +288,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const damageProtectionFeePerRider = Number(shop.damage_protection_fee ?? 150);
     const peakModeEnabled = Boolean(shop.peak_mode_enabled);
     const peakMultiplierPercent = Number(shop.peak_multiplier_percent ?? 15);
+    const configuredGroupDiscountPercent = shop.theme_config.groupDiscountPercent ?? 10;
+    const verifiedGroupDiscountPercent = getGroupDiscountPercent(riderCount, configuredGroupDiscountPercent);
+    if (
+      participants.length > 0 &&
+      input.groupDiscountPercent !== undefined &&
+      input.groupDiscountPercent !== verifiedGroupDiscountPercent
+    ) {
+      return jsonResponse({ error: 'invalid_group_discount' }, 400);
+    }
 
     const quote = calculatePackageQuote({
       items: resolvedItems.map((i) => ({
@@ -246,6 +308,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       riderCount,
       campaignDiscountPercent,
       couponDiscountPercent,
+      groupDiscountPercent: configuredGroupDiscountPercent,
       damageProtection,
       damageProtectionFeePerRider,
       hotelDelivery: Boolean(hotelDeliveryPayload),
@@ -270,6 +333,22 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const leadId = crypto.randomUUID();
     const reservationCode = `SP-${leadId.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
 
+    const participantDetails = participants.map((person) => {
+      const variant = person.variantId ? variantMap.get(person.variantId) : undefined;
+      const product = productMap.get(person.productId)!;
+      return {
+        heightCm: person.heightCm,
+        equipmentType: person.equipmentType,
+        equipmentTitle: product.title,
+        size: variant?.size_label ?? null,
+        addons: person.addonProductIds.map((id) => productMap.get(id)?.title).filter(Boolean),
+      };
+    });
+    const measurementsPayload = {
+      ...(input.measurements ?? {}),
+      ...(participants.length > 0 ? { groupMembers: participantDetails } : {}),
+    };
+
     const insertedLeads = await service.insert<LeadRentalRecord>('leads_rentals', {
       id: leadId,
       shop_id: shop.id,
@@ -279,7 +358,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       selected_items: selectedItemsPayload,
       days: input.days,
       estimated_total: quote.finalTotal,
-      measurements: input.measurements ?? null,
+      measurements: Object.keys(measurementsPayload).length > 0 ? measurementsPayload : null,
       ref_source: locals.refSource ?? null,
       status: 'pending',
       equipment_serial_no: null,
@@ -325,6 +404,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
           }
         : null,
       measurements: input.measurements ?? null,
+      groupMembers: participantDetails.map((person) => ({
+        heightCm: person.heightCm,
+        equipmentType: person.equipmentType,
+        size: person.size ?? undefined,
+      })),
       refSource: locals.refSource ?? null,
     });
 

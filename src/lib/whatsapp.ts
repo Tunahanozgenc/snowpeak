@@ -26,6 +26,11 @@ export interface WhatsAppBookingInput {
     skillLevel?: string;
     groupCount?: number;
   } | null;
+  groupMembers?: Array<{
+    heightCm: number;
+    equipmentType: 'ski' | 'snowboard' | 'kids';
+    size?: string;
+  }>;
   refSource?: string | null;
 }
 
@@ -111,6 +116,30 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     typeof input.discountAmount === 'number' && input.discountAmount > 0
       ? input.discountAmount
       : 0;
+  const memberDetails = (input.groupMembers ?? []).map((member, index) => {
+    const equipment = input.lang === 'tr'
+      ? { ski: 'Kayak', snowboard: 'Snowboard', kids: 'Çocuk seti' }[member.equipmentType]
+      : input.lang === 'ru'
+        ? { ski: 'лыжи', snowboard: 'сноуборд', kids: 'детский комплект' }[member.equipmentType]
+        : input.lang === 'ar'
+          ? { ski: 'تزلج', snowboard: 'سنوبورد', kids: 'طقم أطفال' }[member.equipmentType]
+          : { ski: 'Ski', snowboard: 'Snowboard', kids: 'Kids set' }[member.equipmentType];
+    const size = member.size ? ` · ${sanitizeText(member.size)}` : '';
+    return input.lang === 'tr'
+      ? `- Kişi ${index + 1}: ${member.heightCm} cm · ${equipment}${size}`
+      : input.lang === 'ru'
+        ? `- Участник ${index + 1}: ${member.heightCm} см · ${equipment}${size}`
+        : input.lang === 'ar'
+          ? `- الشخص ${index + 1}: ${member.heightCm} سم · ${equipment}${size}`
+          : `- Person ${index + 1}: ${member.heightCm} cm · ${equipment}${size}`;
+  });
+  const groupHeading = input.lang === 'tr'
+    ? 'Kişi bazında ekipman:'
+    : input.lang === 'ru'
+      ? 'Подбор по участникам:'
+      : input.lang === 'ar'
+        ? 'المعدات لكل شخص:'
+        : 'Equipment per person:';
 
   const lines: string[] = [];
   if (input.lang === 'en') {
@@ -120,6 +149,7 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     if (riderCount) {
       lines.push(`Group size: ${riderCount} riders`);
     }
+    if (memberDetails.length) lines.push(groupHeading, ...memberDetails);
     lines.push('Items:');
     lines.push(...itemLines);
     if (input.damageProtection) {
@@ -160,6 +190,7 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     if (riderCount) {
       lines.push(`Группа: ${riderCount} чел.`);
     }
+    if (memberDetails.length) lines.push(groupHeading, ...memberDetails);
     lines.push('Снаряжение:');
     lines.push(...itemLines);
     if (input.damageProtection) {
@@ -200,6 +231,7 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     if (riderCount) {
       lines.push(`عدد الأشخاص: ${riderCount}`);
     }
+    if (memberDetails.length) lines.push(groupHeading, ...memberDetails);
     lines.push('المعدات:');
     lines.push(...itemLines);
     if (input.damageProtection) {
@@ -240,6 +272,7 @@ export function buildWhatsAppBookingUrl(input: WhatsAppBookingInput): string | n
     if (riderCount) {
       lines.push(`Grup kişi sayısı: ${riderCount} kişi`);
     }
+    if (memberDetails.length) lines.push(groupHeading, ...memberDetails);
     lines.push('Ekipmanlar:');
     lines.push(...itemLines);
     if (input.damageProtection) {

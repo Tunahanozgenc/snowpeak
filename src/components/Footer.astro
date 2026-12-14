@@ -1,6 +1,6 @@
 ---
 import type { Lang, ShopPublic } from '../lib/types';
-import { sanitizeText, t } from '../lib/i18n';
+import { formatAltitudeMeters, sanitizeText, t } from '../lib/i18n';
 import { normalizeWhatsAppPhone } from '../lib/whatsapp';
 import { buildShopMapLinks } from '../lib/maps';
 import BrandLogo from './BrandLogo.astro';
@@ -30,7 +30,7 @@ const year = new Date().getFullYear();
           <BrandLogo size={20} className="text-[#F4F6FA]" />
           <span class="font-display text-lg font-extrabold tracking-tight">{shopName}</span>
           <span class="hidden sm:inline-flex items-center rounded-full border border-[#38BDF8]/25 bg-[#0F172A]/80 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#38BDF8]">
-            3,176M · 39.85°N 41.28°E
+            {formatAltitudeMeters(3176, lang)} · 39.85°N 41.28°E
           </span>
         </div>
         <p class="text-sm text-slate-400">{dict.brandTagline}</p>
@@ -46,7 +46,7 @@ const year = new Date().getFullYear();
             class="sp-frost-btn inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
           >
             <Icon name="message" size={18} class="text-[var(--color-accent)]" />
-            <span>WhatsApp</span>
+            <span>{lang === 'tr' ? 'WhatsApp’tan Sipariş' : lang === 'ru' ? 'Заказ в WhatsApp' : lang === 'ar' ? 'اطلب عبر واتساب' : 'Order on WhatsApp'}</span>
             <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
           </a>
         ) : (

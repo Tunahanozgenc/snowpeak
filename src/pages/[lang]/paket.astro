@@ -6,10 +6,10 @@ import PackageWizard, {
   type WizardVariantItem,
 } from '../../islands/PackageWizard';
 import type { CampaignRecord, ProductRecord, ProductVariantRecord } from '../../lib/types';
-import { parseLang, pickLocalized, t } from '../../lib/i18n';
+import { formatAltitudeMeters, parseLang, pickLocalized, t } from '../../lib/i18n';
 import { maskPriceForShop, requirePageFeature } from '../../lib/flags';
 import { isWithinValidityWindow } from '../../lib/pricing';
-import { getPublicEnv } from '../../lib/env';
+import { getPublicEnv, isDemoMode } from '../../lib/env';
 import { EDITORIAL_IMAGES } from '../../lib/media';
 import { getAnonClient } from '../../lib/supabase';
 
@@ -101,6 +101,7 @@ const initialDays = Number.isFinite(rawDays) && rawDays >= 1 && rawDays <= 60 ? 
 const rawStep = Number.parseInt(Astro.url.searchParams.get('step') ?? '1', 10);
 const initialStep: 1 | 2 | 3 = rawStep === 2 ? 2 : rawStep === 3 ? 3 : 1;
 const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
+const isDemo = isDemoMode();
 ---
 
 <Layout
@@ -127,7 +128,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       <div class="relative z-10 flex flex-col gap-2.5 text-center sm:text-start max-w-3xl">
         <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
           <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-          <span>3,176M · PALANDÖKEN PACKAGE CONFIGURATOR</span>
+          <span>{formatAltitudeMeters(3176, lang)} · {lang === 'tr' ? 'PALANDÖKEN PAKET SEÇİMİ' : lang === 'ru' ? 'ПОДБОР КОМПЛЕКТА · ПАЛАНДОКЕН' : lang === 'ar' ? 'اختيار طقم بالاندوكن' : 'PALANDÖKEN PACKAGE CONFIGURATOR'}</span>
         </span>
         <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA]">
           {dict.wizardTitle}
@@ -174,6 +175,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
         campaigns={wizardCampaigns}
         showPrices={shop.features.show_prices}
         turnstileSiteKey={turnstileSiteKey}
+        isDemo={isDemo}
         initialProductId={initialProductId}
         initialVariantId={initialVariantId}
         initialPackageSlug={initialPackageSlug}
@@ -189,6 +191,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
         peakModeEnabled={Boolean(shop.peak_mode_enabled)}
         peakMultiplierPercent={shop.peak_multiplier_percent ?? 15}
         peakModeNote={shop.peak_mode_note ?? null}
+        groupDiscountPercent={shop.theme_config.groupDiscountPercent ?? 10}
         hotelDeliveryEnabled={shop.hotel_delivery_enabled !== false}
         hotelDeliveryFee={shop.hotel_delivery_fee ?? 0}
         damageProtectionFee={shop.damage_protection_fee ?? 150}

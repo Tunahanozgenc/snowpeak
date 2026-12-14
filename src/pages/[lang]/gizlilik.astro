@@ -25,7 +25,7 @@ const legal = {
     sections: [
       {
         h: '1. Veri Sorumlusu',
-        p: `${shopName} (${shopAddress}) olarak 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında ad-soyad, telefon numarası, ekipman uyumu için boy/kilo/ayakkabı numarası ve rezervasyon bilgilerinizi yalnızca kiralama sözleşmesinin kurulması ve ekipman teslimatı amacıyla işliyoruz.`,
+        p: `${shopName} (${shopAddress}) olarak 6698 sayılı KVKK kapsamında ad-soyad, telefon numarası, isteğe bağlı boy/kilo/ayakkabı numarası, seçilen ekipman/beden, kiralama süresi ve rezervasyon bilgilerini talebi yanıtlamak, ekipman uyumu ve teslimatı için işleriz. Öğrenci ve pazarlama tercihleri ayrı alanlarda tutulur; pazarlama izni zorunlu değildir.`,
       },
       {
         h: '2. T.C. Kimlik Numarası ve Hassas Veri Politikası',
@@ -33,7 +33,19 @@ const legal = {
       },
       {
         h: '3. Saklama Süresi ve Kalıcı Silme Hakkı',
-        p: `Kiralama ve zimmet iadesi tamamlandıktan sonra talebiniz üzerine tüm kişisel kayıtlarınız kalıcı olarak silinir. Veri silme veya bilgi talepleriniz için ${shopContact} üzerinden bizimle doğrudan iletişime geçebilirsiniz.`,
+        p: `Kişisel kayıtlar, işleme amacı ve tabi olunan yasal saklama yükümlülükleri için gerekli süre boyunca korunur. Saklama süresi sona erdiğinde silinir veya anonimleştirilir. Bilgi, düzeltme, silme ve diğer KVKK talepleriniz için ${shopContact} üzerinden bize ulaşabilirsiniz.`,
+      },
+      {
+        h: '4. Çerezsiz Anonim İstatistik',
+        p: 'Ziyaret, dil, Google Haritalar/Instagram yönlendirmesi, beden hesaplayıcı kullanımı, WhatsApp sipariş tıklaması ve yol tarifi tıklaması olayları ölçülebilir. Bu istatistikler için çerez kullanılmaz; IP adresi ve tarayıcı User-Agent bilgisi birlikte SHA-256 ile kısaltılmış takma adlı bir değere dönüştürülür. Ham IP veya User-Agent analitik tablosuna kaydedilmez; ad ve telefon analitik olaylarına eklenmez.',
+      },
+      {
+        h: '5. Tarayıcı Depolaması ve Hizmet Sağlayıcılar',
+        p: 'Para birimi tercihi, rezervasyon fişi ve taslak gibi site işlevleri tarayıcının yerel depolamasında tutulabilir; yönlendirme kodu kullanıldığında site işlevi için sınırlı süreli bir çerez kullanılabilir. Rezervasyon verileri hizmetin sunulması için Supabase altyapısında işlenir. WhatsApp bağlantısını açmanız halinde mesajı kendiniz gönderirsiniz ve WhatsApp kendi gizlilik koşullarını uygular.',
+      },
+      {
+        h: '6. Haklarınız',
+        p: `KVKK kapsamındaki bilgi alma, düzeltme, silme veya işlemeye itiraz taleplerinizi ${shopContact} üzerinden iletebilirsiniz. Talebiniz kimlik numarası istenmeden, makul güvenlik kontrolleriyle değerlendirilir.`,
       },
     ],
   },
@@ -41,7 +53,7 @@ const legal = {
     sections: [
       {
         h: '1. Data Controller & Purpose',
-        p: `As ${shopName} (${shopAddress}), we process your name, phone number, optional height/weight/boot size for alpine binding calibration, and booking details strictly to prepare and fulfill your equipment rental under KVKK Law No. 6698.`,
+        p: `As ${shopName} (${shopAddress}), we process your name, phone number, optional height/weight/boot size, selected equipment/size, rental duration and booking details to respond to requests and prepare rental equipment under KVKK Law No. 6698. Student status and marketing preferences are separate; marketing consent is optional.`,
       },
       {
         h: '2. Zero National ID / Card Storage Policy',
@@ -49,7 +61,19 @@ const legal = {
       },
       {
         h: '3. Retention & Permanent Deletion',
-        p: `Once rented equipment is returned, you may request permanent deletion of your customer record at any time via ${shopContact}.`,
+        p: `Personal records are retained only as long as needed for the stated purposes and applicable legal obligations, then deleted or anonymized. You may contact us at ${shopContact} to ask about access, correction, deletion or other KVKK rights.`,
+      },
+      {
+        h: '4. Cookie-Free Anonymous Analytics',
+        p: 'We may measure page visits, language, Google Maps/Instagram referrals, sizing-calculator use, WhatsApp order clicks and directions clicks. Analytics does not use cookies. IP address and browser User-Agent are combined and reduced to a truncated SHA-256 pseudonymous value; raw IP/User-Agent, names and phone numbers are not stored in analytics events.',
+      },
+      {
+        h: '5. Browser Storage & Processors',
+        p: 'Currency preference, reservation pass and draft state may be stored in browser local storage; a limited-time functional cookie may be used when a referral code is present. Booking data is processed by Supabase infrastructure to provide the service. If you open WhatsApp, you choose whether to send the prepared message and WhatsApp applies its own privacy terms.',
+      },
+      {
+        h: '6. Your Rights',
+        p: `You may contact us at ${shopContact} with KVKK requests for access, correction, deletion or objection. We assess requests with proportionate security checks and do not request a Turkish national ID number.`,
       },
     ],
   },
@@ -57,7 +81,7 @@ const legal = {
     sections: [
       {
         h: '1. Оператор данных и цель обработки',
-        p: `${shopName} (${shopAddress}) обрабатывает ваше имя, телефон, параметры роста/веса/размера ботинок и детали заказа исключительно для подбора инвентаря и исполнения проката в соответствии с законом KVKK № 6698.`,
+        p: `${shopName} (${shopAddress}) обрабатывает имя, телефон, необязательные параметры роста/веса/размера обуви, выбранное снаряжение и размер, срок проката и сведения о заказе для ответа на запрос и подготовки комплекта согласно KVKK № 6698. Статус студента и маркетинговые предпочтения учитываются отдельно; маркетинговое согласие необязательно.`,
       },
       {
         h: '2. Отказ от сбора паспортных и карточных данных',
@@ -65,7 +89,19 @@ const legal = {
       },
       {
         h: '3. Срок хранения и удаление данных',
-        p: `После возврата снаряжения вы можете в любой момент запросить полное удаление ваших данных через контакт проката: ${shopContact}.`,
+        p: `Данные хранятся столько, сколько необходимо для целей обработки и выполнения требований закона, затем удаляются или обезличиваются. Запросы на доступ, исправление и удаление можно направить по адресу ${shopContact}.`,
+      },
+      {
+        h: '4. Анонимная аналитика без cookie',
+        p: 'Могут учитываться посещения страниц, язык, переходы из Google Maps/Instagram, использование подбора размера, клики заказа WhatsApp и маршрута. Для аналитики cookie не используются. IP и User-Agent браузера объединяются и преобразуются в усечённый псевдонимный SHA-256; исходные IP/User-Agent, имена и телефоны в аналитике не сохраняются.',
+      },
+      {
+        h: '5. Хранение в браузере и обработчики',
+        p: 'Настройка валюты, билет бронирования и черновик могут храниться в localStorage; при наличии реферального кода может применяться ограниченная по сроку функциональная cookie. Данные бронирования обрабатываются инфраструктурой Supabase. При открытии WhatsApp вы сами решаете отправить подготовленное сообщение; далее действуют правила WhatsApp.',
+      },
+      {
+        h: '6. Ваши права',
+        p: `Запросы по KVKK на доступ, исправление, удаление или возражение направляйте по адресу ${shopContact}. Мы не запрашиваем турецкий национальный идентификационный номер.`,
       },
     ],
   },
@@ -73,7 +109,7 @@ const legal = {
     sections: [
       {
         h: '1. مسؤول البيانات والغرض',
-        p: `بصفتنا ${shopName} (${shopAddress})، نقوم بمعالجة الاسم ورقم الهاتف ومقاسات التزلج وتفاصيل الحجز فقط لتجهيز المعدات وإتمام عقد الإيجار وفق قانون حماية البيانات التركي KVKK رقم 6698.`,
+        p: `بصفتنا ${shopName} (${shopAddress})، نعالج الاسم ورقم الهاتف ومقاسات الطول/الوزن/الحذاء الاختيارية والمعدات والمقاس المختارين ومدة الإيجار وتفاصيل الحجز للرد على الطلب وتجهيز المعدات وفق قانون KVKK رقم 6698. تُحفظ حالة الطالب وتفضيلات التسويق بشكل منفصل، وموافقة التسويق اختيارية.`,
       },
       {
         h: '2. عدم جمع أرقام الهوية أو البطاقات',
@@ -81,7 +117,19 @@ const legal = {
       },
       {
         h: '3. مدة الحفظ وحق الحذف النهائي',
-        p: `بعد إعادة المعدات المؤجرة، يمكنك طلب الحذف النهائي لسجلك في أي وقت عبر التواصل على ${shopContact}.`,
+        p: `تُحفظ البيانات للمدة اللازمة لأغراض المعالجة والالتزامات القانونية، ثم تُحذف أو تُزال منها الهوية. لطلبات الاطلاع أو التصحيح أو الحذف، تواصل معنا عبر ${shopContact}.`,
+      },
+      {
+        h: '4. إحصاءات مجهولة دون ملفات تعريف ارتباط',
+        p: 'قد نقيس زيارات الصفحات واللغة ومصدر Google Maps/Instagram واستخدام حاسبة المقاس ونقرات طلب WhatsApp والاتجاهات. لا نستخدم ملفات تعريف ارتباط للتحليلات؛ يُدمج عنوان IP مع User-Agent ويُحوّل إلى قيمة SHA-256 مختصرة مستعارة. لا تُخزن عناوين IP أو User-Agent الخام أو الأسماء أو أرقام الهاتف ضمن أحداث التحليلات.',
+      },
+      {
+        h: '5. تخزين المتصفح ومقدمو الخدمة',
+        p: 'قد يُحفظ تفضيل العملة وإيصال الحجز والمسودة في التخزين المحلي للمتصفح؛ وقد تُستخدم ملفات ارتباط وظيفية محدودة المدة عند وجود رمز إحالة. تُعالج بيانات الحجز عبر بنية Supabase لتقديم الخدمة. عند فتح WhatsApp تختار بنفسك إرسال الرسالة، وتسري سياسة WhatsApp الخاصة.',
+      },
+      {
+        h: '6. حقوقك',
+        p: `يمكنك إرسال طلبات KVKK للاطلاع أو التصحيح أو الحذف أو الاعتراض عبر ${shopContact}. لا نطلب رقم الهوية الوطنية التركية.`,
       },
     ],
   },

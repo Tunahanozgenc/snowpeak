@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Lang, ProductCategory } from '../lib/types';
-import { formatCurrencyTRY, formatNumber, t } from '../lib/i18n';
+import { formatNumber, t } from '../lib/i18n';
+import { useCurrency } from '../lib/currency-client';
 import Icon from './Icon';
 
 export interface DetailVariant {
@@ -19,6 +20,7 @@ interface ProductDetailInteractiveProps {
   isCustomPhoto: boolean;
   variants: DetailVariant[];
   wizardEnabled: boolean;
+  isDemo?: boolean;
 }
 
 function matchVariantByHeight(
@@ -58,8 +60,10 @@ export default function ProductDetailInteractive({
   isCustomPhoto,
   variants,
   wizardEnabled,
+  isDemo = false,
 }: ProductDetailInteractiveProps) {
   const dict = t(lang);
+  const currency = useCurrency(lang);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [heightCm, setHeightCm] = useState(175);
   const [selectedVariantId, setSelectedVariantId] = useState<string>(() => {
@@ -223,11 +227,14 @@ export default function ProductDetailInteractive({
           <div class="flex flex-col gap-1">
             <div class="flex items-baseline gap-1.5">
               <span class="font-display text-3xl font-extrabold text-[var(--color-accent)]">
-                {formatCurrencyTRY(priceDaily, lang)}
+                {currency.format(priceDaily)}
               </span>
-              <span class="text-sm text-[var(--color-muted)]">{dict.perDay}</span>
+              {category !== 'sale' && <span class="text-sm text-[var(--color-muted)]">{dict.perDay}</span>}
             </div>
-            <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
+            {currency.currency !== 'TRY' && (
+              <p class="text-[10px] font-medium text-[var(--color-muted)]">{currency.note}</p>
+            )}
+            {isDemo && <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>}
           </div>
         ) : (
           <p class="text-sm font-medium text-[var(--color-muted)]">{dict.priceOnRequest}</p>

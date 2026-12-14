@@ -9,10 +9,11 @@ import type {
   ProductRecord,
   ProductVariantRecord,
 } from '../../../lib/types';
-import { parseLang, t } from '../../../lib/i18n';
+import { formatAltitudeMeters, parseLang, t } from '../../../lib/i18n';
 import { requirePageFeature } from '../../../lib/flags';
 import { buildProductCatalogLd } from '../../../lib/seo';
 import { getAnonClient } from '../../../lib/supabase';
+import { isDemoMode } from '../../../lib/env';
 
 const lang = parseLang(Astro.params.lang);
 const shop = Astro.locals.shop;
@@ -27,6 +28,7 @@ if (lang === 'ar') {
 }
 
 const dict = t(lang);
+const isDemo = isDemoMode();
 const rawCategory = Astro.url.searchParams.get('category')?.trim();
 const activeCategory: ProductCategory | 'all' =
   rawCategory === 'rental' || rawCategory === 'sale' || rawCategory === 'addon'
@@ -117,12 +119,12 @@ const catalogJsonLd = buildProductCatalogLd({
         <div class="flex flex-col gap-2.5 max-w-2xl">
           <div class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
             <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-            <span>3,176M PEAK · PALANDÖKEN GEAR LAB</span>
+            <span>{formatAltitudeMeters(3176, lang)} · {lang === 'tr' ? 'PALANDÖKEN EKİPMANLARI' : lang === 'ru' ? 'СНАРЯЖЕНИЕ ПАЛАНДОКЕНА' : lang === 'ar' ? 'معدات بالاندوكن' : 'PALANDÖKEN GEAR LAB'}</span>
           </div>
           <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA]">
             {dict.navCatalog}
           </h1>
-          {shop.features.show_prices && (
+          {shop.features.show_prices && isDemo && (
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{dict.demoDisclaimer}</p>
           )}
         </div>

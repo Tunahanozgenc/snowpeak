@@ -20,7 +20,8 @@ export const GET: APIRoute = async ({ locals }) => {
     status: 200,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': 'public, max-age=3600',
+      Expires: new Date(Date.now() + 60 * 60 * 1000).toUTCString(),
     },
   });
 };

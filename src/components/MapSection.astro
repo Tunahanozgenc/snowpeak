@@ -1,6 +1,6 @@
 ---
 import type { Lang, ShopPublic } from '../lib/types';
-import { t } from '../lib/i18n';
+import { formatAltitudeMeters, t } from '../lib/i18n';
 import { buildShopMapLinks } from '../lib/maps';
 import Icon from './Icon.astro';
 
@@ -80,7 +80,7 @@ const googleLabel =
       <circle cx="225" cy="78" r="6" fill="var(--color-cta)" />
     </svg>
     <div class="absolute bottom-3 start-3 rounded-lg bg-[var(--color-surface)]/90 border border-[var(--color-border)]/60 px-2.5 py-1 text-xs font-semibold text-[var(--color-text)]">
-      Palandöken · 3125m
+      {lang === 'tr' ? 'Palandöken' : lang === 'ru' ? 'Паландокен' : lang === 'ar' ? 'بالاندوكن' : 'Palandöken'} · {formatAltitudeMeters(3176, lang)}
     </div>
   </div>
 </section>

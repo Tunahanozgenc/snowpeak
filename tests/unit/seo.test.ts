@@ -67,7 +67,7 @@ function makeProduct(overrides: Partial<ProductRecord> = {}): ProductRecord {
   };
 }
 
-test('buildSportsActivityLocationLd: outputs valid schema.org location, coordinates, aggregateRating, and languages', () => {
+test('buildSportsActivityLocationLd: outputs real ratings only, plus location and language data', () => {
   const shop = makeShop();
   const ld = buildSportsActivityLocationLd({
     shop,
@@ -98,7 +98,7 @@ test('buildSportsActivityLocationLd: outputs valid schema.org location, coordina
     'https://g.page/r/snowpeak-review',
   ]);
 
-  // When arabic feature is disabled and rating/coords are omitted, defaults apply cleanly
+  // Missing business ratings must not be replaced with invented review data.
   const minimalLd = buildSportsActivityLocationLd({
     shop: makeShop({
       features: { arabic: false, wizard: true, coupons: true, weather: true, push: true, show_prices: true },
@@ -115,8 +115,7 @@ test('buildSportsActivityLocationLd: outputs valid schema.org location, coordina
   assert.deepEqual(minimalLd.availableLanguage, ['tr', 'en', 'ru']);
   assert.equal(minimalLd.geo.latitude, 39.8528);
   assert.equal(minimalLd.geo.longitude, 41.2836);
-  assert.equal(minimalLd.aggregateRating.ratingValue, '4.9');
-  assert.equal(minimalLd.aggregateRating.reviewCount, '128');
+  assert.equal(minimalLd.aggregateRating, undefined);
   assert.equal(minimalLd.sameAs, undefined);
 });
 

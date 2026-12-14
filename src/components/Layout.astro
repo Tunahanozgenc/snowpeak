@@ -170,6 +170,55 @@ const extraJsonLds = !noindex && jsonLd
     </main>
     <Footer shop={shop} lang={lang} />
     {!noindex && shop && <QuickActionDock shop={shop} lang={lang} />}
+    {!noindex && shop && (
+      <script>
+        import { trackStorefrontEvent } from '../lib/analytics-client';
+
+        let lastTrackedPage = '';
+        const getLang = () => {
+          const value = document.documentElement.lang;
+          return value === 'en' || value === 'ru' || value === 'ar' ? value : 'tr';
+        };
+        const trackPageView = () => {
+          const currentPage = `${location.pathname}${location.search}`;
+          if (currentPage === lastTrackedPage) return;
+          lastTrackedPage = currentPage;
+          trackStorefrontEvent('page_view', getLang());
+        };
+        trackPageView();
+        document.addEventListener('astro:page-load', trackPageView);
+        document.addEventListener('click', (event) => {
+          if (!(event.target instanceof Element)) return;
+          const marked = event.target.closest<HTMLElement>('[data-sp-track]');
+          const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
+          const eventType = marked?.dataset.spTrack;
+          if (
+            eventType === 'calculator_used' ||
+            eventType === 'whatsapp_order_click' ||
+            eventType === 'maps_directions_click'
+          ) {
+            const meta: Record<string, string | number> = {};
+            for (const key of ['height', 'equipmentType', 'size']) {
+              const value = marked?.dataset[`spTrack${key[0]?.toUpperCase()}${key.slice(1)}`];
+              if (value) meta[key] = key === 'height' ? Number(value) : value;
+            }
+            trackStorefrontEvent(eventType, getLang(), meta);
+            return;
+          }
+          if (!anchor) return;
+          const href = anchor.href.toLowerCase();
+          if (href.includes('wa.me/') || href.includes('api.whatsapp.com/')) {
+            trackStorefrontEvent('whatsapp_order_click', getLang());
+          } else if (
+            href.includes('google.com/maps') ||
+            href.includes('maps.app.goo.gl') ||
+            href.includes('yandex.')
+          ) {
+            trackStorefrontEvent('maps_directions_click', getLang());
+          }
+        });
+      </script>
+    )}
     {!noindex && (
       <script
         is:inline

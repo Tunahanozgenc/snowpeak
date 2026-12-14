@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Lang } from '../lib/types';
-import { formatDateTime, formatNumber, t } from '../lib/i18n';
+import { formatAltitudeMeters, formatDateTime, formatNumber, t } from '../lib/i18n';
 import { triggerPowderBurst, triggerSnowPuff } from '../lib/snowPhysics';
 import Icon from './Icon';
 import FrostMeltCard from './ui/FrostMeltCard';
@@ -193,7 +193,7 @@ export default function CouponForm({
         <div class="flex items-start justify-between gap-4">
           <div class="space-y-1">
             <span class="font-mono text-[10px] font-bold tracking-[0.22em] text-[#38BDF8] uppercase">
-              {shopName} · 3,176M EJDER
+              {shopName} · {formatAltitudeMeters(3176, lang)} EJDER
             </span>
             <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
               ALPINE DIGITAL PASS

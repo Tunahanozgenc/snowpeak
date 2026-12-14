@@ -126,8 +126,11 @@ function sanitizeThemeConfig(raw: Record<string, unknown> | null | undefined): S
       .map((s) => s.trim().slice(0, 40))
       .slice(0, 40);
   }
+  if (typeof raw.groupDiscountPercent === 'number' && Number.isFinite(raw.groupDiscountPercent)) {
+    result.groupDiscountPercent = Math.min(50, Math.max(0, Math.round(raw.groupDiscountPercent)));
+  }
   if (raw.pisteStatuses && typeof raw.pisteStatuses === 'object' && !Array.isArray(raw.pisteStatuses)) {
-    const validCodes = new Set<PisteStatusCode>(['open', 'windy', 'maintenance', 'night']);
+    const validCodes = new Set<PisteStatusCode>(['open', 'windy', 'maintenance', 'night', 'closed']);
     const cleaned: Record<string, PisteStatusCode> = {};
     for (const [k, v] of Object.entries(raw.pisteStatuses as Record<string, unknown>)) {
       if (typeof k === 'string' && k.trim() && typeof v === 'string' && validCodes.has(v as PisteStatusCode)) {

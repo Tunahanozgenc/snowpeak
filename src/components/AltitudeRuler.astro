@@ -1,5 +1,6 @@
 ---
 import type { Lang } from '../lib/types';
+import { formatAltitudeMeters } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -8,11 +9,12 @@ interface Props {
 const { lang } = Astro.props;
 
 const labels = {
-  tr: { top: '3,176M Ejder', mid: '2,650M Gondol', bot: '2,200M Başlangıç' },
-  en: { top: '3,176M Ejder', mid: '2,650M Gondola', bot: '2,200M Base' },
-  ru: { top: '3176м Эдждер', mid: '2650м Гондола', bot: '2200м База' },
-  ar: { top: '3,176م إيجدر', mid: '2,650م التلفريك', bot: '2,200م القاعدة' },
+  tr: { top: '3.176 m Ejder', mid: '2.650 m Gondol', bot: '2.200 m Başlangıç' },
+  en: { top: '3,176 m Ejder', mid: '2,650 m Gondola', bot: '2,200 m Base' },
+  ru: { top: '3 176 м Эдждер', mid: '2 650 м Гондола', bot: '2 200 м База' },
+  ar: { top: '3,176 م إيجدر', mid: '2,650 م التلفريك', bot: '2,200 م القاعدة' },
 }[lang];
+const peak = formatAltitudeMeters(3176, lang);
 ---
 
 <aside
@@ -23,7 +25,7 @@ const labels = {
     data-sp-altitude-elev
     class="rounded-full border border-[#38BDF8]/30 bg-[#0D111A]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#38BDF8] backdrop-blur-md"
   >
-    3176M
+    {peak}
   </span>
 
   <div class="flex items-stretch gap-2">

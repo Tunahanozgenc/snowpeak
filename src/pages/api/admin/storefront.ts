@@ -36,9 +36,10 @@ const storefrontPatchSchema = z
       .optional(),
     outOfStockSizes: z.array(z.string().max(40)).max(40).optional(),
     pisteStatuses: z
-      .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night', 'unknown']))
+      .record(z.string().max(40), z.enum(['open', 'windy', 'maintenance', 'night', 'closed', 'unknown']))
       .optional(),
     manualSnowDepthCm: z.number().int().min(0).max(1000).nullable().optional(),
+    groupDiscountPercent: z.number().int().min(0).max(50).optional(),
     peakModeEnabled: z.boolean().optional(),
     peakMultiplierPercent: z.number().int().min(0).max(100).optional(),
     peakModeNote: z.string().trim().max(180).nullable().optional(),
@@ -170,6 +171,9 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       const cleanKey = sanitizeText(k).slice(0, 40);
       if (VALID_PISTE_IDS.has(cleanKey)) {
         cleanedPistes[cleanKey] = v;
+      }
+      if (d.groupDiscountPercent !== undefined) {
+        nextTheme.groupDiscountPercent = d.groupDiscountPercent;
       }
     }
     nextTheme.pisteStatuses = cleanedPistes;

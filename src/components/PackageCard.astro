@@ -1,8 +1,10 @@
 ---
 import type { Lang, ProductRecord, ProductVariantRecord } from '../lib/types';
 import { formatCurrencyTRY, formatNumber, pickLocalized, t } from '../lib/i18n';
+import { currencyDisclosure } from '../lib/currency';
 import { resolveProductImages } from '../lib/media';
 import Icon from './Icon.astro';
+import { isDemoMode } from '../lib/env';
 
 interface Props {
   shop: { features: { show_prices: boolean; wizard: boolean } };
@@ -15,6 +17,7 @@ const { shop, lang, featuredProduct, variants = [] } = Astro.props;
 const dict = t(lang);
 const showPrices = shop.features.show_prices;
 const wizardEnabled = shop.features.wizard;
+const isDemo = isDemoMode();
 
 const title = featuredProduct
   ? pickLocalized(featuredProduct.title, lang)
@@ -88,10 +91,13 @@ const imageUrl = featuredProduct
 
         {showPrices && featuredProduct ? (
           <div class="text-end">
-            <span class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-accent)]">
+            <span data-price-try={Number(featuredProduct.price_daily)} class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--color-accent)]">
               {formatCurrencyTRY(Number(featuredProduct.price_daily), lang)}
             </span>
             <span class="ms-1 text-xs font-medium text-[var(--color-muted)]">{dict.perDay}</span>
+            <span data-fx-note hidden class="mt-1 block text-[10px] font-medium text-[var(--color-muted)]">
+              {currencyDisclosure(lang)}
+            </span>
           </div>
         ) : !showPrices ? (
           <span class="text-xs font-medium text-[var(--color-muted)]">
@@ -137,11 +143,11 @@ const imageUrl = featuredProduct
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)]/45 pt-4">
-      {showPrices ? (
+      {showPrices && isDemo ? (
         <p class="text-xs text-[var(--color-muted)]">{dict.demoDisclaimer}</p>
-      ) : (
+      ) : !showPrices ? (
         <span class="text-xs text-[var(--color-muted)]">{dict.trustNoPrepayment}</span>
-      )}
+      ) : null}
 
       <a
         href={targetHref}

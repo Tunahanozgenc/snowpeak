@@ -22,7 +22,7 @@ export interface ShopFeatures {
   pisteBoard?: boolean;
 }
 
-export type PisteStatusCode = 'open' | 'windy' | 'maintenance' | 'night' | 'unknown';
+export type PisteStatusCode = 'open' | 'windy' | 'maintenance' | 'night' | 'closed' | 'unknown';
 
 export interface ShopReviewItem {
   id: string;
@@ -63,6 +63,7 @@ export interface ShopThemeConfig {
   pisteStatuses?: Record<string, PisteStatusCode>;
   pisteStatusesUpdatedAt?: string;
   realReviews?: ShopReviewItem[];
+  groupDiscountPercent?: number;
 }
 
 export interface HotelDeliveryInfo {
