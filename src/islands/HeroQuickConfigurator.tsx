@@ -227,7 +227,7 @@ export default function HeroQuickConfigurator({
             <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--color-accent)]">
               {labelConfig}
             </span>
-            <h2 class="font-display text-base sm:text-lg font-extrabold text-[var(--color-text)] truncate">
+            <h2 class="min-w-0 break-words leading-snug font-display text-base sm:text-lg font-extrabold text-[var(--color-text)]">
               {selectedProduct.title}
             </h2>
           </div>
@@ -260,7 +260,7 @@ export default function HeroQuickConfigurator({
                   setSelectedProductId(p.id);
                   setManualVariantId('');
                 }}
-                class={`min-h-11 rounded-xl px-3 text-xs sm:text-sm font-bold sp-transition truncate ${
+                class={`min-h-11 min-w-0 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold leading-snug whitespace-normal break-words sp-transition ${
                   active
                     ? 'bg-[var(--color-accent-container)] text-[var(--color-accent-on-container)] border border-[var(--color-accent)]'
                     : 'bg-[var(--color-surface-low)] text-[var(--color-muted)] border border-[var(--color-border)]/60 hover:text-[var(--color-text)]'
@@ -276,8 +276,8 @@ export default function HeroQuickConfigurator({
       <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
         <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
           <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
-            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{labelHeight}</span>
-            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(heightCm, lang)} cm</span>
+            <span class="min-w-0 break-words leading-snug text-[11px] font-semibold text-[var(--color-muted)]">{labelHeight}</span>
+            <span class="text-end font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(heightCm, lang)} cm</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" aria-label="Decrease height" disabled={heightCm <= 110} onClick={() => { setHeightCm((value) => Math.max(110, value - 1)); setManualVariantId(''); }} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
@@ -286,8 +286,8 @@ export default function HeroQuickConfigurator({
         </div>
         <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
           <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
-            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.weight}</span>
-            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(weightKg, lang)} kg</span>
+            <span class="min-w-0 break-words leading-snug text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.weight}</span>
+            <span class="text-end font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(weightKg, lang)} kg</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" aria-label="Decrease weight" disabled={weightKg <= 25} onClick={() => setWeightKg((value) => Math.max(25, value - 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
@@ -296,8 +296,8 @@ export default function HeroQuickConfigurator({
         </div>
         <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
           <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
-            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.boot}</span>
-            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">EU {formatNumber(bootEu, lang)}</span>
+            <span class="min-w-0 break-words leading-snug text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.boot}</span>
+            <span class="text-end font-display text-xs font-bold tabular-nums text-[var(--color-text)]">EU {formatNumber(bootEu, lang)}</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" aria-label="Decrease EU boot size" disabled={bootEu <= 26} onClick={() => setBootEu((value) => Math.max(26, value - 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
@@ -306,8 +306,8 @@ export default function HeroQuickConfigurator({
         </div>
         <div class="min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-surface-low)]/85 p-2.5">
           <div class="mb-2 flex min-w-0 items-baseline justify-between gap-1">
-            <span class="truncate text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.days}</span>
-            <span class="whitespace-nowrap font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(days, lang)} {lang === 'tr' ? 'gün' : lang === 'ru' ? 'дн.' : lang === 'ar' ? 'أيام' : 'days'}</span>
+            <span class="min-w-0 break-words leading-snug text-[11px] font-semibold text-[var(--color-muted)]">{fieldLabels.days}</span>
+            <span class="text-end font-display text-xs font-bold tabular-nums text-[var(--color-text)]">{formatNumber(days, lang)} {lang === 'tr' ? 'gün' : lang === 'ru' ? 'дн.' : lang === 'ar' ? 'أيام' : 'days'}</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" aria-label="Decrease days" disabled={days <= 1} onClick={() => setDays((value) => Math.max(1, value - 1))} class="min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-lg font-bold disabled:opacity-40">−</button>
@@ -343,7 +343,7 @@ export default function HeroQuickConfigurator({
               <span>{lang === 'tr' ? 'Stoktan beden seçimi' : lang === 'ru' ? 'Выбор размера из наличия' : lang === 'ar' ? 'اختيار المقاس المتوفر' : 'Choose in-stock length'}</span>
             </span>
             {activeVariant && (
-              <span class="whitespace-nowrap shrink-0 rounded-md bg-[var(--color-accent)]/15 px-2 py-0.5 font-bold text-[var(--color-accent)]">
+              <span class="min-w-0 max-w-full shrink rounded-md bg-[var(--color-accent)]/15 px-2 py-0.5 text-end leading-snug whitespace-normal break-words font-bold text-[var(--color-accent)]">
                 {labelRecommended}: {activeVariant.sizeLabel}
               </span>
             )}

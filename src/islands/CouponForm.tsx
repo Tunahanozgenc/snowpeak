@@ -225,7 +225,7 @@ export default function CouponForm({
             <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
               PASS HOLDER
             </div>
-            <div class="mt-1 font-display text-sm font-bold text-[#F8FAFC] truncate uppercase">
+            <div class="mt-1 min-w-0 font-display text-sm font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug uppercase">
               {passHolder}
             </div>
           </div>

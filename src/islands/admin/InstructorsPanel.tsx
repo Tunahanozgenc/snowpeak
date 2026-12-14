@@ -503,8 +503,8 @@ export default function InstructorsPanel({ role }: InstructorsPanelProps) {
                     class="h-14 w-14 rounded-xl object-cover border border-white/15 shrink-0 bg-[#0D111A]"
                   />
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      <h3 class="font-display text-sm font-bold text-[#F4F6FA] truncate">{rec.full_name}</h3>
+                    <div class="flex min-w-0 flex-wrap items-center gap-2">
+                      <h3 class="min-w-0 whitespace-normal break-words leading-snug font-display text-sm font-bold text-[#F4F6FA]">{rec.full_name}</h3>
                       <span
                         class={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                           rec.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-700/40 text-slate-400'
@@ -513,7 +513,7 @@ export default function InstructorsPanel({ role }: InstructorsPanelProps) {
                         {rec.is_active ? 'Aktif' : 'Pasif'}
                       </span>
                     </div>
-                    <p class="text-xs text-slate-400 truncate">
+                    <p class="whitespace-normal break-words leading-snug text-xs text-slate-400">
                       {rec.discipline.toUpperCase()}
                       {rec.certification ? ` · ${rec.certification}` : ''}
                       {rec.experience_years > 0 ? ` · ${rec.experience_years} yıl` : ''}

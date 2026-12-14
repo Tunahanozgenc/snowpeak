@@ -486,7 +486,7 @@ export default function InventoryPanel({
                 >
                   <div class="flex min-w-0 items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
-                      <h3 class="font-display text-sm font-bold text-[#F4F6FA] truncate">
+                      <h3 class="min-w-0 whitespace-normal break-words leading-snug font-display text-sm font-bold text-[#F4F6FA]">
                         {v.productTitle}
                       </h3>
                       <p class="font-mono text-xs text-slate-400">

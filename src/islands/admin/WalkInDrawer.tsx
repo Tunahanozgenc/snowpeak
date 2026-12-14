@@ -367,7 +367,7 @@ export default function WalkInDrawer({
                     class="flex items-center justify-between gap-2 text-start w-full cursor-pointer disabled:cursor-not-allowed"
                   >
                     <div class="min-w-0">
-                      <p class="text-xs font-bold text-[#F4F6FA] truncate">{v.productTitle}</p>
+                      <p class="min-w-0 whitespace-normal break-words leading-snug text-xs font-bold text-[#F4F6FA]">{v.productTitle}</p>
                       <p class="font-mono text-[11px] text-slate-400">
                         Beden: <strong class="text-white">{v.size_label}</strong>
                         {v.shelf_location ? ` · ${v.shelf_location}` : ''}

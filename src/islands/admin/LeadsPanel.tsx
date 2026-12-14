@@ -956,7 +956,7 @@ export default function LeadsPanel({
             const quoteText = `${shopName} — ${quoteTier} Set (${quoteDays} Gün × ${quoteRiders} Kişi): ${formatCurrencyTRY(total, 'tr')}. Ön kayıt için: ${origin}/tr/paket?days=${quoteDays}`;
             return (
               <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#06080D] px-3.5 py-2.5">
-                <span class="text-xs text-slate-300 truncate">{quoteText}</span>
+                <span class="min-w-0 flex-1 whitespace-normal break-words leading-snug text-xs text-slate-300">{quoteText}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -1054,7 +1054,7 @@ export default function LeadsPanel({
                           </span>
                         )}
                       </div>
-                      <h2 class="mt-1 font-display truncate text-base font-bold text-[var(--color-text)]">
+                      <h2 class="mt-1 min-w-0 whitespace-normal break-words leading-snug font-display text-base font-bold text-[var(--color-text)]">
                         {sanitizeText(lead.customer_name)}
                       </h2>
                       <p class="mt-0.5 text-xs text-[var(--color-muted)]">

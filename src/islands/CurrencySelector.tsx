@@ -140,7 +140,7 @@ export default function CurrencySelector({ lang, variant = 'default' }: Currency
               >
                 <span class="flex min-w-0 items-center gap-2.5">
                   <span class="w-5 shrink-0 text-center font-display text-sm">{option.symbol}</span>
-                  <span class="truncate">{option.code} · {option.label}</span>
+                  <span class="min-w-0 whitespace-normal break-words leading-snug">{option.code} · {option.label}</span>
                 </span>
                 {active && (
                   <svg aria-hidden="true" viewBox="0 0 16 16" class="h-4 w-4 shrink-0">

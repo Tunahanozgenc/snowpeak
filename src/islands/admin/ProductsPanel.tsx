@@ -433,7 +433,7 @@ export default function ProductsPanel({
                     <span class="inline-block rounded-[var(--radius-sm)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-accent)]">
                       {CATEGORY_LABELS[product.category]}
                     </span>
-                    <h3 class="font-display mt-1.5 text-base font-bold text-[var(--color-text)] truncate">
+                    <h3 class="mt-1.5 min-w-0 whitespace-normal break-words leading-snug font-display text-base font-bold text-[var(--color-text)]">
                       {pickLocalized(product.title, 'tr', 'Ürün')}
                     </h3>
                     <p class="text-xs text-[var(--color-muted)]">

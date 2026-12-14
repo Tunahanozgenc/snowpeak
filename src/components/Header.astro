@@ -42,8 +42,8 @@ const isCurrent = (href: string) => {
 };
 ---
 
-<header class="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#06080D]/85 backdrop-blur-xl">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
+<header class="sticky top-0 z-40 relative w-full border-b border-white/[0.08] bg-[#06080D]/85 backdrop-blur-xl">
+  <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3">
     <a
       href={`/${lang}/`}
       class="flex min-w-0 flex-1 sm:flex-initial items-center gap-2 sm:gap-2.5 min-h-11 rounded-xl pe-1 text-[var(--color-text)] hover:text-[var(--color-accent)] sp-transition"
@@ -55,7 +55,7 @@ const isCurrent = (href: string) => {
           <BrandLogo size={20} />
         )}
       </span>
-      <span class="font-display text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap">
+      <span class="min-w-0 break-words leading-tight font-display text-sm sm:text-lg font-extrabold tracking-tight">
         {shopName.toLowerCase().includes('snowpeak') ? (
           <>
             <span>SnowPeak</span>
@@ -98,14 +98,14 @@ const isCurrent = (href: string) => {
     </div>
 
     {navLinks.length > 0 && (
-        <details class="relative md:hidden">
+        <details class="group md:hidden">
           <summary
             aria-label={dict.navCatalog}
             class="list-none cursor-pointer inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] sp-transition"
           >
             <Icon name="menu" size={20} />
           </summary>
-          <div class="fixed inset-x-0 top-[64px] z-50 max-h-[calc(100dvh-64px)] overflow-y-auto rounded-b-2xl border-b border-[var(--color-border)] bg-[#0D111A]/98 p-4 shadow-2xl backdrop-blur-xl">
+          <div class="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100dvh-64px)] w-full overflow-y-auto rounded-b-2xl border-b border-[var(--color-border)] bg-[#0D111A]/98 p-4 shadow-2xl backdrop-blur-xl group-open:block">
             <div class="mb-4 grid grid-cols-2 gap-3">
               <LanguageSwitcher
                 lang={lang}

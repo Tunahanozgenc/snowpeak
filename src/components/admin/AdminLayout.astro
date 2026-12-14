@@ -62,10 +62,10 @@ const adminPath = getAdminPath();
                 <BrandLogo size={20} />
               </span>
               <div class="min-w-0">
-                <h1 class="font-display truncate text-lg font-extrabold tracking-tight text-[var(--color-text)]">
+                <h1 class="min-w-0 whitespace-normal break-words leading-snug font-display text-lg font-extrabold tracking-tight text-[var(--color-text)]">
                   {pageTitle}
                 </h1>
-                <p class="truncate text-xs text-[var(--color-muted)]">
+                <p class="min-w-0 whitespace-normal break-words leading-snug text-xs text-[var(--color-muted)]">
                   {shopDisplayName}
                   {role ? ` · ${role === 'owner' ? 'Patron' : 'Personel'}` : ''}
                 </p>

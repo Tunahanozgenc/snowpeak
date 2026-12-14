@@ -50,9 +50,9 @@ const defaultActive = 'red';
               class="h-2.5 w-2.5 rounded-full shrink-0"
               style={`background-color:${match.badgeColor}`}
             />
-            <span class="truncate">{match.difficultyLabel[lang]}</span>
+            <span class="min-w-0 whitespace-normal break-words leading-snug">{match.difficultyLabel[lang]}</span>
           </span>
-          <span class="font-mono text-[10px] text-slate-400 truncate">
+          <span class="min-w-0 font-mono text-[10px] text-slate-400 whitespace-normal break-words leading-snug">
             {match.pisteNames[lang]}
           </span>
         </button>

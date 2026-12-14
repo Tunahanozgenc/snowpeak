@@ -14,16 +14,17 @@ const dict = t(lang);
 const waDigits = normalizeWhatsAppPhone(shop?.whatsapp_number);
 const waHref = waDigits ? `https://wa.me/${waDigits}` : null;
 const telHref = waDigits ? `tel:+${waDigits}` : null;
+const isPackagePage = Astro.url.pathname.replace(/\/+$/, '').endsWith('/paket');
 const mapsUrl =
   shop?.google_maps_url && shop.google_maps_url.startsWith('https://')
     ? shop.google_maps_url
     : null;
 ---
 
-{(waHref || mapsUrl || telHref) && (
+{!isPackagePage && (waHref || mapsUrl || telHref) && (
   <aside
     aria-label={dict.navContact}
-    class="fixed end-4 bottom-4 z-40 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0D111A]/90 p-1.5 backdrop-blur-xl shadow-2xl"
+    class="fixed end-4 bottom-4 z-40 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#0D111A]/90 p-1.5 backdrop-blur-xl shadow-2xl md:flex"
   >
     {waHref && (
       <a

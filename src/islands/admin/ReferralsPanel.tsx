@@ -364,7 +364,7 @@ export default function ReferralsPanel({
                         {KIND_LABELS[src.kind] ?? src.kind}
                       </span>
                     </div>
-                    <h3 class="mt-1.5 font-display truncate text-base font-bold text-[#F4F6FA]">
+                    <h3 class="mt-1.5 min-w-0 whitespace-normal break-words leading-snug font-display text-base font-bold text-[#F4F6FA]">
                       {displayLabel}
                     </h3>
                     <p class="mt-0.5 text-[11px] text-slate-400">
@@ -455,7 +455,7 @@ export default function ReferralsPanel({
 
                 {/* Partner URL & Copy/Download Actions */}
                 <div class="flex flex-col gap-2">
-                  <div class="truncate rounded-lg border border-white/10 bg-[#06080D] px-3 py-2 font-mono text-[11px] text-slate-300 text-start">
+                  <div class="min-w-0 whitespace-normal break-all leading-snug rounded-lg border border-white/10 bg-[#06080D] px-3 py-2 font-mono text-[11px] text-slate-300 text-start">
                     {partnerUrl}
                   </div>
                   <div class="flex flex-wrap items-center gap-2">

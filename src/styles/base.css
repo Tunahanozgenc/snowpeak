@@ -99,6 +99,15 @@
     }
   }
 
+  .package-wizard-root input:not([type="checkbox"]):not([type="radio"]),
+  .package-wizard-root select,
+  .package-wizard-root textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   ::selection {
     background-color: var(--color-accent-container);
     color: var(--color-accent-on-container);

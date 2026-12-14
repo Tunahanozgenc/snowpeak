@@ -1127,7 +1127,7 @@ export default function PackageWizard({
     step === 1 ? dict.wizardStep1 : step === 2 ? dict.wizardStep2 : dict.wizardStep3;
 
   return (
-    <div ref={wizardRef} class="mx-auto w-full max-w-3xl scroll-mt-24 flex flex-col gap-6 pb-20 sm:pb-6">
+    <div ref={wizardRef} class="package-wizard-root mx-auto w-full min-w-0 max-w-3xl scroll-mt-24 flex flex-col gap-6 pb-20 sm:pb-6">
       {/* Peak Season Scarcity Banner */}
       {peakModeEnabled && (
         <div class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -1540,12 +1540,12 @@ export default function PackageWizard({
                 const selectedMemberVariant = memberVariants.find((variant) => variant.id === person.variantId);
                 const activeVariant = selectedMemberVariant ?? recommendedVariant;
                 return (
-                  <article key={`member-${index}`} class="rounded-xl border border-white/10 bg-[#06080D]/70 p-4 flex flex-col gap-3">
+                  <article key={`member-${index}`} class="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-white/10 bg-[#06080D]/70 p-4 flex flex-col gap-3">
                     <h4 class="text-sm font-bold text-[#F4F6FA]">
                       {lang === 'tr' ? `Kişi ${index + 1}` : lang === 'ru' ? `Участник ${index + 1}` : lang === 'ar' ? `الشخص ${index + 1}` : `Person ${index + 1}`}
                     </h4>
-                    <div class="grid grid-cols-2 gap-2">
-                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                    <div class="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
                         <span>{lang === 'tr' ? 'Boy (cm)' : lang === 'ru' ? 'Рост (см)' : lang === 'ar' ? 'الطول (سم)' : 'Height (cm)'}</span>
                         <input
                           type="number"
@@ -1560,10 +1560,10 @@ export default function PackageWizard({
                             ));
                             if (index === 0) setHeightCm(String(value));
                           }}
-                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
                         />
                       </label>
-                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
                         <span>{lang === 'tr' ? 'Ekipman' : lang === 'ru' ? 'Снаряжение' : lang === 'ar' ? 'المعدات' : 'Equipment'}</span>
                         <select
                           value={person.equipmentType}
@@ -1576,7 +1576,7 @@ export default function PackageWizard({
                                 : item
                             ));
                           }}
-                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
                         >
                           <option value="ski">{lang === 'tr' ? 'Kayak' : lang === 'ru' ? 'Лыжи' : lang === 'ar' ? 'تزلج' : 'Ski'}</option>
                           <option value="snowboard">Snowboard</option>
@@ -1585,7 +1585,7 @@ export default function PackageWizard({
                       </label>
                     </div>
                     {memberProducts.length > 1 && (
-                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
                         <span>{lang === 'tr' ? 'Ekipman modeli' : lang === 'ru' ? 'Модель' : lang === 'ar' ? 'نوع المعدات' : 'Equipment model'}</span>
                         <select
                           value={selectedMemberProduct?.id ?? ''}
@@ -1595,14 +1595,14 @@ export default function PackageWizard({
                               itemIndex === index ? { ...item, productId, variantId: '' } : item
                             ));
                           }}
-                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
                         >
                           {memberProducts.map((product) => <option value={product.id}>{product.title}</option>)}
                         </select>
                       </label>
                     )}
                     {activeVariant && (
-                      <label class="flex flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
                         <span>{lang === 'tr' ? 'Önerilen beden / boy' : lang === 'ru' ? 'Рекомендуемый размер' : lang === 'ar' ? 'المقاس المقترح' : 'Recommended size / length'}</span>
                         <select
                           value={activeVariant.id}
@@ -1612,7 +1612,7 @@ export default function PackageWizard({
                               itemIndex === index ? { ...item, variantId } : item
                             ));
                           }}
-                          class="min-h-10 rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
                         >
                           {memberVariants.map((variant) => <option value={variant.id}>{variant.sizeLabel}</option>)}
                         </select>
@@ -2109,14 +2109,14 @@ export default function PackageWizard({
                     memberAddons.reduce((sum, addon) => sum + (addon.priceDaily ?? 0), 0)) *
                   days;
                 return (
-                  <div key={`summary-member-${index}`} class="flex items-center justify-between gap-2 text-[var(--color-text)]">
-                    <span>
+                  <div key={`summary-member-${index}`} class="flex min-w-0 flex-wrap items-start justify-between gap-2 text-[var(--color-text)]">
+                    <span class="min-w-0 break-words leading-snug">
                       {lang === 'tr' ? `Kişi ${index + 1}` : lang === 'ru' ? `Участник ${index + 1}` : lang === 'ar' ? `الشخص ${index + 1}` : `Person ${index + 1}`}:
                       {' '}{product?.title ?? primaryProduct?.title ?? ''} · {formatNumber(person.heightCm, lang)} cm
                       {selectedSize ? ` · ${selectedSize}` : ''}
                       {memberAddons.length > 0 ? ` · ${memberAddons.map((addon) => addon.title).join(', ')}` : ''}
                     </span>
-                    {showPrices && <span>{currency.format(memberTotal)}</span>}
+                    {showPrices && <span class="shrink-0">{currency.format(memberTotal)}</span>}
                   </div>
                 );
               })}
@@ -2364,10 +2364,10 @@ export default function PackageWizard({
 
       {/* Sticky Live Pricing & Savings Bar */}
       {primaryProduct && (
-        <div class="sticky bottom-3 z-30 rounded-2xl border border-[#38BDF8]/35 bg-[#0D111A]/95 px-4 py-3 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
+        <div class="sticky bottom-3 z-30 min-w-0 rounded-2xl border border-[#38BDF8]/35 bg-[#0D111A]/95 px-4 py-3 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-col gap-0.5 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-[#F4F6FA] truncate max-w-[220px] sm:max-w-xs">
+              <span class="min-w-0 break-words whitespace-normal leading-snug text-xs font-bold text-[#F4F6FA]">
                 {primaryProduct.title}
               </span>
               <span class="font-mono text-[11px] text-slate-400">
