@@ -467,7 +467,7 @@ export function renderQrSvg(
   text: string,
   opts: { size?: number; fg?: string; bg?: string; ariaLabel?: string } = {}
 ): string {
-  const { size = 160, fg = '#06080D', bg = '#F4F6FA', ariaLabel } = opts;
+  const { size = 160, fg = '#000000', bg = '#FFFFFF', ariaLabel } = opts;
   const { size: viewSize, rects } = buildQrCells(text, 4);
   const label = escapeXmlAttr(ariaLabel ?? `QR ${text}`);
 

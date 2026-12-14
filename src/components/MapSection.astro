@@ -1,6 +1,6 @@
 ---
 import type { Lang, ShopPublic } from '../lib/types';
-import { formatAltitudeMeters, t } from '../lib/i18n';
+import { t } from '../lib/i18n';
 import { buildShopMapLinks } from '../lib/maps';
 import Icon from './Icon.astro';
 
@@ -11,26 +11,23 @@ interface Props {
 
 const { shop, lang } = Astro.props;
 const dict = t(lang);
-const { googleMapsUrl, yandexMapsUrl } = buildShopMapLinks(shop);
+const { googleMapsUrl, yandexMapsUrl, latitude, longitude } = buildShopMapLinks(shop);
+const address = shop.theme_config.address?.trim() || 'Palandöken Kayak Merkezi Yolu, Erzurum';
+const workingHours = shop.theme_config.workingHours?.trim() || '08:30 – 20:00';
+const embedUrl = `https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`;
 const yandexLabel =
   lang === 'ru'
     ? 'Яндекс Карты'
     : lang === 'ar'
       ? 'خرائط ياندكس'
       : 'Yandex Maps';
-const googleLabel =
-  lang === 'ru'
-    ? 'Google Карты'
-    : lang === 'ar'
-      ? 'خرائط جوجل'
-      : 'Google Maps';
 ---
 
 <section
   aria-labelledby="map-section-title"
-  class="sp-glass-card sp-bento-card rounded-2xl border border-[var(--color-border)]/70 p-5 sm:p-7 flex flex-col md:flex-row items-stretch gap-6"
+  class="sp-glass-card sp-bento-card rounded-2xl border border-[var(--color-border)]/70 p-4 sm:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] items-stretch gap-4 sm:gap-6"
 >
-  <div class="flex-1 flex flex-col justify-between gap-4">
+  <div class="order-2 lg:order-1 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#0D111A]/75 p-4 sm:p-5">
     <div class="flex flex-col gap-2">
       <div class="inline-flex items-center gap-2 self-start rounded-full border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
         <Icon name="map-pin" size={14} />
@@ -40,6 +37,15 @@ const googleLabel =
         {dict.mapSubtitle}
       </h2>
       <p class="text-sm text-[var(--color-muted)]">{dict.trustNearSlope}</p>
+      <p class="break-words text-sm text-[var(--color-text)]">{address}</p>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="rounded-full border border-white/10 bg-[#06080D] px-3 py-2 text-slate-200">
+          {lang === 'tr' ? 'Gondol’a 350 m · 7 dk yürüyüş' : lang === 'ru' ? '350 м до гондолы · 7 мин пешком' : lang === 'ar' ? '350 م إلى التلفريك · 7 دقائق مشيًا' : '350 m to Gondola · 7 min walk'}
+        </span>
+        <span class="rounded-full border border-white/10 bg-[#06080D] px-3 py-2 text-slate-200">
+          {lang === 'tr' ? 'Çalışma saatleri' : lang === 'ru' ? 'Часы работы' : lang === 'ar' ? 'ساعات العمل' : 'Hours'} · {workingHours}
+        </span>
+      </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5">
@@ -47,17 +53,19 @@ const googleLabel =
         href={googleMapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="sp-frost-btn inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+        data-sp-track="maps_directions_click"
+        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-2 min-h-11 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-3 sm:px-4 text-xs sm:text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
       >
         <Icon name="map-pin" size={16} class="text-[var(--color-accent)]" />
-        <span>{googleLabel}</span>
+        <span>{lang === 'tr' ? 'Google Maps’te Yol Tarifi Al' : lang === 'ru' ? 'Маршрут в Google Maps' : lang === 'ar' ? 'الاتجاهات على خرائط Google' : 'Get Directions in Google Maps'}</span>
         <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
       </a>
       <a
         href={yandexMapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="sp-frost-btn inline-flex items-center justify-center gap-2 min-h-11 rounded-xl bg-[#06080D] border border-amber-400/35 px-4 text-sm font-semibold text-[#F4F6FA] hover:border-amber-300 sp-transition"
+        data-sp-track="maps_directions_click"
+        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-2 min-h-11 rounded-xl bg-[#06080D] border border-amber-400/35 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-[#F4F6FA] hover:border-amber-300 sp-transition"
       >
         <Icon name="map-pin" size={16} class="text-amber-300" />
         <span>{yandexLabel}</span>
@@ -66,21 +74,14 @@ const googleLabel =
     </div>
   </div>
 
-  <div
-    aria-hidden="true"
-    class="relative w-full md:w-80 lg:w-96 min-h-[190px] rounded-xl border border-[var(--color-border)]/60 bg-[var(--color-bg)] overflow-hidden flex items-center justify-center"
-  >
-    <svg viewBox="0 0 360 180" class="w-full h-full" fill="none">
-      <path d="M-10 155 Q90 112 180 135 T370 105" stroke="var(--color-border)" stroke-width="1.5" opacity="0.55" />
-      <path d="M-10 120 Q110 75 210 100 T370 65" stroke="var(--color-border)" stroke-width="1.5" opacity="0.4" />
-      <path d="M-10 80 Q120 35 230 60 T370 30" stroke="var(--color-border)" stroke-width="1.5" opacity="0.25" />
-      <path d="M40 155 C110 120, 145 95, 225 78 C265 70, 300 50, 330 28" stroke="var(--color-accent)" stroke-width="2.5" stroke-dasharray="6 5" />
-      <circle cx="225" cy="78" r="22" fill="var(--color-accent)" opacity="0.12" />
-      <circle cx="225" cy="78" r="12" fill="var(--color-accent)" opacity="0.24" />
-      <circle cx="225" cy="78" r="6" fill="var(--color-cta)" />
-    </svg>
-    <div class="absolute bottom-3 start-3 rounded-lg bg-[var(--color-surface)]/90 border border-[var(--color-border)]/60 px-2.5 py-1 text-xs font-semibold text-[var(--color-text)]">
-      {lang === 'tr' ? 'Palandöken' : lang === 'ru' ? 'Паландокен' : lang === 'ar' ? 'بالاندوكن' : 'Palandöken'} · {formatAltitudeMeters(3176, lang)}
-    </div>
+  <div class="order-1 lg:order-2 min-w-0 overflow-hidden rounded-2xl border border-[var(--color-border)]/60 bg-white">
+    <iframe
+      title={`${shop.name} · Google Maps`}
+      src={embedUrl}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      class="block h-[280px] w-full sm:h-[360px]"
+      allowfullscreen
+    />
   </div>
 </section>

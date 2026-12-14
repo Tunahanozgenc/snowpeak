@@ -17,8 +17,8 @@ function makeShop(overrides: Partial<ShopPublic> = {}): ShopPublic {
     name: 'SnowPeak Palandöken',
     logo_url: null,
     theme_config: {
-      latitude: 39.8528,
-      longitude: 41.2836,
+      latitude: 39.852,
+      longitude: 41.283,
       address: 'Palandöken Kayak Merkezi Yolu, Erzurum',
       instagramHandle: '@snowpeakpalandoken',
       heroImageUrl: '/images/editorial/hero-mountain.jpg',
@@ -82,8 +82,8 @@ test('buildSportsActivityLocationLd: outputs real ratings only, plus location an
   assert.equal(ld.url, 'https://snowpeak.example.com/tr/');
   assert.equal(ld.image, 'https://snowpeak.example.com/images/editorial/hero-mountain.jpg');
   assert.equal(ld.geo['@type'], 'GeoCoordinates');
-  assert.equal(ld.geo.latitude, 39.8528);
-  assert.equal(ld.geo.longitude, 41.2836);
+  assert.equal(ld.geo.latitude, 39.852);
+  assert.equal(ld.geo.longitude, 41.283);
   assert.deepEqual(ld.availableLanguage, ['tr', 'en', 'ru', 'ar']);
   assert.deepEqual(ld.aggregateRating, {
     '@type': 'AggregateRating',
@@ -113,8 +113,8 @@ test('buildSportsActivityLocationLd: outputs real ratings only, plus location an
   }) as Record<string, any>;
 
   assert.deepEqual(minimalLd.availableLanguage, ['tr', 'en', 'ru']);
-  assert.equal(minimalLd.geo.latitude, 39.8528);
-  assert.equal(minimalLd.geo.longitude, 41.2836);
+  assert.equal(minimalLd.geo.latitude, 39.852);
+  assert.equal(minimalLd.geo.longitude, 41.283);
   assert.equal(minimalLd.aggregateRating, undefined);
   assert.equal(minimalLd.sameAs, undefined);
 });

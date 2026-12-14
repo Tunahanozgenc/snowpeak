@@ -2159,7 +2159,7 @@ export default function PackageWizard({
 
               {whatsappPreview && (
                 <div
-                  class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+                  class="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
                   role="presentation"
                   onClick={(event) => {
                     if (event.target === event.currentTarget) setWhatsappPreview(null);
@@ -2169,7 +2169,7 @@ export default function PackageWizard({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="whatsapp-preview-title"
-                    class="w-full max-w-xl rounded-3xl border border-emerald-400/40 bg-[#0D111A] p-6 shadow-2xl"
+                    class="max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-emerald-400/40 bg-[#0D111A] p-5 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-3xl sm:p-6"
                   >
                     <div class="flex items-start justify-between gap-4">
                       <div>

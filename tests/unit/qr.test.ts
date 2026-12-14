@@ -79,18 +79,18 @@ test('buildQrCells: applies quiet zone and includes non-empty dark module coordi
   assert.deepEqual(cells, buildQrCells(refUrl));
 });
 
-test('renderQrSvg: produces valid deterministic SVG with background <rect>, dark modules, and XML escaping', () => {
+test('renderQrSvg: produces valid deterministic black-on-white SVG with a quiet zone and XML escaping', () => {
   const shortCode = 'SP-A1B2C3';
-  const svg1 = renderQrSvg(shortCode, { size: 180, fg: '#06080D', bg: '#F4F6FA' });
-  const svg2 = renderQrSvg(shortCode, { size: 180, fg: '#06080D', bg: '#F4F6FA' });
+  const svg1 = renderQrSvg(shortCode, { size: 180 });
+  const svg2 = renderQrSvg(shortCode, { size: 180 });
 
   assert.equal(svg1, svg2);
   assert.ok(svg1.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
   assert.ok(svg1.endsWith('</svg>'));
   assert.ok(svg1.includes('viewBox="0 0 29 29"')); // 21 + 4*2 = 29
   assert.ok(svg1.includes('width="180" height="180"'));
-  assert.ok(svg1.includes('<rect width="29" height="29" fill="#F4F6FA"/>'));
-  assert.ok(svg1.includes('<path d="M'));
+  assert.ok(svg1.includes('<rect width="29" height="29" fill="#FFFFFF"/>'));
+  assert.ok(svg1.includes('<path d="M') && svg1.includes('fill="#000000"'));
 
   const refUrl = 'https://snowpeak.example.com/tr/?ref=sway_hotel';
   const urlSvg = renderQrSvg(refUrl);

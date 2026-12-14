@@ -382,8 +382,9 @@ export default function SnowPhysicsLayer() {
     const BTN_SELECTOR = '[data-sp-snow-roof], [data-sp-frost-btn], .sp-snow-btn, button[type="submit"], a.sp-cta-glow';
     let lastDelegatedAt = 0;
     const handleDelegated = (e: Event) => {
-      const target = e.target as HTMLElement | null;
-      const btn = target?.closest<HTMLElement>(BTN_SELECTOR);
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest<HTMLElement>(BTN_SELECTOR);
       if (!btn) return;
 
       if (btn.hasAttribute('data-sp-snow-roof')) {

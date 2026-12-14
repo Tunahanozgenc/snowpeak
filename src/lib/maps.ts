@@ -7,8 +7,8 @@ export interface ShopMapLinks {
   longitude: number;
 }
 
-const DEFAULT_LAT = 39.8528;
-const DEFAULT_LNG = 41.2836;
+const DEFAULT_LAT = 39.852;
+const DEFAULT_LNG = 41.283;
 
 export function buildShopMapLinks(shop?: Pick<ShopPublic, 'theme_config' | 'google_maps_url'> | null): ShopMapLinks {
   const lat =

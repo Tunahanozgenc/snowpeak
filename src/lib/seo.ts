@@ -32,11 +32,11 @@ export function buildSportsActivityLocationLd(params: {
   const latitude =
     typeof shop.theme_config.latitude === 'number' && Number.isFinite(shop.theme_config.latitude)
       ? shop.theme_config.latitude
-      : 39.8528;
+      : 39.852;
   const longitude =
     typeof shop.theme_config.longitude === 'number' && Number.isFinite(shop.theme_config.longitude)
       ? shop.theme_config.longitude
-      : 41.2836;
+      : 41.283;
 
   const sameAs: string[] = [];
   if (shop.theme_config.instagramHandle) {

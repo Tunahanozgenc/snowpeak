@@ -144,14 +144,14 @@ function displayElevation(pisteId: string, value: string): string {
 <section
   data-sp-reveal
   data-sp-snow-roof="inset"
-  class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-8 flex flex-col gap-6"
+  class="sp-glass-card min-w-0 rounded-3xl border border-white/[0.08] bg-[#0D111A] p-4 sm:p-8 flex flex-col gap-5 sm:gap-6"
 >
   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
     <div>
       <p class="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#38BDF8]">
         {labels.kicker}
       </p>
-      <h2 class="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F6FA]">
+      <h2 class="mt-1 font-display text-[clamp(1.25rem,5vw,1.875rem)] font-bold tracking-tight text-[#F4F6FA]">
         {dynamicTitle}
       </h2>
       {boardUpdatedFormatted && (
@@ -179,7 +179,7 @@ function displayElevation(pisteId: string, value: string): string {
   </div>
 
   <!-- Live Telemetry Strip (Honest values: "—" when upstream unavailable) -->
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
     <div class="rounded-2xl border border-white/[0.08] bg-[#06080D]/80 p-3.5">
       <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">{labels.summit}</p>
       <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#F4F6FA]">
@@ -266,9 +266,9 @@ function displayElevation(pisteId: string, value: string): string {
   )}
 
   <!-- 7-Lift Alps / Airport-Style Departure Board -->
-  <div class="divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-[#06080D]/90 overflow-hidden">
+  <div class="flex flex-col gap-2 md:divide-y md:gap-0 divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-[#06080D]/90 overflow-hidden">
     {rows.map((piste) => (
-      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.02] sp-transition">
+      <div class="flex items-center justify-between gap-2.5 rounded-xl border border-white/[0.06] px-3 py-3 md:rounded-none md:border-0 md:px-4 md:py-3.5 hover:bg-white/[0.02] sp-transition">
         <div class="flex items-center gap-3 min-w-0">
           <span class="font-mono text-[10px] font-bold tracking-[0.16em] uppercase text-[#38BDF8] bg-[#38BDF8]/10 border border-[#38BDF8]/25 rounded-md px-2 py-1 shrink-0">
             {displayCode(piste.code)}
@@ -280,15 +280,18 @@ function displayElevation(pisteId: string, value: string): string {
             <p class="text-xs text-slate-400 truncate">
               {piste.note[lang]}
             </p>
+            <p class="mt-0.5 font-mono text-[10px] tabular-nums text-slate-500 sm:hidden">
+              {displayElevation(piste.id, piste.elevation)} · {piste.hours}
+            </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-3 ms-auto shrink-0">
+        <div class="flex items-center ms-auto shrink-0">
           <span class="hidden sm:inline-block font-mono text-[11px] tabular-nums text-slate-400">
             {displayElevation(piste.id, piste.elevation)} · {piste.hours}
           </span>
           <span
-            class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${badgeClass(piste.status)}`}
+            class={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1 font-mono text-[9px] sm:text-[10px] font-bold tracking-[0.08em] sm:tracking-[0.14em] uppercase ${badgeClass(piste.status)}`}
           >
             <span class={`h-1.5 w-1.5 rounded-full ${dotClass(piste.status)}`} />
             <span>{PISTE_STATUS_LABELS[piste.status][lang]}</span>

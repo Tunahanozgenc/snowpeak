@@ -85,7 +85,7 @@ const isCurrent = (href: string) => {
       })}
     </nav>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+    <div class="hidden md:flex items-center gap-1.5 sm:gap-2 shrink-0">
       <CurrencySelector client:load lang={lang} />
       <LanguageSwitcher
         lang={lang}
@@ -94,16 +94,27 @@ const isCurrent = (href: string) => {
         search={search}
       />
 
-      {navLinks.length > 1 && (
+    </div>
+
+    {navLinks.length > 0 && (
         <details class="relative md:hidden">
           <summary
             aria-label={dict.navCatalog}
-            class="list-none cursor-pointer touch-target rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] sp-transition"
+            class="list-none cursor-pointer inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] sp-transition"
           >
             <Icon name="menu" size={20} />
           </summary>
-          <div class="absolute end-0 mt-2 w-56 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-lg">
-            <nav class="flex flex-col gap-1">
+          <div class="fixed inset-x-0 top-[64px] z-50 max-h-[calc(100dvh-64px)] overflow-y-auto rounded-b-2xl border-b border-[var(--color-border)] bg-[#0D111A]/98 p-4 shadow-2xl backdrop-blur-xl">
+            <div class="mb-4 grid grid-cols-2 gap-3">
+              <LanguageSwitcher
+                lang={lang}
+                arabicEnabled={arabicEnabled}
+                pathname={pathname}
+                search={search}
+              />
+              <CurrencySelector client:load lang={lang} />
+            </div>
+            <nav class="grid grid-cols-1 gap-2">
               {navLinks.map((link) => {
                 const active = isCurrent(link.href);
                 return (
@@ -123,7 +134,6 @@ const isCurrent = (href: string) => {
             </nav>
           </div>
         </details>
-      )}
-    </div>
+    )}
   </div>
 </header>

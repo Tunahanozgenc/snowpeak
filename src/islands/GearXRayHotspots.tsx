@@ -156,7 +156,7 @@ export default function GearXRayHotspots({
         <p class="font-mono text-[11px] text-slate-400">{h.hint}</p>
       </div>
 
-      <div class="relative aspect-[16/9] min-h-[260px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#06080D]">
+      <div class="relative aspect-[16/9] min-h-[220px] sm:min-h-[260px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#06080D]">
         <img
           src={imageUrl}
           alt={h.title}
@@ -195,7 +195,7 @@ export default function GearXRayHotspots({
         })}
 
         {/* Frosted glass active callout card */}
-        <div class="absolute bottom-3 inset-x-3 sm:bottom-5 sm:inset-x-auto sm:start-5 sm:max-w-sm rounded-2xl border border-[#38BDF8]/35 bg-[#06080D]/88 p-4 backdrop-blur-xl shadow-2xl">
+        <div class="absolute bottom-3 inset-x-3 hidden rounded-2xl border border-[#38BDF8]/35 bg-[#06080D]/88 p-4 backdrop-blur-xl shadow-2xl sm:block sm:bottom-5 sm:start-5 sm:end-auto sm:max-w-sm">
           <div class="flex items-center gap-2.5">
             <span class="rounded-md border border-[#38BDF8]/35 bg-[#38BDF8]/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#38BDF8]">
               {active.code}
@@ -210,8 +210,16 @@ export default function GearXRayHotspots({
         </div>
       </div>
 
+      <article class="rounded-2xl border border-[#38BDF8]/30 bg-[#06080D]/80 p-4 sm:hidden">
+        <div class="flex items-center gap-2.5">
+          <span class="rounded-md border border-[#38BDF8]/35 bg-[#38BDF8]/15 px-2 py-1 font-mono text-[10px] font-bold text-[#38BDF8]">{active.code}</span>
+          <h3 class="font-display text-sm font-bold text-[#F4F6FA]">{active.title[lang]}</h3>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-slate-300">{active.detail[lang]}</p>
+      </article>
+
       {/* Quick pill selector for easy keyboard/mobile switching */}
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap gap-2.5">
         {HOTSPOTS.map((spot) => {
           const isActive = spot.id === active.id;
           return (
@@ -220,7 +228,7 @@ export default function GearXRayHotspots({
               type="button"
               data-sp-frost-btn
               onClick={() => setActiveId(spot.id)}
-              class={`sp-snow-btn rounded-full border px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
+              class={`sp-snow-btn inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-semibold cursor-pointer transition-all ${
                 isActive
                   ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#F4F6FA]'
                   : 'border-white/10 bg-[#06080D]/70 text-slate-400 hover:text-[#F4F6FA]'

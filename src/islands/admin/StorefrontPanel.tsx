@@ -3,17 +3,7 @@ import type { AnnouncementMessageItem, PisteStatusCode, ShopPublic, ShopRole } f
 import { EDITORIAL_IMAGES } from '../../lib/media.ts';
 import { PALANDOKEN_PISTES, PISTE_STATUS_LABELS } from '../../lib/pistes.ts';
 import { renderQrSvg } from '../../lib/qr.ts';
-import { sanitizeText } from '../../lib/i18n.ts';
 import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 export interface StorefrontPanelProps {
   shop: ShopPublic;
@@ -26,12 +16,13 @@ export interface StorefrontPanelProps {
   hotelDeliveryFee?: number;
   damageProtectionFee?: number;
   googleReviewUrl?: string | null;
+  isDemo?: boolean;
   googleRating?: number;
   googleReviewCount?: number;
 }
 
-const DEFAULT_LAT = 39.8528;
-const DEFAULT_LNG = 41.2836;
+const DEFAULT_LAT = 39.852;
+const DEFAULT_LNG = 41.283;
 const LAT_SPAN = 0.03;
 const LNG_SPAN = 0.04;
 
@@ -46,6 +37,7 @@ export default function StorefrontPanel({
   hotelDeliveryFee: hotelFeeProp,
   damageProtectionFee: damageFeeProp,
   googleReviewUrl: reviewUrlProp,
+  isDemo = false,
   googleRating: ratingProp,
   googleReviewCount: reviewCountProp,
 }: StorefrontPanelProps) {
@@ -61,8 +53,11 @@ export default function StorefrontPanel({
   const initialHotelFee = hotelFeeProp !== undefined ? hotelFeeProp : (shop.hotel_delivery_fee ?? 0);
   const initialDamageFee =
     damageFeeProp !== undefined ? damageFeeProp : (shop.damage_protection_fee ?? 150);
+  const demoReviewUrl = 'https://www.google.com/maps/search/?api=1&query=SnowPeak+Palandoken+Erzurum';
   const initialReviewUrl =
-    reviewUrlProp !== undefined ? (reviewUrlProp ?? '') : (shop.google_review_url ?? '');
+    reviewUrlProp !== undefined
+      ? (reviewUrlProp ?? (isDemo ? demoReviewUrl : ''))
+      : (shop.google_review_url ?? (isDemo ? demoReviewUrl : ''));
   const initialRating = ratingProp !== undefined ? ratingProp : (shop.google_rating ?? 4.9);
   const initialReviewCount =
     reviewCountProp !== undefined ? reviewCountProp : (shop.google_review_count ?? 128);
@@ -119,7 +114,12 @@ export default function StorefrontPanel({
     const url = googleReviewUrl.trim();
     if (!/^https:\/\//i.test(url)) return null;
     try {
-      return renderQrSvg(url, { size: 220, ariaLabel: 'Google review QR code' });
+      return renderQrSvg(url, {
+        size: 220,
+        fg: '#000000',
+        bg: '#FFFFFF',
+        ariaLabel: 'Google review QR code',
+      });
     } catch {
       return null;
     }
@@ -271,21 +271,49 @@ export default function StorefrontPanel({
       showToast('QR üretilemedi. Kısa bir https://g.page/ yorum bağlantısı kullanın.');
       return;
     }
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      showToast('Yazdırma penceresi açılamadı. Tarayıcı açılır pencere iznini kontrol edin.');
-      return;
-    }
-    const shopName = escapeHtml(sanitizeText(shop.name));
-    printWindow.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${shopName} · Google Yorum</title><style>@page{size:A5;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#10212c;text-align:center}.card{min-height:180mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid #38bdf8;border-radius:20px;padding:18mm}h1{font-size:27px;margin:0}p{font-size:16px;margin:0}.shop{font-size:20px;font-weight:700;color:#087da8}.qr{width:75mm;height:75mm}.stars{color:#dc9a00;font-size:26px;letter-spacing:4px}</style></head><body><main class="card"><p class="shop">${shopName}</p><h1>Bizi Google’da Değerlendirin</h1><p>Rate Us · Оцените нас · قيّمنا على Google</p><div class="stars">★★★★★</div><div class="qr">${reviewQr}</div><p>Kameranızı QR koda yöneltin</p></main><script>window.addEventListener('load',function(){window.print()})</script></body></html>`);
-    printWindow.document.close();
-    printWindow.focus();
+    document.body.classList.add('sp-print-review-card');
+    window.addEventListener(
+      'afterprint',
+      () => document.body.classList.remove('sp-print-review-card'),
+      { once: true }
+    );
+    window.print();
   };
 
   const mapsPreviewUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
   return (
     <form onSubmit={handleSave} class="flex flex-col gap-6">
+      <style>{`
+        #sp-review-print { display: none; }
+        @media print {
+          @page { size: A5; margin: 12mm; }
+          body.sp-print-review-card * { visibility: hidden !important; }
+          body.sp-print-review-card #sp-review-print,
+          body.sp-print-review-card #sp-review-print * { visibility: visible !important; }
+          body.sp-print-review-card #sp-review-print {
+            display: flex !important;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            min-height: 180mm;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 2px solid #38bdf8;
+            border-radius: 20px;
+            padding: 18mm;
+            background: #FFFFFF;
+            color: #10212c;
+            font-family: Arial, sans-serif;
+            text-align: center;
+          }
+          body.sp-print-review-card #sp-review-print h1 { margin: 0; font-size: 27px; }
+          body.sp-print-review-card #sp-review-print p { margin: 0; font-size: 16px; }
+          body.sp-print-review-card #sp-review-print svg { width: 75mm; height: 75mm; }
+        }
+      `}</style>
       {toast && (
         <div
           role="status"
@@ -739,13 +767,23 @@ export default function StorefrontPanel({
             <div class="flex items-center gap-4">
               {reviewQr ? (
                 <div
-                  class="rounded-xl bg-white p-2"
+                  class="rounded-xl bg-[#FFFFFF] p-4"
                   dangerouslySetInnerHTML={{ __html: reviewQr }}
                 />
               ) : (
-                <p class="max-w-sm text-xs text-slate-400">
-                  Google yorum bağlantısı girin. QR üreticisi kısa bağlantıları (en fazla 134 bayt) destekler.
+                <p class="max-w-sm rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
+                  Google yorum bağlantısını girin. Bağlantı boş veya desteklenenden uzunsa QR oluşturulmaz.
                 </p>
+              )}
+              {reviewQr && (
+                <div id="sp-review-print" class="hidden">
+                  <p class="font-bold text-[#087da8]">{shop.name}</p>
+                  <h1>Bizi Google’da Değerlendirin</h1>
+                  <p>Rate Us · Оцените нас · قيّمنا على Google</p>
+                  <p class="text-amber-600">★★★★★</p>
+                  <div class="bg-[#FFFFFF] p-4" dangerouslySetInnerHTML={{ __html: reviewQr }} />
+                  <p>Kameranızı QR koda yöneltin</p>
+                </div>
               )}
               <div class="text-start">
                 <p class="font-display text-sm font-bold text-[#F4F6FA]">Google Yorum QR Kartı</p>
