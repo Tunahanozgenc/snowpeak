@@ -4,6 +4,7 @@ import ReferralsPanel, { type ReferralSourceItem } from '../../islands/admin/Ref
 import { requireAdminSession } from '../../lib/auth.ts';
 import { getUserClient } from '../../lib/supabase.ts';
 import type { LeadRentalRecord, RefSourceRecord, RefVisitRecord } from '../../lib/types.ts';
+import { getAdminPath } from '../../lib/env.ts';
 
 const shop = Astro.locals.shop;
 if (!shop) {
@@ -15,7 +16,7 @@ const auth = await requireAdminSession(Astro.request, shop.id, {
 });
 if (!auth.session) {
   if (auth.status !== 403) {
-    return Astro.redirect('/admin', 302);
+    return Astro.redirect(getAdminPath(), 302);
   }
   Astro.response.status = 403;
 }

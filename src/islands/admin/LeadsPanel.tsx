@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatCurrencyTRY, formatDateTime, pickLocalized, sanitizeText } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import type {
   LeadRentalRecord,
   LeadSelectedItem,
@@ -278,7 +279,7 @@ export default function LeadsPanel({
         credentials: 'same-origin',
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -405,7 +406,7 @@ export default function LeadsPanel({
     try {
       const res = await fetch('/api/admin/leads', { credentials: 'same-origin' });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -443,7 +444,7 @@ export default function LeadsPanel({
       });
 
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return null;
       }
 

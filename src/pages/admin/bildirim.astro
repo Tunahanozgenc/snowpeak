@@ -2,6 +2,7 @@
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import PushPanel from '../../islands/admin/PushPanel.tsx';
 import { requireAdminSession } from '../../lib/auth.ts';
+import { getAdminPath } from '../../lib/env.ts';
 import { getServerEnv } from '../../lib/env.ts';
 import { isFeatureEnabled } from '../../lib/flags.ts';
 import { getServiceClient, hasServiceRoleKey } from '../../lib/supabase.ts';
@@ -16,7 +17,7 @@ const auth = await requireAdminSession(Astro.request, shop.id, {
   allowedRoles: ['owner', 'staff'],
 });
 if (!auth.session) {
-  return Astro.redirect('/admin', 302);
+  return Astro.redirect(getAdminPath(), 302);
 }
 
 for (const cookie of auth.session.setCookies) {

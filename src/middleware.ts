@@ -1,6 +1,10 @@
 import { defineMiddleware } from 'astro:middleware';
 import { parseCookies } from './lib/auth.ts';
 import { getAdminPath, isProductionRuntime, setCloudflareRuntimeEnv } from './lib/env.ts';
+import {
+  createAdminPathNotFoundResponse,
+  resolveAdminPathRequest,
+} from './lib/admin-path-routing.ts';
 import { resolveTenant } from './lib/tenant.ts';
 
 let cfEnvHydrated = false;
@@ -87,6 +91,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const url = new URL(context.request.url);
   const { pathname } = url;
   const adminPath = getAdminPath();
+  const adminPathResolution = resolveAdminPathRequest(
+    pathname,
+    adminPath,
+    context.locals.isInternalAdminRewrite === true
+  );
 
   if (isStaticAssetPath(pathname)) {
     return next();
@@ -94,6 +103,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const adminRoute =
     isAdminPath(pathname) || isAdminPagePath(pathname, adminPath);
+  if (adminPathResolution.action === 'not-found') {
+    return applyResponseHeaders(createAdminPathNotFoundResponse(), true, null);
+  }
 
   let refCookieHeader: string | null = null;
   const refQuery = url.searchParams.get('ref')?.trim();
@@ -158,17 +170,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return applyResponseHeaders(redirectResponse, false, refCookieHeader);
   }
 
-  if (!pathname.startsWith('/api/')) {
-    if (adminPath !== '/admin' && isAdminPagePath(pathname, adminPath)) {
-      const internalPath = `/admin${pathname.slice(adminPath.length)}`;
-      const rewritten = await context.rewrite(`${internalPath}${url.search}`);
-      return applyResponseHeaders(rewritten, true, refCookieHeader);
-    }
-
-    if (adminPath !== '/admin' && isAdminPagePath(pathname, '/admin')) {
-      const publicPath = `${adminPath}${pathname.slice('/admin'.length)}${url.search}`;
-      return applyResponseHeaders(context.redirect(publicPath, 302), true, refCookieHeader);
-    }
+  if (adminPathResolution.action === 'rewrite') {
+    context.locals.isInternalAdminRewrite = true;
+    const rewritten = await context.rewrite(`${adminPathResolution.pathname}${url.search}`);
+    return applyResponseHeaders(rewritten, true, refCookieHeader);
   }
 
   const response = await next();

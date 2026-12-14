@@ -2,6 +2,7 @@
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import StorefrontPanel from '../../islands/admin/StorefrontPanel.tsx';
 import { requireAdminSession } from '../../lib/auth.ts';
+import { getAdminPath } from '../../lib/env.ts';
 
 const shop = Astro.locals.shop;
 if (!shop) {
@@ -13,7 +14,7 @@ const auth = await requireAdminSession(Astro.request, shop.id, {
 });
 if (!auth.session) {
   if (auth.status !== 403) {
-    return Astro.redirect('/admin', 302);
+    return Astro.redirect(getAdminPath(), 302);
   }
   Astro.response.status = 403;
 }

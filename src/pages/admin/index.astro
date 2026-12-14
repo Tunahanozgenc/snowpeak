@@ -2,6 +2,7 @@
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import LoginForm from '../../islands/admin/LoginForm.tsx';
 import { appendCookiesToResponse, requireAdminSession } from '../../lib/auth.ts';
+import { getAdminPath } from '../../lib/env.ts';
 
 const shop = Astro.locals.shop;
 if (!shop) {
@@ -11,7 +12,7 @@ if (!shop) {
 const auth = await requireAdminSession(Astro.request, shop.id);
 if (auth.session) {
   return appendCookiesToResponse(
-    Astro.redirect('/admin/talepler', 302),
+    Astro.redirect(`${getAdminPath()}/talepler`, 302),
     auth.session.setCookies
   );
 }

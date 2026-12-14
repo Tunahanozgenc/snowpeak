@@ -3,6 +3,7 @@ import '../../styles/base.css';
 import { sanitizeText } from '../../lib/i18n.ts';
 import { ICON_PATHS } from '../../lib/icons.ts';
 import { buildThemeCssVars } from '../../lib/tenant.ts';
+import { getAdminPath } from '../../lib/env.ts';
 import type { ShopPublic, ShopRole } from '../../lib/types.ts';
 import BrandLogo from '../BrandLogo.astro';
 import SnowPhysicsLayer from '../../islands/SnowPhysicsLayer';
@@ -29,10 +30,11 @@ const {
 const themeVars = shop ? buildThemeCssVars(shop.theme_config) : '';
 const shopDisplayName = shop ? sanitizeText(shop.name) : 'SnowPeak';
 const logoutIcon = ICON_PATHS.logout;
+const adminPath = getAdminPath();
 ---
 
 <!doctype html>
-<html lang="tr" dir="ltr" class="dark">
+<html lang="tr" dir="ltr" class="dark" data-admin-path={adminPath}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -122,7 +124,7 @@ const logoutIcon = ICON_PATHS.logout;
           logoutBtn.setAttribute('disabled', 'true');
           fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' })
             .finally(function () {
-              window.location.href = '/admin';
+              window.location.href = document.documentElement.dataset.adminPath || '/shop-owner-access';
             });
         });
       }

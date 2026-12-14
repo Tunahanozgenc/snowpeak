@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { formatCurrencyTRY, formatDateTime } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import type { LeadRentalRecord, RentalAllocationRecord, ShopRole } from '../../lib/types.ts';
 import { normalizeWhatsAppPhone } from '../../lib/whatsapp.ts';
 import WalkInDrawer, { type ShelfVariantItem } from './WalkInDrawer.tsx';
@@ -93,7 +94,7 @@ export default function InventoryPanel({
     try {
       const res = await fetch('/api/admin/inventory', { credentials: 'same-origin' });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) return;

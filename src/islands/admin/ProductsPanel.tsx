@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { formatCurrencyTRY, pickLocalized } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import { resolveProductImages } from '../../lib/media.ts';
 import type {
   ProductCategory,
@@ -92,7 +93,7 @@ export default function ProductsPanel({
         body: JSON.stringify({ show_prices: !showPrices }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -128,7 +129,7 @@ export default function ProductsPanel({
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -180,7 +181,7 @@ export default function ProductsPanel({
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -236,7 +237,7 @@ export default function ProductsPanel({
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {

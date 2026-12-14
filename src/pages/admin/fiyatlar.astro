@@ -3,6 +3,7 @@ import AdminLayout from '../../components/admin/AdminLayout.astro';
 import PriceMatrixPanel from '../../islands/admin/PriceMatrixPanel.tsx';
 import { getShopPriceMatrix } from '../../lib/cms.ts';
 import { requireAdminSession } from '../../lib/auth.ts';
+import { getAdminPath } from '../../lib/env.ts';
 
 const shop = Astro.locals.shop;
 if (!shop) {
@@ -11,7 +12,7 @@ if (!shop) {
 
 const auth = await requireAdminSession(Astro.request, shop.id);
 if (!auth.session) {
-  return Astro.redirect('/admin', 302);
+  return Astro.redirect(getAdminPath(), 302);
 }
 
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');

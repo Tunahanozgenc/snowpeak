@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { formatDateTime, pickLocalized } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import type { CampaignRecord } from '../../lib/types.ts';
 import AdminIcon from './AdminIcon.tsx';
 
@@ -63,7 +64,7 @@ export default function CampaignPanel({ initialCampaigns }: CampaignPanelProps) 
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -103,7 +104,7 @@ export default function CampaignPanel({ initialCampaigns }: CampaignPanelProps) 
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -130,7 +131,7 @@ export default function CampaignPanel({ initialCampaigns }: CampaignPanelProps) 
         credentials: 'same-origin',
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {

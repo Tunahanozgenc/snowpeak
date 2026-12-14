@@ -2,6 +2,7 @@
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import InventoryPanel from '../../islands/admin/InventoryPanel.tsx';
 import { requireAdminSession } from '../../lib/auth.ts';
+import { getAdminPath } from '../../lib/env.ts';
 import { loadInventorySnapshot } from '../api/admin/inventory.ts';
 
 const shop = Astro.locals.shop;
@@ -13,7 +14,7 @@ const auth = await requireAdminSession(Astro.request, shop.id, {
   allowedRoles: ['owner', 'staff'],
 });
 if (!auth.session) {
-  return Astro.redirect('/admin', 302);
+  return Astro.redirect(getAdminPath(), 302);
 }
 
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');

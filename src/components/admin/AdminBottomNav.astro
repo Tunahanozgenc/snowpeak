@@ -1,5 +1,6 @@
 ---
 import { ICON_PATHS, type IconName } from '../../lib/icons.ts';
+import { getAdminPath } from '../../lib/env.ts';
 
 export type AdminTabKey =
   | 'leads'
@@ -26,22 +27,22 @@ interface NavItem {
   icon: IconName;
 }
 
-const NAV_ITEMS: readonly NavItem[] = [
-  { key: 'leads', href: '/admin/talepler', label: 'Talepler', icon: 'list' },
-  { key: 'inventory', href: '/admin/envanter', label: 'Envanter', icon: 'shield' },
-  { key: 'products', href: '/admin/urunler', label: 'Ürünler', icon: 'ski' },
-  { key: 'packages', href: '/admin/paketler', label: 'Paketler', icon: 'package' },
-  { key: 'prices', href: '/admin/fiyatlar', label: 'Fiyatlar', icon: 'tag' },
-  { key: 'campaigns', href: '/admin/kampanya', label: 'Kampanya', icon: 'megaphone' },
-  { key: 'coupons', href: '/admin/kuponlar', label: 'Kuponlar', icon: 'ticket' },
-  { key: 'push', href: '/admin/bildirim', label: 'Bildirim', icon: 'bell' },
-  { key: 'referrals', href: '/admin/referanslar', label: 'Referanslar', icon: 'globe' },
-  { key: 'instructors', href: '/admin/egitmenler', label: 'Eğitmenler', icon: 'shield' },
-  { key: 'analytics', href: '/admin/istatistikler', label: 'İstatistikler', icon: 'globe' },
-  { key: 'settings', href: '/admin/ayarlar', label: 'Ayarlar', icon: 'map-pin' },
-];
-
 const { activeTab } = Astro.props;
+const adminPath = getAdminPath();
+const NAV_ITEMS: readonly NavItem[] = [
+  { key: 'leads', href: `${adminPath}/talepler`, label: 'Talepler', icon: 'list' },
+  { key: 'inventory', href: `${adminPath}/envanter`, label: 'Envanter', icon: 'shield' },
+  { key: 'products', href: `${adminPath}/urunler`, label: 'Ürünler', icon: 'ski' },
+  { key: 'packages', href: `${adminPath}/paketler`, label: 'Paketler', icon: 'package' },
+  { key: 'prices', href: `${adminPath}/fiyatlar`, label: 'Fiyatlar', icon: 'tag' },
+  { key: 'campaigns', href: `${adminPath}/kampanya`, label: 'Kampanya', icon: 'megaphone' },
+  { key: 'coupons', href: `${adminPath}/kuponlar`, label: 'Kuponlar', icon: 'ticket' },
+  { key: 'push', href: `${adminPath}/bildirim`, label: 'Bildirim', icon: 'bell' },
+  { key: 'referrals', href: `${adminPath}/referanslar`, label: 'Referanslar', icon: 'globe' },
+  { key: 'instructors', href: `${adminPath}/egitmenler`, label: 'Eğitmenler', icon: 'shield' },
+  { key: 'analytics', href: `${adminPath}/istatistikler`, label: 'İstatistikler', icon: 'globe' },
+  { key: 'settings', href: `${adminPath}/ayarlar`, label: 'Ayarlar', icon: 'map-pin' },
+];
 ---
 
 <nav

@@ -2,6 +2,7 @@
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import CouponsPanel from '../../islands/admin/CouponsPanel.tsx';
 import { requireAdminSession } from '../../lib/auth.ts';
+import { getAdminPath } from '../../lib/env.ts';
 import { getUserClient } from '../../lib/supabase.ts';
 import type { CouponRecord } from '../../lib/types.ts';
 
@@ -14,7 +15,7 @@ const auth = await requireAdminSession(Astro.request, shop.id, {
   allowedRoles: ['owner', 'staff'],
 });
 if (!auth.session) {
-  return Astro.redirect('/admin', 302);
+  return Astro.redirect(getAdminPath(), 302);
 }
 
 for (const cookie of auth.session.setCookies) {

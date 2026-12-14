@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { formatCurrencyTRY, formatDateTime, sanitizeText } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import { buildQrCells, renderQrSvg } from '../../lib/qr.ts';
 import type { RefSourceKind, RefSourceRecord } from '../../lib/types.ts';
 import AdminIcon from './AdminIcon.tsx';
@@ -66,7 +67,7 @@ export default function ReferralsPanel({
     try {
       const res = await fetch('/api/admin/referrals', { credentials: 'same-origin' });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -113,7 +114,7 @@ export default function ReferralsPanel({
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (res.status === 409) {
@@ -147,7 +148,7 @@ export default function ReferralsPanel({
         credentials: 'same-origin',
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {

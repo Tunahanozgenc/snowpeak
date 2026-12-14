@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import type { PushDeviceType } from '../../lib/types.ts';
 import AdminIcon from './AdminIcon.tsx';
 
@@ -57,7 +58,7 @@ export default function PushPanel({
     try {
       const res = await fetch('/api/admin/push', { credentials: 'same-origin' });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {
@@ -92,7 +93,7 @@ export default function PushPanel({
         body: JSON.stringify({}),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {

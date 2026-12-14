@@ -4,6 +4,7 @@ import { EDITORIAL_IMAGES } from '../../lib/media.ts';
 import { PALANDOKEN_PISTES, PISTE_STATUS_LABELS } from '../../lib/pistes.ts';
 import { renderQrSvg } from '../../lib/qr.ts';
 import { sanitizeText } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 
 function escapeHtml(value: string): string {
   return value
@@ -250,7 +251,7 @@ export default function StorefrontPanel({
         }),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) {

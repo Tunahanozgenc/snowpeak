@@ -2,13 +2,13 @@
 import AdminLayout from '../../components/admin/AdminLayout.astro';
 import AnalyticsPanel from '../../islands/admin/AnalyticsPanel';
 import { requireAdminSession } from '../../lib/auth';
-import { isDemoMode } from '../../lib/env';
+import { getAdminPath, isDemoMode } from '../../lib/env';
 
 const shop = Astro.locals.shop;
 if (!shop) return new Response('Not Found', { status: 404 });
 
 const auth = await requireAdminSession(Astro.request, shop.id, { allowedRoles: ['owner'] });
-if (!auth.session) return Astro.redirect('/admin', 302);
+if (!auth.session) return Astro.redirect(getAdminPath(), 302);
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 for (const cookie of auth.session.setCookies) {
   Astro.response.headers.append('Set-Cookie', cookie);

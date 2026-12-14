@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { formatDateTime } from '../../lib/i18n.ts';
+import { redirectToAdminLogin } from '../../lib/admin-path-client.ts';
 import type { CouponRecord, CouponStatus } from '../../lib/types.ts';
 import AdminIcon from './AdminIcon.tsx';
 
@@ -53,7 +54,7 @@ export default function CouponsPanel({ initialCoupons }: CouponsPanelProps) {
     try {
       const res = await fetch('/api/admin/coupons', { credentials: 'same-origin' });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       if (!res.ok) return;
@@ -78,7 +79,7 @@ export default function CouponsPanel({ initialCoupons }: CouponsPanelProps) {
         body: JSON.stringify(payload),
       });
       if (res.status === 401) {
-        window.location.href = '/admin';
+        redirectToAdminLogin();
         return;
       }
       const data = (await res.json().catch(() => ({}))) as {

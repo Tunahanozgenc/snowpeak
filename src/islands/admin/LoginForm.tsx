@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import AdminIcon from './AdminIcon.tsx';
+import { getAdminPathFromDocument } from '../../lib/admin-path-client';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');
@@ -37,7 +38,7 @@ export default function LoginForm() {
       }
 
       if (body && typeof window !== 'undefined') {
-        window.location.href = '/admin/talepler';
+        window.location.href = `${getAdminPathFromDocument()}/talepler`;
       }
     } catch {
       setError('Bağlantı hatası oluştu. Lütfen tekrar deneyin.');
