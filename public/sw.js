@@ -1,7 +1,7 @@
 /* SnowPeak Palandöken — Offline Mountain Pass & Admin Tickle Push Service Worker */
 
 const PASS_CACHE = 'sp-mountain-pass-v1';
-const STATIC_CACHE = 'sp-static-v1';
+const STATIC_CACHE = 'sp-static-v2';
 const PRECACHE_URLS = ['/tr/go', '/en/go', '/ru/go', '/ar/go'];
 const PASS_ROUTE_RE = /^\/(tr|en|ru|ar)\/(?:talep\/[^/]+|go)\/?$/;
 const STATIC_PATH_RE = /^\/(?:_astro|fonts|icons|images)\//;
@@ -100,7 +100,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+  if (url.pathname.startsWith('/api') || url.pathname.startsWith('/admin')) return;
 
   const passMatch = PASS_ROUTE_RE.exec(url.pathname);
   if (passMatch) {
@@ -131,6 +131,9 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Keep page navigations, including custom ADMIN_PATH routes, network-only.
+  if (req.mode === 'navigate') return;
 
   if (STATIC_PATH_RE.test(url.pathname)) {
     event.respondWith(
@@ -179,8 +182,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: '/icons/icon-192.svg',
-      badge: '/icons/icon-192.svg',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
       tag: 'snowpeak-admin-tickle',
       renotify: true,
       data: { url },
