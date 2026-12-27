@@ -221,7 +221,7 @@ export const PALANDOKEN_PISTE_MATCHES: readonly PisteGearMatch[] = [
     secondarySlug: 'cocuk-set',
     skill: 'beginner',
     flexRange: 'Flex 60–80',
-    badgeColor: '#38BDF8',
+    badgeColor: '#F05A1A',
     pisteNames: {
       tr: 'Kızılgeçit / Eğerli',
       en: 'Kızılgeçit / Eğerli',

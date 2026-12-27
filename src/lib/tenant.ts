@@ -12,10 +12,10 @@ const DEFAULT_FEATURES: ShopFeatures = {
 };
 
 const DEFAULT_THEME: ShopThemeConfig = {
-  bg: '#0F1419',
+  bg: '#0A0C0F',
   surface: '#1A222B',
-  accent: '#7DD3FC',
-  cta: '#F97316',
+  accent: '#FFB591',
+  cta: '#F05A1A',
   text: '#E6EDF3',
   muted: '#8B98A5',
 };

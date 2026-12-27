@@ -202,12 +202,12 @@ export default function AlpineSizingCalculator({
   };
 
   return (
-    <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-8 flex flex-col gap-6">
+    <div class="rounded-3xl border border-white/[0.08] bg-[#12161C] p-6 sm:p-8 flex flex-col gap-6">
       <div class="flex flex-col gap-2">
-        <span class="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#38BDF8]">
+        <span class="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#F05A1A]">
           {c.badge}
         </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6FA]">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F4F6F8]">
           {c.title}
         </h2>
       </div>
@@ -215,7 +215,7 @@ export default function AlpineSizingCalculator({
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 flex flex-col gap-5">
           <div class="flex flex-col gap-2">
-            <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
+            <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-[#939CA8]">
               {c.discipline}
             </span>
             <div class="grid grid-cols-3 gap-2">
@@ -235,8 +235,8 @@ export default function AlpineSizingCalculator({
                   }}
                   class={`min-h-11 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                     discipline === key
-                      ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                      : 'border-white/[0.08] bg-[#06080D] text-slate-400 hover:text-[#F4F6FA]'
+                      ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                      : 'border-white/[0.08] bg-[#0A0C0F] text-[#939CA8] hover:text-[#F4F6F8]'
                   }`}
                 >
                   {label}
@@ -246,7 +246,7 @@ export default function AlpineSizingCalculator({
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+            <label class="flex flex-col gap-1.5 text-xs text-[#939CA8]">
               <span>{c.height}</span>
               <input
                 type="number"
@@ -254,10 +254,10 @@ export default function AlpineSizingCalculator({
                 max={210}
                 value={heightCm}
                 onInput={(e) => setHeightCm(Number((e.currentTarget as HTMLInputElement).value))}
-                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
+                class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6F8] focus:border-[#F05A1A] focus:outline-none"
               />
             </label>
-            <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+            <label class="flex flex-col gap-1.5 text-xs text-[#939CA8]">
               <span>{c.weight}</span>
               <input
                 type="number"
@@ -265,15 +265,15 @@ export default function AlpineSizingCalculator({
                 max={130}
                 value={weightKg}
                 onInput={(e) => setWeightKg(Number((e.currentTarget as HTMLInputElement).value))}
-                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
+                class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6F8] focus:border-[#F05A1A] focus:outline-none"
               />
             </label>
-            <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+            <label class="flex flex-col gap-1.5 text-xs text-[#939CA8]">
               <span>{c.boot}</span>
               <select
                 value={bootEu}
                 onChange={(e) => setBootEu(Number((e.currentTarget as HTMLSelectElement).value))}
-                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-2.5 font-mono text-xs font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
+                class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-2.5 font-mono text-xs font-bold tabular-nums text-[#F4F6F8] focus:border-[#F05A1A] focus:outline-none"
               >
                 {Array.from({ length: 23 }, (_, i) => 26 + i).map((eu) => {
                   const mp = Math.round((16.5 + (eu - 26) * 0.65) * 2) / 2;
@@ -285,7 +285,7 @@ export default function AlpineSizingCalculator({
                 })}
               </select>
             </label>
-            <label class="flex flex-col gap-1.5 text-xs text-slate-400">
+            <label class="flex flex-col gap-1.5 text-xs text-[#939CA8]">
               <span>{c.group}</span>
               <input
                 type="number"
@@ -293,7 +293,7 @@ export default function AlpineSizingCalculator({
                 max={6}
                 value={groupCount}
                 onInput={(e) => setGroupCount(Number((e.currentTarget as HTMLInputElement).value))}
-                class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6FA] focus:border-[#38BDF8] focus:outline-none"
+                class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 font-mono text-sm font-bold tabular-nums text-[#F4F6F8] focus:border-[#F05A1A] focus:outline-none"
               />
             </label>
           </div>
@@ -301,10 +301,10 @@ export default function AlpineSizingCalculator({
           {/* Helmet circumference selector with inline measurement tooltip */}
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
+              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-[#939CA8]">
                 {c.helmet}
               </span>
-              <span class="text-[11px] text-slate-400" title={c.helmetTip}>
+              <span class="text-[11px] text-[#939CA8]" title={c.helmetTip}>
                 ⓘ {c.helmetTip}
               </span>
             </div>
@@ -319,8 +319,8 @@ export default function AlpineSizingCalculator({
                   }}
                   class={`min-h-10 rounded-xl border px-2 text-[11px] font-bold tabular-nums cursor-pointer ${
                     helmetCode === h.code
-                      ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                      : 'border-white/[0.08] bg-[#06080D] text-slate-400 hover:text-[#F4F6FA]'
+                      ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                      : 'border-white/[0.08] bg-[#0A0C0F] text-[#939CA8] hover:text-[#F4F6F8]'
                   }`}
                 >
                   {h.label}
@@ -331,7 +331,7 @@ export default function AlpineSizingCalculator({
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="flex flex-col gap-2">
-              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
+              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-[#939CA8]">
                 {c.skill}
               </span>
               <div class="grid grid-cols-3 gap-1.5">
@@ -351,8 +351,8 @@ export default function AlpineSizingCalculator({
                     }}
                     class={`min-h-10 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
                       skill === key
-                        ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                        : 'border-white/[0.08] bg-[#06080D] text-slate-400 hover:text-[#F4F6FA]'
+                        ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                        : 'border-white/[0.08] bg-[#0A0C0F] text-[#939CA8] hover:text-[#F4F6F8]'
                     }`}
                   >
                     {label}
@@ -362,7 +362,7 @@ export default function AlpineSizingCalculator({
             </div>
 
             <div class="flex flex-col gap-2">
-              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400">
+              <span class="font-mono text-[11px] tracking-[0.16em] uppercase text-[#939CA8]">
                 {c.days}
               </span>
               <div class="grid grid-cols-5 gap-1.5">
@@ -376,8 +376,8 @@ export default function AlpineSizingCalculator({
                     }}
                     class={`min-h-10 rounded-xl border font-mono text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                       days === d
-                        ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                        : 'border-white/[0.08] bg-[#06080D] text-slate-400 hover:text-[#F4F6FA]'
+                        ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                        : 'border-white/[0.08] bg-[#0A0C0F] text-[#939CA8] hover:text-[#F4F6F8]'
                     }`}
                   >
                     {d}
@@ -389,25 +389,25 @@ export default function AlpineSizingCalculator({
         </div>
 
         {/* Live Recommended Gear Telemetry Box */}
-        <div class="lg:col-span-5 rounded-2xl border border-[#38BDF8]/30 bg-[#06080D] p-5 sm:p-6 flex flex-col gap-4">
+        <div class="lg:col-span-5 rounded-2xl border border-[#F05A1A]/40 bg-[#0A0C0F] p-5 sm:p-6 flex flex-col gap-4">
           <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-xl border border-white/[0.08] bg-[#0D111A] p-3.5">
-              <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <div class="rounded-xl border border-white/[0.08] bg-[#12161C] p-3.5">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
                 {discipline === 'snowboard' ? c.recBoard : c.recSki}
               </div>
-              <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#38BDF8]">
+              <div class="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#F05A1A]">
                 {discipline === 'snowboard' ? result.boardLengthCm : result.skiLengthCm}
                 {discipline === 'snowboard' && result.wideBoardAlert ? 'W' : ''} cm
               </div>
             </div>
-            <div class="rounded-xl border border-white/[0.08] bg-[#0D111A] p-3.5">
-              <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <div class="rounded-xl border border-white/[0.08] bg-[#12161C] p-3.5">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
                 {c.recFlex}
               </div>
-              <div class="mt-1 font-display text-sm sm:text-base font-bold tabular-nums text-[#F4F6FA]">
+              <div class="mt-1 font-display text-sm sm:text-base font-bold tabular-nums text-[#F4F6F8]">
                 {getLocalizedBootFlex(skill, discipline, result.wideBoardAlert, lang)}
               </div>
-              <div class="font-mono text-[10px] text-slate-400">
+              <div class="font-mono text-[10px] text-[#939CA8]">
                 {bootEu} EU / {result.mondoPoint} MP
               </div>
             </div>
@@ -420,13 +420,13 @@ export default function AlpineSizingCalculator({
           )}
 
           <div class="space-y-2 border-t border-white/[0.08] pt-4">
-            <div class="font-mono text-[10px] tracking-[0.18em] uppercase text-slate-400">
+            <div class="font-mono text-[10px] tracking-[0.18em] uppercase text-[#939CA8]">
               {c.checklistTitle}
             </div>
-            <ul class="space-y-1.5 text-xs text-slate-300">
+            <ul class="space-y-1.5 text-xs text-[#C4CCD6]">
               {c.checklist.map((item) => (
                 <li key={item} class="flex items-start gap-2">
-                  <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#38BDF8] shrink-0" />
+                  <span class="mt-1 h-1.5 w-1.5 rounded-full bg-[#F05A1A] shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -448,7 +448,7 @@ export default function AlpineSizingCalculator({
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex flex-1 items-center justify-center min-h-12 rounded-full border border-white/15 bg-[#0D111A] px-5 text-xs font-bold tracking-wider uppercase text-[#F4F6FA] hover:border-[#38BDF8]/60 sp-transition"
+                class="inline-flex flex-1 items-center justify-center min-h-12 rounded-full border border-white/15 bg-[#12161C] px-5 text-xs font-bold tracking-wider uppercase text-[#F4F6F8] hover:border-[#F05A1A]/65 sp-transition"
               >
                 {c.ctaWa}
               </a>

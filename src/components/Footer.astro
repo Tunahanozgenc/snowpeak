@@ -22,35 +22,33 @@ const yandexMapLabel = lang === 'ru' ? 'Яндекс Карты' : lang === 'ar'
 const year = new Date().getFullYear();
 ---
 
-<footer data-sp-sticky-hide class="mt-auto w-full border-t border-white/[0.08] bg-[#06080D] px-4 py-10">
+<footer data-sp-sticky-hide class="mt-auto w-full border-t border-[#262E38] bg-[#07090C] px-4 py-10">
   <div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div class="flex flex-col gap-2">
-        <div class="flex items-center gap-2.5 text-[#F8FAFC]">
-          <BrandLogo size={20} className="text-[#F4F6FA]" />
-          <span class="font-display text-lg font-extrabold tracking-tight">{shopName}</span>
-          <span class="hidden sm:inline-flex items-center rounded-full border border-[#38BDF8]/25 bg-[#0F172A]/80 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-[#38BDF8]">
+        <div class="flex flex-wrap items-center gap-2.5 text-[#F4F6F8]">
+          <BrandLogo size={18} className="text-[#F4F6F8]" />
+          <span class="font-display text-base font-extrabold tracking-tight">{shopName}</span>
+          <span class="hidden sm:inline-flex items-center rounded-[4px] border border-[#262E38] bg-[#12161C] px-2 py-0.5 font-mono text-[11px] text-[#939CA8]">
             {formatAltitudeMeters(3176, lang)} · 39.85°N 41.28°E
           </span>
         </div>
-        <p class="text-sm text-slate-400">{dict.brandTagline}</p>
+        <p class="text-sm text-[#939CA8]">{dict.brandTagline}</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
         {waHref ? (
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            data-sp-frost-btn
-            class="sp-frost-btn inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sp-transition"
+            class="inline-flex items-center gap-2 min-h-11 rounded-md border border-[#F05A1A] bg-[#F05A1A] px-4 text-sm font-bold text-[#0A0C0F] hover:bg-[#FF6B2B] sp-transition"
           >
-            <Icon name="message" size={18} class="text-[var(--color-accent)]" />
+            <Icon name="message" size={16} />
             <span>{lang === 'tr' ? 'WhatsApp’tan Sipariş' : lang === 'ru' ? 'Заказ в WhatsApp' : lang === 'ar' ? 'اطلب عبر واتساب' : 'Order on WhatsApp'}</span>
-            <Icon name="external-link" size={14} class="text-[var(--color-muted)]" />
           </a>
         ) : (
-          <span class="inline-flex items-center gap-2 min-h-11 rounded-xl border border-[var(--color-border)]/50 bg-[var(--color-surface)]/70 px-4 text-xs text-[var(--color-muted)]">
+          <span class="inline-flex items-center gap-2 min-h-11 rounded-md border border-[#262E38] bg-[#12161C] px-4 text-xs text-[#939CA8]">
             <Icon name="message" size={16} />
             <span>{dict.whatsappSoon}</span>
           </span>
@@ -60,10 +58,9 @@ const year = new Date().getFullYear();
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          data-sp-frost-btn
-          class="sp-frost-btn inline-flex items-center gap-1.5 min-h-11 rounded-xl bg-[#0A101F] px-3.5 text-xs font-semibold text-slate-200 border border-white/10 hover:border-[#38BDF8]/50 sp-transition"
+          class="inline-flex items-center gap-1.5 min-h-11 rounded-md bg-[#12161C] px-3.5 text-xs font-semibold text-[#F4F6F8] border border-[#262E38] hover:border-white/30 sp-transition"
         >
-          <Icon name="map-pin" size={15} class="text-[#38BDF8]" />
+          <Icon name="map-pin" size={14} class="text-[#F05A1A]" />
           <span>{googleMapLabel}</span>
         </a>
 
@@ -71,27 +68,26 @@ const year = new Date().getFullYear();
           href={yandexMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          data-sp-frost-btn
-          class="sp-frost-btn inline-flex items-center gap-1.5 min-h-11 rounded-xl bg-[#0A101F] px-3.5 text-xs font-semibold text-slate-200 border border-amber-400/25 hover:border-amber-300/60 sp-transition"
+          class="inline-flex items-center gap-1.5 min-h-11 rounded-md bg-[#12161C] px-3.5 text-xs font-semibold text-[#F4F6F8] border border-[#262E38] hover:border-white/30 sp-transition"
         >
-          <Icon name="map-pin" size={15} class="text-amber-300" />
+          <Icon name="map-pin" size={14} class="text-[#C4CCD6]" />
           <span>{yandexMapLabel}</span>
         </a>
 
-        <div class="inline-flex items-center gap-2 min-h-11 rounded-xl bg-[#0A101F] px-3.5 text-sm font-mono tabular-nums text-slate-300 border border-white/10">
-          <Icon name="clock" size={16} class="text-[#38BDF8]" />
+        <div class="inline-flex items-center gap-2 min-h-11 rounded-md bg-[#12161C] px-3.5 text-xs font-mono tabular-nums text-[#C4CCD6] border border-[#262E38]">
+          <Icon name="clock" size={14} class="text-[#939CA8]" />
           <span>08:30 – 20:00</span>
         </div>
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#262E38] pt-4 text-xs text-[#939CA8]">
       <div class="flex flex-wrap items-center gap-4">
         <p>© {year} {shopName}</p>
-        <a href={`/${lang}/egitmenler`} class="hover:text-[#38BDF8] sp-transition">
+        <a href={`/${lang}/egitmenler`} class="hover:text-[#F4F6F8] sp-transition">
           {dict.navInstructors}
         </a>
-        <a href={`/${lang}/gizlilik`} class="hover:text-[#38BDF8] sp-transition">
+        <a href={`/${lang}/gizlilik`} class="hover:text-[#F4F6F8] sp-transition">
           {dict.navPrivacy}
         </a>
       </div>

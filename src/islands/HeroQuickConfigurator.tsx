@@ -376,21 +376,21 @@ export default function HeroQuickConfigurator({
         </div>
       )}
 
-      <section class="rounded-2xl border border-[#38BDF8]/25 bg-[#06080D]/75 p-4 flex flex-col gap-3">
-        <h3 class="font-display text-sm font-bold text-[#F4F6FA]">{setupTitle}</h3>
+      <section class="rounded-2xl border border-[#F05A1A]/35 bg-[#0A0C0F]/75 p-4 flex flex-col gap-3">
+        <h3 class="font-display text-sm font-bold text-[#F4F6F8]">{setupTitle}</h3>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <p class="rounded-xl bg-white/[0.04] p-3 text-slate-300">
+          <p class="rounded-xl bg-white/[0.04] p-3 text-[#C4CCD6]">
             {isSnowboard ? 'Snowboard' : lang === 'tr' ? 'Kayak' : lang === 'ru' ? 'Лыжи' : lang === 'ar' ? 'تزلج' : 'Ski'}:
-            <strong class="ms-1 text-[#38BDF8]">{equipmentLength} cm</strong>
+            <strong class="ms-1 text-[#F05A1A]">{equipmentLength} cm</strong>
           </p>
-          <p class="rounded-xl bg-white/[0.04] p-3 text-slate-300">
-            EU <strong class="ms-1 text-[#38BDF8]">{bootEu}</strong> · {lang === 'tr' ? 'Kask' : lang === 'ru' ? 'Шлем' : lang === 'ar' ? 'خوذة' : 'Helmet'}:
-            <strong class="ms-1 text-[#38BDF8]">{recommendedSetup.recommendedHelmetLabel.split(/[ (]/)[0]}</strong>
+          <p class="rounded-xl bg-white/[0.04] p-3 text-[#C4CCD6]">
+            EU <strong class="ms-1 text-[#F05A1A]">{bootEu}</strong> · {lang === 'tr' ? 'Kask' : lang === 'ru' ? 'Шлем' : lang === 'ar' ? 'خوذة' : 'Helmet'}:
+            <strong class="ms-1 text-[#F05A1A]">{recommendedSetup.recommendedHelmetLabel.split(/[ (]/)[0]}</strong>
           </p>
           {!isSnowboard && (
-            <p class="col-span-2 rounded-xl bg-white/[0.04] p-3 text-slate-300">
+            <p class="col-span-2 rounded-xl bg-white/[0.04] p-3 text-[#C4CCD6]">
               {lang === 'tr' ? 'Tahmini DIN' : lang === 'ru' ? 'Предварительный DIN' : lang === 'ar' ? 'DIN تقديري' : 'Estimated DIN'}
-              <strong class="ms-1 text-[#38BDF8]">{dinLow}–{dinHigh}</strong>
+              <strong class="ms-1 text-[#F05A1A]">{dinLow}–{dinHigh}</strong>
               <span class="mt-1 block text-[10px] leading-relaxed text-amber-200">{dinNote}</span>
             </p>
           )}
@@ -403,12 +403,12 @@ export default function HeroQuickConfigurator({
         <div class="flex items-center gap-3 rounded-xl bg-white/[0.04] p-3">
           <svg viewBox="0 0 160 76" role="img" aria-label={`${equipmentLength} cm / ${heightCm} cm`} class="h-16 w-36 shrink-0">
             <line x1="30" y1="66" x2="30" y2="10" stroke="white" stroke-width="5" stroke-linecap="round" />
-            <circle cx="30" cy="7" r="5" fill="#38BDF8" />
-            <line x1="96" y1="66" x2="96" y2={66 - comparisonLength * 0.56} stroke="#38BDF8" stroke-width="7" stroke-linecap="round" />
+            <circle cx="30" cy="7" r="5" fill="#F05A1A" />
+            <line x1="96" y1="66" x2="96" y2={66 - comparisonLength * 0.56} stroke="#F05A1A" stroke-width="7" stroke-linecap="round" />
             <text x="30" y="75" fill="#94A3B8" font-size="8" text-anchor="middle">{heightCm} cm</text>
-            <text x="96" y="75" fill="#38BDF8" font-size="8" text-anchor="middle">{equipmentLength} cm</text>
+            <text x="96" y="75" fill="#F05A1A" font-size="8" text-anchor="middle">{equipmentLength} cm</text>
           </svg>
-          <p class="text-[11px] leading-relaxed text-slate-300">
+          <p class="text-[11px] leading-relaxed text-[#C4CCD6]">
             {lang === 'tr' ? 'Ekipman boyu vücut boyuna göre yaklaşık ölçekte gösterilir.' : lang === 'ru' ? 'Длина снаряжения показана примерно относительно роста.' : lang === 'ar' ? 'طول المعدات معروض تقريبياً مقارنة بالطول.' : 'Equipment length shown approximately relative to your height.'}
           </p>
         </div>

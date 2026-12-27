@@ -27,8 +27,8 @@ export function createAdminManifest(adminPath: string): WebManifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    theme_color: '#06080D',
-    background_color: '#06080D',
+    theme_color: '#0A0C0F',
+    background_color: '#0A0C0F',
     lang: 'tr',
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

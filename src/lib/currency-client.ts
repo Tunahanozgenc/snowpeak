@@ -13,6 +13,25 @@ import type { Lang } from './types';
 
 const STORAGE_KEY = 'snowpeak_currency_v1';
 const EVENT_NAME = 'snowpeak:currency-change';
+let inflightRatesPromise: Promise<CurrencyRates> | null = null;
+let cachedRates: CurrencyRates | null = null;
+
+function loadCurrencyRates(): Promise<CurrencyRates> {
+  if (cachedRates) return Promise.resolve(cachedRates);
+  if (inflightRatesPromise) return inflightRatesPromise;
+  inflightRatesPromise = fetch('/api/rates', { credentials: 'same-origin' })
+    .then(async (response) => {
+      if (!response.ok) throw new Error('rates_unavailable');
+      const data = (await response.json()) as { rates?: unknown };
+      const clean = sanitizeCurrencyRates(data.rates);
+      cachedRates = clean;
+      return clean;
+    })
+    .finally(() => {
+      inflightRatesPromise = null;
+    });
+  return inflightRatesPromise;
+}
 
 interface CurrencyEventDetail {
   currency: CurrencyCode;
@@ -87,12 +106,7 @@ export function useCurrency(lang: Lang) {
     setCurrency(savedCurrency);
 
     let active = true;
-    fetch('/api/rates', { credentials: 'same-origin' })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('rates_unavailable');
-        const data = (await response.json()) as { rates?: unknown };
-        return sanitizeCurrencyRates(data.rates);
-      })
+    loadCurrencyRates()
       .then((freshRates) => {
         if (!active) return;
         setRates(freshRates);

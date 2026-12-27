@@ -46,7 +46,7 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
   campaigns={campaigns}
 >
   <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12 flex flex-col gap-8">
-    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0C0F] flex flex-col justify-end p-6 sm:p-10">
       <img
         src={EDITORIAL_IMAGES.heroRidge}
         alt=""
@@ -57,17 +57,17 @@ const turnstileSiteKey = getPublicEnv('PUBLIC_TURNSTILE_SITE_KEY') ?? '';
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C0F] via-[#0A0C0F]/65 to-[#0A0C0F]/30"
       />
       <div class="relative z-10 flex flex-col gap-2.5 text-center sm:text-start max-w-2xl">
-        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#0A0C0F]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6F8] backdrop-blur-md">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#F05A1A]" />
           <span>{formatAltitudeMeters(3176, lang)} · {lang === 'tr' ? 'DİJİTAL KAYAK KARTI' : lang === 'ru' ? 'ЦИФРОВАЯ КАРТА ЛЫЖНИКА' : lang === 'ar' ? 'بطاقة تزلج رقمية' : 'DIGITAL ALPINE SKI PASS'}</span>
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA]">
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6F8]">
           {dict.couponPageTitle}
         </h1>
-        <p class="text-sm sm:text-base text-slate-300">{dict.couponPageSubtitle}</p>
+        <p class="text-sm sm:text-base text-[#C4CCD6]">{dict.couponPageSubtitle}</p>
       </div>
     </section>
 

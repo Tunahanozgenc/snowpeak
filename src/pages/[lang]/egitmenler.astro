@@ -118,29 +118,28 @@ const copy = {
 >
   <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12 flex flex-col gap-8">
     <header class="flex flex-col gap-3 border-b border-white/[0.08] pb-6">
-      <span class="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+      <span class="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-[#F05A1A]">
         {copy.kicker}
       </span>
-      <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA] inline-block w-fit">
+      <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6F8] inline-block w-fit">
         {copy.title}
       </h1>
-      <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+      <p class="text-sm sm:text-base text-[#C4CCD6] max-w-2xl leading-relaxed">
         {copy.sub}
       </p>
     </header>
 
     {instructors.length === 0 ? (
       <section
-        data-sp-snow-roof="inset"
-        class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#0D111A] p-8 sm:p-10 text-center flex flex-col items-center gap-4"
+        class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#12161C] p-8 sm:p-10 text-center flex flex-col items-center gap-4"
       >
-        <div class="h-12 w-12 rounded-2xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 flex items-center justify-center text-[#38BDF8]">
+        <div class="h-12 w-12 rounded-2xl border border-[#F05A1A]/40 bg-[#F05A1A]/10 flex items-center justify-center text-[#F05A1A]">
           <Icon name="shield" size={22} />
         </div>
-        <h2 class="font-display text-xl sm:text-2xl font-bold text-[#F4F6FA]">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-[#F4F6F8]">
           {copy.emptyTitle}
         </h2>
-        <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+        <p class="text-sm text-[#939CA8] max-w-md leading-relaxed">
           {copy.emptySub}
         </p>
         {shopWaLessonHref && (
@@ -176,37 +175,36 @@ const copy = {
 
           return (
             <article
-              data-sp-snow-roof="card"
-              class="sp-showroom-card rounded-3xl border border-white/[0.08] bg-[#0D111A] overflow-hidden flex flex-col justify-between"
+              class="sp-showroom-card rounded-3xl border border-white/[0.08] bg-[#12161C] overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div class="relative aspect-[4/3] w-full bg-[#06080D] overflow-hidden">
+                <div class="relative aspect-[4/3] w-full bg-[#0A0C0F] overflow-hidden">
                   <img
                     src={photoSrc}
                     alt={inst.full_name}
                     class="h-full w-full object-cover"
                     loading="lazy"
                   />
-                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D111A] via-transparent to-transparent" />
-                  <span class="absolute top-3 start-3 max-w-[calc(100%-1.5rem)] whitespace-normal break-words leading-snug rounded-full border border-[#38BDF8]/35 bg-[#06080D]/85 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] backdrop-blur-md">
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12161C] via-transparent to-transparent" />
+                  <span class="absolute top-3 start-3 max-w-[calc(100%-1.5rem)] whitespace-normal break-words leading-snug rounded-full border border-[#F05A1A]/40 bg-[#0A0C0F]/85 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F05A1A] backdrop-blur-md">
                     {discLabel}
                   </span>
                 </div>
 
                 <div class="p-6 flex flex-col gap-3">
                   <div class="flex flex-wrap items-baseline justify-between gap-2 min-w-0">
-                    <h2 class="font-display text-xl font-extrabold text-[#F4F6FA] min-w-0 break-words leading-tight">
+                    <h2 class="font-display text-xl font-extrabold text-[#F4F6F8] min-w-0 break-words leading-tight">
                       {inst.full_name}
                     </h2>
                     {inst.experience_years > 0 && (
-                      <span class="font-mono text-xs text-slate-400 shrink-0 tabular-nums">
+                      <span class="font-mono text-xs text-[#939CA8] shrink-0 tabular-nums">
                         {formatNumber(inst.experience_years, lang)} {copy.exp}
                       </span>
                     )}
                   </div>
 
                   {inst.certification && (
-                    <p class="font-mono text-[11px] font-semibold text-[#38BDF8] min-w-0 break-words leading-snug">
+                    <p class="font-mono text-[11px] font-semibold text-[#F05A1A] min-w-0 break-words leading-snug">
                       {localizeCertification(inst.certification, lang)}
                     </p>
                   )}
@@ -214,7 +212,7 @@ const copy = {
                   {inst.languages.length > 0 && (
                     <div class="flex flex-wrap gap-1.5">
                       {inst.languages.map((l) => (
-                        <span class="rounded-md border border-white/10 bg-[#06080D] px-2 py-0.5 font-mono text-[10px] uppercase text-slate-300">
+                        <span class="rounded-md border border-white/10 bg-[#0A0C0F] px-2 py-0.5 font-mono text-[10px] uppercase text-[#C4CCD6]">
                           {l}
                         </span>
                       ))}
@@ -222,7 +220,7 @@ const copy = {
                   )}
 
                   {bio && (
-                    <p class="text-sm text-slate-300 leading-relaxed">
+                    <p class="text-sm text-[#C4CCD6] leading-relaxed">
                       {bio}
                     </p>
                   )}
@@ -231,13 +229,13 @@ const copy = {
 
               <div class="px-6 pb-6 pt-4 border-t border-white/[0.08] flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                  <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#939CA8]">
                     {copy.contactHeading}
                   </span>
                   {shop.features.show_prices && inst.hourly_rate_try !== null && (
-                    <span class="font-display text-base font-extrabold text-[#F4F6FA] tabular-nums">
+                    <span class="font-display text-base font-extrabold text-[#F4F6F8] tabular-nums">
                       {formatCurrencyTRY(Number(inst.hourly_rate_try), lang)}
-                      <span class="ms-1 text-[11px] font-normal text-slate-400">/ {copy.hourly}</span>
+                      <span class="ms-1 text-[11px] font-normal text-[#939CA8]">/ {copy.hourly}</span>
                     </span>
                   )}
                 </div>
@@ -248,10 +246,9 @@ const copy = {
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-sp-snow-roof="button"
-                      class="sp-snow-btn w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-bold text-[#F4F6FA]"
+                      class="sp-snow-btn w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#F05A1A]/60 bg-gradient-to-b from-[#181D25] to-[#0A0C0F] px-4 text-xs font-bold text-[#F4F6F8]"
                     >
-                      <Icon name="message" size={14} class="text-[#38BDF8]" />
+                      <Icon name="message" size={14} class="text-[#F05A1A]" />
                       <span>{copy.waBook}</span>
                     </a>
                   )}
@@ -261,20 +258,18 @@ const copy = {
                         href={waComboHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        data-sp-snow-roof="button"
-                        class="sp-snow-btn flex-1 inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-3 text-xs font-semibold text-slate-200 hover:border-[#38BDF8]/50"
+                        class="sp-snow-btn flex-1 inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#0A0C0F] px-3 text-xs font-semibold text-[#E3E7EC] hover:border-[#F05A1A]/55"
                       >
-                        <Icon name="ski" size={14} class="text-[#38BDF8]" />
+                        <Icon name="ski" size={14} class="text-[#F05A1A]" />
                         <span>{copy.waCombo}</span>
                       </a>
                     )}
                     {telHref && (
                       <a
                         href={telHref}
-                        data-sp-snow-roof="button"
-                        class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-3.5 text-xs font-bold text-slate-200 hover:border-[#38BDF8]/50"
+                        class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#0A0C0F] px-3.5 text-xs font-bold text-[#E3E7EC] hover:border-[#F05A1A]/55"
                       >
-                        <Icon name="phone" size={14} class="text-[#38BDF8]" />
+                        <Icon name="phone" size={14} class="text-[#F05A1A]" />
                         <span>{copy.call}</span>
                       </a>
                     )}
@@ -283,11 +278,10 @@ const copy = {
                         href={igHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        data-sp-snow-roof="button"
                         aria-label={`${inst.full_name} Instagram`}
-                        class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#06080D] px-3.5 text-xs font-semibold text-slate-200 hover:border-[#38BDF8]/50"
+                        class="sp-snow-btn inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#0A0C0F] px-3.5 text-xs font-semibold text-[#E3E7EC] hover:border-[#F05A1A]/55"
                       >
-                        <Icon name="external-link" size={14} class="text-[#38BDF8]" />
+                        <Icon name="external-link" size={14} class="text-[#F05A1A]" />
                         <span>@{igHandle}</span>
                       </a>
                     )}

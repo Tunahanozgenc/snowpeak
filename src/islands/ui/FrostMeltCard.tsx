@@ -134,7 +134,7 @@ export default function FrostMeltCard({
       onTouchMove={handleTouchMove}
       onTouchEnd={handlePointerLeave}
       onPointerLeave={handlePointerLeave}
-      class={`sp-frost-card relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A]/90 backdrop-blur-xl p-5 sm:p-6 ${
+      class={`sp-frost-card relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#12161C]/90 backdrop-blur-sm p-5 sm:p-6 ${
         crystallineRim ? 'sp-frost-card--crystalline' : ''
       } ${featured ? 'sp-frost-card--featured' : ''} ${hovering ? 'is-active' : ''} ${className}`}
     >
@@ -145,9 +145,9 @@ export default function FrostMeltCard({
           preserveAspectRatio="none"
           class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05]"
         >
-          <path d="M-20,210 Q90,145 210,180 T440,140" fill="none" stroke="#38BDF8" stroke-width="1" />
-          <path d="M-20,165 Q110,95 225,130 T440,95" fill="none" stroke="#F4F6FA" stroke-width="0.9" />
-          <path d="M-20,115 Q130,50 245,85 T440,48" fill="none" stroke="#38BDF8" stroke-width="0.8" />
+          <path d="M-20,210 Q90,145 210,180 T440,140" fill="none" stroke="#F05A1A" stroke-width="1" />
+          <path d="M-20,165 Q110,95 225,130 T440,95" fill="none" stroke="#F4F6F8" stroke-width="0.9" />
+          <path d="M-20,115 Q130,50 245,85 T440,48" fill="none" stroke="#F05A1A" stroke-width="0.8" />
         </svg>
       )}
 
@@ -157,7 +157,7 @@ export default function FrostMeltCard({
       {hasSnowTop && (
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F4F6FA]/75 to-transparent"
+          class="pointer-events-none absolute inset-x-8 top-0 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#F4F6F8]/75 to-transparent"
         />
       )}
 

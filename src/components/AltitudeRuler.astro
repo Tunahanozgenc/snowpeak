@@ -23,21 +23,21 @@ const peak = formatAltitudeMeters(3176, lang);
 >
   <span
     data-sp-altitude-elev
-    class="rounded-full border border-[#38BDF8]/30 bg-[#0D111A]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#38BDF8] backdrop-blur-md"
+    class="rounded-[4px] border border-[#262E38] bg-[#0A0C0F]/92 px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[#F4F6F8]"
   >
     {peak}
   </span>
 
   <div class="flex items-stretch gap-2">
-    <div class="flex flex-col justify-between py-0.5 text-end font-mono text-[9px] tracking-[0.14em] uppercase text-slate-500">
+    <div class="flex flex-col justify-between py-0.5 text-end font-mono text-[9px] text-[#7D8794]">
       <span>{labels.top}</span>
       <span>{labels.mid}</span>
       <span>{labels.bot}</span>
     </div>
-    <div class="relative w-[2px] h-36 rounded-full bg-white/10 overflow-hidden">
+    <div class="relative w-[2px] h-36 bg-white/10 overflow-hidden">
       <div
         data-sp-altitude-fill
-        class="w-full h-full bg-gradient-to-b from-[#38BDF8] to-[#F4F6FA] origin-top"
+        class="w-full h-full bg-[#F05A1A] origin-top"
         style="transform: scaleY(0);"
       />
     </div>

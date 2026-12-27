@@ -32,17 +32,17 @@ const current = options.find((o) => o.code === lang) ?? options[0];
     aria-expanded="false"
     aria-label="Language"
     data-sp-lang-trigger
-    class="inline-flex items-center gap-1.5 min-h-10 rounded-xl border border-white/15 bg-[#0D111A]/90 px-3 text-xs font-bold tracking-wider text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition cursor-pointer"
+    class="inline-flex items-center gap-1.5 min-h-10 rounded-xl border border-white/15 bg-[#12161C]/90 px-3 text-xs font-bold tracking-wider text-[#F4F6F8] hover:border-[#F05A1A]/60 sp-transition cursor-pointer"
   >
-    <Icon name="globe" size={14} class="text-[#38BDF8]" />
+    <Icon name="globe" size={14} class="text-[#F05A1A]" />
     <span>{current.short}</span>
-    <Icon name="chevron-down" size={13} class="text-slate-400" />
+    <Icon name="chevron-down" size={13} class="text-[#939CA8]" />
   </button>
 
   <div
     role="menu"
     data-sp-lang-menu
-    class="hidden absolute end-0 mt-2 w-40 overflow-hidden rounded-2xl border border-white/15 bg-[#0D111A]/95 p-1.5 backdrop-blur-xl shadow-2xl z-50"
+    class="hidden absolute end-0 mt-2 w-40 overflow-hidden rounded-2xl border border-white/15 bg-[#12161C]/95 p-1.5 backdrop-blur-sm shadow-2xl z-50"
   >
     {options.map((opt) => {
       const active = opt.code === lang;
@@ -55,12 +55,12 @@ const current = options.find((o) => o.code === lang) ?? options[0];
           aria-current={active ? 'true' : undefined}
           class={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold sp-transition ${
             active
-              ? 'bg-[#38BDF8]/15 text-[#38BDF8]'
-              : 'text-slate-300 hover:bg-white/[0.06] hover:text-[#F4F6FA]'
+              ? 'bg-[#F05A1A]/15 text-[#F05A1A]'
+              : 'text-[#C4CCD6] hover:bg-white/[0.06] hover:text-[#F4F6F8]'
           }`}
         >
           <span>{opt.label}</span>
-          <span class="font-mono text-[10px] text-slate-400">{opt.short}</span>
+          <span class="font-mono text-[10px] text-[#939CA8]">{opt.short}</span>
         </a>
       );
     })}

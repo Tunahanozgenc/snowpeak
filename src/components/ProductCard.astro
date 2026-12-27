@@ -106,11 +106,11 @@ const techBars = [
 ];
 ---
 
-<article class="group sp-showroom-card sp-bento-card relative overflow-hidden rounded-3xl border border-white/[0.08] flex flex-col justify-between transition-all duration-500 hover:border-[#38BDF8]/45 hover:shadow-[0_24px_60px_-22px_rgba(56,189,248,0.22)]">
+<article class="group sp-showroom-card sp-bento-card relative overflow-hidden rounded-3xl border border-white/[0.08] flex flex-col justify-between transition-all duration-500 hover:border-[#F05A1A]/50 hover:shadow-[0_24px_60px_-22px_rgba(240,90,26,0.12)]">
   {/* Smooth hover rim lighting */}
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-1 ring-inset ring-[#38BDF8]/35 bg-[radial-gradient(360px_circle_at_50%_0%,rgba(56,189,248,0.14),transparent_65%)]"
+    class="pointer-events-none absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-1 ring-inset ring-[#F05A1A]/35 bg-[radial-gradient(360px_circle_at_50%_0%,rgba(240,90,26,0.14),transparent_65%)]"
   />
 
   {/* Subtle topographic contour lines */}
@@ -120,16 +120,16 @@ const techBars = [
     preserveAspectRatio="none"
     class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]"
   >
-    <path d="M-10,180 Q95,120 185,150 T370,115" fill="none" stroke="#38BDF8" stroke-width="1" />
+    <path d="M-10,180 Q95,120 185,150 T370,115" fill="none" stroke="#F05A1A" stroke-width="1" />
     <path d="M-10,120 Q110,55 210,90 T370,55" fill="none" stroke="#F8FAFC" stroke-width="0.9" />
   </svg>
 
   <div class="relative z-10">
-    <a href={detailHref} class="relative block aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden bg-[#06080D]">
+    <a href={detailHref} class="relative block aspect-[4/5] sm:aspect-[16/11] w-full overflow-hidden bg-[#0A0C0F]">
       {/* Studio rim spotlight behind hardware */}
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.14),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(240,90,26,0.14),transparent_70%)] opacity-75 group-hover:opacity-100 sp-transition"
       />
       <img
         src={primaryImage}
@@ -139,10 +139,10 @@ const techBars = [
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0D111A] via-transparent to-transparent"
+        class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#12161C] via-transparent to-transparent"
       />
       <div class="absolute top-3 start-3 end-3 z-20 flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#050811]/85 border border-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-[#38BDF8] backdrop-blur-md">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#050811]/85 border border-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-[#F05A1A] backdrop-blur-md">
           <Icon name={categoryIcon} size={13} />
           <span>{categoryLabel}</span>
         </span>
@@ -156,28 +156,28 @@ const techBars = [
 
     <div class="p-5 sm:p-6 flex flex-col gap-3.5">
       <h3 class="font-display text-xl font-extrabold tracking-tight text-[#F8FAFC]">
-        <a href={detailHref} class="hover:text-[#38BDF8] sp-transition">
+        <a href={detailHref} class="hover:text-[#F05A1A] sp-transition">
           {title}
         </a>
       </h3>
 
       {description && (
-        <p class="text-sm text-slate-400 whitespace-normal break-words leading-relaxed">
+        <p class="text-sm text-[#939CA8] whitespace-normal break-words leading-relaxed">
           {description}
         </p>
       )}
 
       {/* Visual Technical Performance Bars (Stiffness / Speed / Powder) */}
-      <div class="rounded-2xl border border-white/[0.06] bg-[#06080D]/65 p-3 space-y-2">
+      <div class="rounded-2xl border border-white/[0.06] bg-[#0A0C0F]/65 p-3 space-y-2">
         {techBars.map((bar) => (
           <div class="space-y-1">
-            <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#939CA8]">
               <span>{bar.label}</span>
-              <span class="tabular-nums text-slate-200 font-semibold">{formatNumber(bar.value, lang)}%</span>
+              <span class="tabular-nums text-[#E3E7EC] font-semibold">{formatNumber(bar.value, lang)}%</span>
             </div>
             <div class="h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
               <div
-                class="h-full rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.55),#38BDF8)] transition-all duration-500"
+                class="h-full rounded-full bg-[linear-gradient(90deg,rgba(240,90,26,0.55),#F05A1A)] transition-all duration-500"
                 style={`width:${bar.value}%`}
               />
             </div>
@@ -188,15 +188,15 @@ const techBars = [
       {/* Telemetry Stock Bar */}
       {hasVariants && (
         <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400">
+          <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#939CA8]">
             <span class="uppercase tracking-wider">{dict.inStock}</span>
-            <span class="text-[#38BDF8] font-semibold">
+            <span class="text-[#F05A1A] font-semibold">
               {formatNumber(totalStock, lang)} {lang === 'en' ? 'units' : lang === 'ru' ? 'шт.' : lang === 'ar' ? 'قطعة' : 'adet'}
             </span>
           </div>
           <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div
-              class="h-full rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.7),#38BDF8)]"
+              class="h-full rounded-full bg-[linear-gradient(90deg,rgba(240,90,26,0.7),#F05A1A)]"
               style={`width:${stockRatio}%`}
             />
           </div>
@@ -214,7 +214,7 @@ const techBars = [
                 class="sp-size-chip sp-transition"
               >
                 <span>{variant.size_label}</span>
-                <span class="rounded-md bg-[#38BDF8]/15 px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#38BDF8]">
+                <span class="rounded-md bg-[#F05A1A]/15 px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#F05A1A]">
                   {formatNumber(variant.stock_count, lang)}
                 </span>
               </a>
@@ -237,16 +237,16 @@ const techBars = [
             {formatCurrencyTRY(Number(product.price_daily), lang)}
           </span>
           {product.category !== 'sale' && (
-            <span class="text-xs font-medium text-slate-400">{dict.perDay}</span>
+            <span class="text-xs font-medium text-[#939CA8]">{dict.perDay}</span>
           )}
         </div>
       ) : (
-        <span class="text-xs font-medium text-slate-400">
+        <span class="text-xs font-medium text-[#939CA8]">
           {dict.priceOnRequest}
         </span>
       )}
       {showPrices && (
-        <span data-fx-note hidden class="text-[10px] font-medium text-slate-400">
+        <span data-fx-note hidden class="text-[10px] font-medium text-[#939CA8]">
           {currencyDisclosure(lang)}
         </span>
       )}
@@ -255,16 +255,14 @@ const techBars = [
     <div class="flex flex-wrap items-center gap-2.5">
       <a
         href={detailHref}
-        data-sp-frost-btn
-        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#050811]/80 px-4 text-xs font-bold tracking-wide uppercase text-[#F8FAFC] hover:border-[#38BDF8]/60 hover:text-[#38BDF8] sp-transition"
+        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-white/15 bg-[#050811]/80 px-4 text-xs font-bold tracking-wide uppercase text-[#F8FAFC] hover:border-[#F05A1A]/65 hover:text-[#F05A1A] sp-transition"
       >
         <span>{dict.viewDetails}</span>
       </a>
       {wizardEnabled && product.category !== 'sale' && inStock ? (
         <a
           href={wizardHref}
-          data-sp-frost-btn
-          class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
+          class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#F05A1A]/60 bg-gradient-to-b from-[#181D25] to-[#0A0C0F] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6F8] hover:border-[#F05A1A] sp-transition"
         >
           <span>{dict.selectInWizard}</span>
           <Icon name="arrow-right" size={14} />
@@ -274,10 +272,9 @@ const techBars = [
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          data-sp-frost-btn
-          class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#38BDF8]/55 bg-gradient-to-b from-[#131926] to-[#06080D] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6FA] hover:border-[#38BDF8] sp-transition"
+          class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-1.5 min-h-11 rounded-full border border-[#F05A1A]/60 bg-gradient-to-b from-[#181D25] to-[#0A0C0F] px-4 text-xs font-extrabold tracking-wide uppercase text-[#F4F6F8] hover:border-[#F05A1A] sp-transition"
         >
-          <Icon name="message" size={14} class="text-[#38BDF8]" />
+          <Icon name="message" size={14} class="text-[#F05A1A]" />
           <span>WhatsApp</span>
         </a>
       ) : null}

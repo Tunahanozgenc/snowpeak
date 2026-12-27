@@ -5,18 +5,91 @@ export interface AlpineThreeStageProps {
   lang: Lang;
 }
 
-const LABELS: Record<Lang, { ridge: string; snow: string; elev: string }> = {
-  tr: { ridge: '3B Topoğrafya', snow: 'Tipi Modu', elev: '3.176m Zirve' },
-  en: { ridge: '3D Terrain', snow: 'Snowfall', elev: '3,176m Peak' },
-  ru: { ridge: '3D Рельеф', snow: 'Снегопад', elev: '3 176м Пик' },
-  ar: { ridge: 'تضاريس ثلاثية', snow: 'تساقط الثلج', elev: 'قمة 3,176م' },
+const LABELS: Record<Lang, { ridge: string; snow: string }> = {
+  tr: { ridge: 'Topoğrafya', snow: 'Kar Akışı' },
+  en: { ridge: 'Topo', snow: 'Snow' },
+  ru: { ridge: 'Топо', snow: 'Снег' },
+  ar: { ridge: 'طبوغرافيا', snow: 'ثلج' },
 };
 
+const VERT_SHADER = /* glsl */ `
+  varying vec3 vWorldPos;
+  varying float vElev;
+  varying vec3 vNormal;
+
+  void main() {
+    vNormal = normalize(normalMatrix * normal);
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorldPos = world.xyz;
+    vElev = position.y;
+    gl_Position = projectionMatrix * viewMatrix * world;
+  }
+`;
+
+const FRAG_SHADER = /* glsl */ `
+  uniform float uModeMix;
+  uniform float uNightMix;
+  uniform float uPeakY;
+  uniform vec2 uPeakXZ;
+  uniform float uTime;
+
+  varying vec3 vWorldPos;
+  varying float vElev;
+  varying vec3 vNormal;
+
+  float contourLine(float h, float stepSize, float widthPx) {
+    float v = h / stepSize;
+    float f = abs(fract(v - 0.5) - 0.5) / max(fwidth(v), 0.0001);
+    return 1.0 - smoothstep(0.0, widthPx, f);
+  }
+
+  void main() {
+    // Anti-aliased Swiss topographic elevation isolines
+    float minorLine = contourLine(vElev, 0.24, 1.25);
+    float majorLine = contourLine(vElev, 0.96, 1.85);
+
+    // Subtle directional slope shading
+    vec3 lightDir = normalize(vec3(0.45, 0.85, 0.55));
+    float ndl = max(dot(normalize(vNormal), lightDir), 0.0);
+
+    vec3 basalt = mix(vec3(0.04, 0.05, 0.065), vec3(0.025, 0.032, 0.048), uNightMix);
+    vec3 ridgeLit = mix(vec3(0.11, 0.13, 0.16), vec3(0.08, 0.11, 0.16), uNightMix);
+    vec3 baseCol = mix(basalt, ridgeLit, ndl * 0.72);
+
+    vec3 minorCol = mix(vec3(0.76, 0.80, 0.85), vec3(0.62, 0.71, 0.82), uNightMix);
+    vec3 majorCol = vec3(0.95, 0.96, 0.97);
+    vec3 orange = vec3(0.941, 0.353, 0.102);
+
+    // Rescue Orange highlight ring at the 3.176 m summit contour
+    float summitBand = smoothstep(uPeakY - 0.72, uPeakY - 0.08, vElev);
+    float distPeak = length(vWorldPos.xz - uPeakXZ);
+    float ringDist = abs(distPeak - (0.62 + 0.06 * sin(uTime * 1.4)));
+    float summitRing = (1.0 - smoothstep(0.0, 0.055, ringDist)) * summitBand;
+
+    vec3 col = baseCol;
+    col = mix(col, minorCol, minorLine * 0.28);
+    col = mix(col, majorCol, majorLine * 0.58);
+    col = mix(col, orange, summitRing * 0.95);
+
+    // Soft radial edge fade so the massif dissolves cleanly into the hero photo
+    float edgeX = smoothstep(14.5, 8.2, abs(vWorldPos.x));
+    float edgeZ = smoothstep(9.2, 4.2, abs(vWorldPos.z + 1.0));
+    float mask = edgeX * edgeZ;
+
+    float topoAlpha = (0.34 + majorLine * 0.42 + minorLine * 0.16 + summitRing * 0.65) * mask;
+    float finalAlpha = topoAlpha * (1.0 - uModeMix);
+    if (finalAlpha < 0.01) discard;
+
+    gl_FragColor = vec4(col, finalAlpha);
+  }
+`;
+
 /**
- * SnowPeak Palandoken — Interactive Three.js 3D Alpine Topography & Snowfield
- * - Rendered strictly client-side via dynamic import('three') (zero SSR/Worker impact).
- * - Syncs smoothly with HeroDayNightToggle via `sp:mode-change` custom event.
- * - Respects prefers-reduced-motion & pauses rAF when hidden or offscreen.
+ * SnowPeak Palandöken — Swiss Federal Alpine Monograph GLSL Contour Relief
+ * - Custom GLSL ShaderMaterial with fwidth() anti-aliased minor/major elevation isolines.
+ * - Rescue Orange (#F05A1A) summit beacon ring at 3.176 m.
+ * - Syncs with HeroDayNightToggle via `sp:mode-change`.
+ * - Works cleanly under prefers-reduced-motion with immediate redraw on toggle.
  */
 export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -54,14 +127,13 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
         });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
+        renderer.toneMappingExposure = 1.05;
 
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x06080d, 0.042);
 
-        const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
-        camera.position.set(0, 4.4, 12.2);
-        camera.lookAt(0, 0.8, 0);
+        const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+        camera.position.set(0, 5.2, 13.4);
+        camera.lookAt(0, 0.5, -1.2);
 
         const resize = () => {
           const rect = host.getBoundingClientRect();
@@ -73,24 +145,8 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
         };
         resize();
 
-        // Day / Night reactive lighting
-        const hemi = new THREE.HemisphereLight(0xbae6fd, 0x0b1019, 1.0);
-        scene.add(hemi);
-
-        const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.8);
-        keyLight.position.set(6, 10, 8);
-        scene.add(keyLight);
-
-        const iceRim = new THREE.PointLight(0x38bdf8, 42, 40, 1.35);
-        iceRim.position.set(-6, 4.5, 5);
-        scene.add(iceRim);
-
-        const summitBeacon = new THREE.PointLight(0xf97316, 28, 18, 1.5);
-        summitBeacon.position.set(0, 4.3, -1.8);
-        scene.add(summitBeacon);
-
-        // Procedural Palandoken Alpine Ridge Geometry
-        const ridgeGeo = new THREE.PlaneGeometry(28, 15, 68, 40);
+        // High-resolution procedural Palandöken massif
+        const ridgeGeo = new THREE.PlaneGeometry(30, 18, 128, 84);
         ridgeGeo.rotateX(-Math.PI / 2);
 
         const pos = ridgeGeo.attributes.position;
@@ -101,14 +157,14 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i);
           const z = pos.getZ(i);
-          // Compose dramatic main summit + twin flanking ridges
-          const mainPeak = Math.exp(-((x * x) / 34 + ((z + 2.2) * (z + 2.2)) / 18)) * 4.4;
-          const eastPeak = Math.exp(-(((x - 6.8) * (x - 6.8)) / 22 + ((z + 1.2) * (z + 1.2)) / 16)) * 3.1;
-          const westPeak = Math.exp(-(((x + 7.2) * (x + 7.2)) / 24 + ((z + 0.8) * (z + 0.8)) / 18)) * 2.8;
+          const mainPeak = Math.exp(-((x * x) / 32 + ((z + 2.0) * (z + 2.0)) / 18)) * 4.55;
+          const eastPeak = Math.exp(-(((x - 7.4) * (x - 7.4)) / 22 + ((z + 0.9) * (z + 0.9)) / 16)) * 3.15;
+          const westPeak = Math.exp(-(((x + 7.6) * (x + 7.6)) / 24 + ((z + 0.6) * (z + 0.6)) / 18)) * 2.85;
           const detail =
-            Math.sin(x * 0.68) * Math.cos(z * 0.55) * 0.42 +
-            Math.sin(x * 1.45 + z * 0.9) * 0.16;
-          const y = Math.max(-0.5, mainPeak + eastPeak + westPeak + detail - 0.9);
+            Math.sin(x * 0.62) * Math.cos(z * 0.54) * 0.36 +
+            Math.sin(x * 1.4 + z * 0.88) * 0.14 +
+            Math.cos(x * 2.15 - z * 1.65) * 0.05;
+          const y = Math.max(-0.6, mainPeak + eastPeak + westPeak + detail - 0.85);
           pos.setY(i, y);
           if (y > peakY) {
             peakY = y;
@@ -119,65 +175,64 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
         ridgeGeo.computeVertexNormals();
 
         const terrainGroup = new THREE.Group();
-        terrainGroup.position.set(0, -1.25, -1.2);
+        terrainGroup.position.set(0, -1.35, -1.0);
         scene.add(terrainGroup);
 
-        const solidMat = new THREE.MeshStandardMaterial({
-          color: 0x0b1220,
-          metalness: 0.45,
-          roughness: 0.72,
+        const uniforms = {
+          uModeMix: { value: modeRef.current === 'snow' ? 1.0 : 0.0 },
+          uNightMix: { value: 0.0 },
+          uPeakY: { value: peakY },
+          uPeakXZ: { value: new THREE.Vector2(peakX, peakZ - 1.0) },
+          uTime: { value: 0.0 },
+        };
+
+        const topoMat = new THREE.ShaderMaterial({
+          vertexShader: VERT_SHADER,
+          fragmentShader: FRAG_SHADER,
+          uniforms,
           transparent: true,
-          opacity: 0.62,
+          depthWrite: true,
+          side: THREE.FrontSide,
         });
-        const solidMesh = new THREE.Mesh(ridgeGeo, solidMat);
-        terrainGroup.add(solidMesh);
 
-        const wireMat = new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
-          wireframe: true,
-          transparent: true,
-          opacity: 0.24,
-        });
-        const wireMesh = new THREE.Mesh(ridgeGeo, wireMat);
-        wireMesh.position.y = 0.03;
-        terrainGroup.add(wireMesh);
+        const topoMesh = new THREE.Mesh(ridgeGeo, topoMat);
+        terrainGroup.add(topoMesh);
 
-        // Glowing 3,176m summit marker beacon
-        summitBeacon.position.set(peakX, peakY + 0.85, peakZ);
-        const beaconMesh = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.16, 0),
-          new THREE.MeshBasicMaterial({ color: 0xf97316 })
-        );
-        beaconMesh.position.set(peakX, peakY + 0.65, peakZ);
-        terrainGroup.add(beaconMesh);
-
+        // Clean technical summit stake at 3.176 m
         const poleGeo = new THREE.BufferGeometry().setFromPoints([
           new THREE.Vector3(peakX, peakY, peakZ),
-          new THREE.Vector3(peakX, peakY + 0.62, peakZ),
+          new THREE.Vector3(peakX, peakY + 0.72, peakZ),
         ]);
-        const poleLine = new THREE.Line(
-          poleGeo,
-          new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.75 })
-        );
+        const poleMat = new THREE.LineBasicMaterial({
+          color: 0xf05a1a,
+          transparent: true,
+          opacity: 0.9,
+        });
+        const poleLine = new THREE.Line(poleGeo, poleMat);
         terrainGroup.add(poleLine);
 
-        // Soft circular radial sprite texture so snow particles never render as squares
+        const tipGeo = new THREE.SphereGeometry(0.085, 16, 16);
+        const tipMat = new THREE.MeshBasicMaterial({ color: 0xf05a1a });
+        const tipMesh = new THREE.Mesh(tipGeo, tipMat);
+        tipMesh.position.set(peakX, peakY + 0.76, peakZ);
+        terrainGroup.add(tipMesh);
+
+        // Soft radial bokeh snow particles
         const spriteCanvas = document.createElement('canvas');
         spriteCanvas.width = 64;
         spriteCanvas.height = 64;
         const sctx = spriteCanvas.getContext('2d');
         if (sctx) {
           const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-          grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-          grad.addColorStop(0.35, 'rgba(224, 242, 254, 0.85)');
-          grad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+          grad.addColorStop(0, 'rgba(244, 246, 248, 1)');
+          grad.addColorStop(0.32, 'rgba(244, 246, 248, 0.78)');
+          grad.addColorStop(1, 'rgba(244, 246, 248, 0)');
           sctx.fillStyle = grad;
           sctx.fillRect(0, 0, 64, 64);
         }
         const snowSprite = new THREE.CanvasTexture(spriteCanvas);
 
-        // 560 drifting 3D powder snow particles
-        const snowCount = 560;
+        const snowCount = 460;
         const snowPositions = new Float32Array(snowCount * 3);
         const snowSpeeds = new Float32Array(snowCount);
         const snowDrift = new Float32Array(snowCount);
@@ -186,38 +241,27 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
           snowPositions[i * 3] = (Math.random() - 0.5) * 28;
           snowPositions[i * 3 + 1] = Math.random() * 12 - 1;
           snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 16 + 1;
-          snowSpeeds[i] = 0.65 + Math.random() * 1.15;
+          snowSpeeds[i] = 0.55 + Math.random() * 1.05;
           snowDrift[i] = Math.random() * Math.PI * 2;
         }
         const snowGeo = new THREE.BufferGeometry();
         snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
         const snowMat = new THREE.PointsMaterial({
-          color: 0xe0f2fe,
+          color: 0xf4f6f8,
           map: snowSprite,
-          size: 0.24,
+          size: 0.16,
           transparent: true,
-          opacity: 0.85,
+          opacity: 0.65,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
         });
         const snowField = new THREE.Points(snowGeo, snowMat);
         scene.add(snowField);
 
-        // Sync with HeroDayNightToggle
         let isNight = false;
-        const targetWireColor = new THREE.Color(0x38bdf8);
-        const targetSolidColor = new THREE.Color(0x0b1220);
-
         const onDayNight = (ev: Event) => {
           const mode = (ev as CustomEvent<{ mode?: 'day' | 'night' }>).detail?.mode;
           isNight = mode === 'night';
-          if (isNight) {
-            targetWireColor.set(0x7dd3fc);
-            targetSolidColor.set(0x060a14);
-          } else {
-            targetWireColor.set(0x38bdf8);
-            targetSolidColor.set(0x0b1220);
-          }
           rerenderRef.current?.();
         };
         window.addEventListener('sp:mode-change', onDayNight);
@@ -237,46 +281,38 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
 
         const renderFrame = (dt: number, elapsed: number) => {
           const isSnowOnly = modeRef.current === 'snow';
-          const targetTerrainOp = isSnowOnly ? 0.0 : isNight ? 0.34 : 0.24;
-          const targetSolidOp = isSnowOnly ? 0.0 : 0.56;
+          const targetMode = isSnowOnly ? 1.0 : 0.0;
+          const targetNight = isNight ? 1.0 : 0.0;
 
-          wireMat.opacity += (targetTerrainOp - wireMat.opacity) * 0.16;
-          solidMat.opacity += (targetSolidOp - solidMat.opacity) * 0.16;
-          const showRidge = wireMat.opacity > 0.025 || !isSnowOnly;
-          terrainGroup.visible = showRidge;
-          beaconMesh.visible = !isSnowOnly;
-          poleLine.visible = !isSnowOnly;
+          uniforms.uModeMix.value += (targetMode - uniforms.uModeMix.value) * 0.14;
+          uniforms.uNightMix.value += (targetNight - uniforms.uNightMix.value) * 0.08;
+          uniforms.uTime.value = elapsed;
 
-          wireMat.color.lerp(targetWireColor, 0.06);
-          solidMat.color.lerp(targetSolidColor, 0.06);
+          poleLine.visible = uniforms.uModeMix.value < 0.85;
+          tipMesh.visible = uniforms.uModeMix.value < 0.85;
+          poleMat.opacity = (1.0 - uniforms.uModeMix.value) * 0.9;
 
-          // Gentle mountain camera drift + mouse parallax
-          const targetCamX = pointer.x * 1.45;
-          const targetCamY = 4.35 + pointer.y * 0.45;
-          camera.position.x += (targetCamX - camera.position.x) * 0.04;
-          camera.position.y += (targetCamY - camera.position.y) * 0.04;
-          camera.lookAt(0, 0.75, -1.2);
+          const targetCamX = pointer.x * 1.15;
+          const targetCamY = 5.15 + pointer.y * 0.35;
+          camera.position.x += (targetCamX - camera.position.x) * 0.035;
+          camera.position.y += (targetCamY - camera.position.y) * 0.035;
+          camera.lookAt(0, 0.45, -1.2);
 
-          beaconMesh.rotation.y = elapsed * 1.8;
-          summitBeacon.intensity = isSnowOnly ? 8 : (isNight ? 48 : 26) + Math.sin(elapsed * 2.8) * 6;
-          iceRim.intensity += ((isNight ? 62 : 36) - iceRim.intensity) * 0.06;
-
-          // Update falling powder snow
           const arr = snowGeo.attributes.position.array as Float32Array;
-          const speedMult = isSnowOnly ? 2.6 : 1.0;
-          const driftMult = isSnowOnly ? 1.4 : 0.35;
+          const speedMult = isSnowOnly ? 2.4 : 0.9;
+          const driftMult = isSnowOnly ? 1.3 : 0.32;
           for (let i = 0; i < snowCount; i++) {
             const idx = i * 3;
             arr[idx + 1] -= snowSpeeds[i] * dt * speedMult;
-            arr[idx] += Math.sin(elapsed * 0.9 + snowDrift[i]) * dt * driftMult;
+            arr[idx] += Math.sin(elapsed * 0.8 + snowDrift[i]) * dt * driftMult;
             if (arr[idx + 1] < -2.2) {
               arr[idx + 1] = 10.5;
               arr[idx] = (Math.random() - 0.5) * 28;
             }
           }
           snowGeo.attributes.position.needsUpdate = true;
-          snowMat.size += ((isSnowOnly ? 0.38 : 0.22) - snowMat.size) * 0.14;
-          snowMat.opacity += ((isSnowOnly ? 0.98 : 0.82) - snowMat.opacity) * 0.14;
+          snowMat.size += ((isSnowOnly ? 0.28 : 0.16) - snowMat.size) * 0.12;
+          snowMat.opacity += ((isSnowOnly ? 0.92 : 0.62) - snowMat.opacity) * 0.12;
 
           renderer.render(scene, camera);
         };
@@ -317,15 +353,13 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
 
         rerenderRef.current = () => {
           const isSnowOnly = modeRef.current === 'snow';
-          wireMat.opacity = isSnowOnly ? 0.0 : isNight ? 0.34 : 0.24;
-          solidMat.opacity = isSnowOnly ? 0.0 : 0.56;
-          wireMat.color.copy(targetWireColor);
-          solidMat.color.copy(targetSolidColor);
-          terrainGroup.visible = !isSnowOnly;
-          beaconMesh.visible = !isSnowOnly;
+          uniforms.uModeMix.value = isSnowOnly ? 1.0 : 0.0;
+          uniforms.uNightMix.value = isNight ? 1.0 : 0.0;
           poleLine.visible = !isSnowOnly;
-          snowMat.size = isSnowOnly ? 0.38 : 0.22;
-          snowMat.opacity = isSnowOnly ? 0.98 : 0.82;
+          tipMesh.visible = !isSnowOnly;
+          poleMat.opacity = isSnowOnly ? 0 : 0.9;
+          snowMat.size = isSnowOnly ? 0.28 : 0.16;
+          snowMat.opacity = isSnowOnly ? 0.92 : 0.62;
           renderer.render(scene, camera);
         };
 
@@ -345,14 +379,17 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
           document.removeEventListener('visibilitychange', onVis);
           io.disconnect();
           ridgeGeo.dispose();
+          poleGeo.dispose();
+          tipGeo.dispose();
           snowGeo.dispose();
           snowSprite.dispose();
-          solidMat.dispose();
-          wireMat.dispose();
+          topoMat.dispose();
+          poleMat.dispose();
+          tipMat.dispose();
           snowMat.dispose();
           renderer.dispose();
         };
-      } catch (_) {
+      } catch {
         /* graceful fallback when WebGL unavailable */
       }
     };
@@ -370,19 +407,19 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        class={`pointer-events-none absolute inset-0 z-[1] h-full w-full transition-opacity duration-700 ${
-          ready ? 'opacity-85' : 'opacity-0'
+        class={`pointer-events-none absolute inset-0 z-[1] h-full w-full transition-opacity duration-500 ${
+          ready ? 'opacity-90' : 'opacity-0'
         }`}
       />
-      <div class="hidden sm:flex absolute top-24 end-6 lg:end-11 z-20 items-center gap-1 rounded-full border border-white/15 bg-[#06080D]/88 p-1 backdrop-blur-xl shadow-lg">
+      <div class="hidden sm:flex absolute top-24 end-6 lg:end-11 z-20 items-center gap-0.5 rounded-md border border-white/15 bg-[#0A0C0F]/90 p-0.5">
         <button
           type="button"
           onClick={() => setSceneMode('ridge')}
           aria-pressed={sceneMode === 'ridge'}
-          class={`rounded-full px-3 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+          class={`rounded-[4px] px-3 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
             sceneMode === 'ridge'
-              ? 'bg-[#38BDF8]/20 text-[#7DD3FC] border border-[#38BDF8]/40'
-              : 'text-slate-400 hover:text-white border border-transparent'
+              ? 'bg-[#F05A1A] text-[#0A0C0F]'
+              : 'text-[#939CA8] hover:text-[#F4F6F8]'
           }`}
         >
           {labels.ridge}
@@ -391,10 +428,10 @@ export default function AlpineThreeStage({ lang }: AlpineThreeStageProps) {
           type="button"
           onClick={() => setSceneMode('snow')}
           aria-pressed={sceneMode === 'snow'}
-          class={`rounded-full px-3 py-1 font-mono text-[10px] font-semibold tracking-wider uppercase transition-colors cursor-pointer ${
+          class={`rounded-[4px] px-3 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
             sceneMode === 'snow'
-              ? 'bg-[#F97316]/20 text-[#FDBA74] border border-[#F97316]/40'
-              : 'text-slate-400 hover:text-white border border-transparent'
+              ? 'bg-[#F05A1A] text-[#0A0C0F]'
+              : 'text-[#939CA8] hover:text-[#F4F6F8]'
           }`}
         >
           {labels.snow}

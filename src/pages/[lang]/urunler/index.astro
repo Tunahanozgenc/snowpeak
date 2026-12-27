@@ -97,7 +97,7 @@ const catalogJsonLd = buildProductCatalogLd({
 >
   <div class="relative mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-8">
     <!-- Photographic Alpine Showroom Sub-Hero -->
-    <section class="relative min-h-[300px] h-[38vh] max-h-[420px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+    <section class="relative min-h-[300px] h-[38vh] max-h-[420px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0C0F] flex flex-col justify-end p-6 sm:p-10">
       <img
         src={EDITORIAL_IMAGES.loungeAtelier}
         alt=""
@@ -108,24 +108,24 @@ const catalogJsonLd = buildProductCatalogLd({
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C0F] via-[#0A0C0F]/65 to-[#0A0C0F]/30"
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#06080D]/85 via-transparent to-transparent"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0C0F]/85 via-transparent to-transparent"
       />
 
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div class="flex flex-col gap-2.5 max-w-2xl">
-          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#0A0C0F]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6F8] backdrop-blur-md">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#F05A1A]" />
             <span>{formatAltitudeMeters(3176, lang)} · {lang === 'tr' ? 'PALANDÖKEN EKİPMANLARI' : lang === 'ru' ? 'СНАРЯЖЕНИЕ ПАЛАНДОКЕНА' : lang === 'ar' ? 'معدات بالاندوكن' : 'PALANDÖKEN GEAR LAB'}</span>
           </div>
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA]">
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6F8]">
             {dict.navCatalog}
           </h1>
           {shop.features.show_prices && isDemo && (
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{dict.demoDisclaimer}</p>
+            <p class="text-xs sm:text-sm text-[#C4CCD6] leading-relaxed">{dict.demoDisclaimer}</p>
           )}
         </div>
 
@@ -146,7 +146,7 @@ const catalogJsonLd = buildProductCatalogLd({
     <!-- Ski-Goggle Frosted Segmented Category Filters -->
     <nav
       aria-label={dict.categoriesTitle}
-      class="sp-goggle-shell flex flex-wrap items-center gap-2 rounded-2xl border border-[#38BDF8]/25 p-2"
+      class="sp-goggle-shell flex flex-wrap items-center gap-2 rounded-2xl border border-[#F05A1A]/35 p-2"
     >
       {filterTabs.map((tab) => {
         const active = tab.key === activeCategory;
@@ -156,8 +156,8 @@ const catalogJsonLd = buildProductCatalogLd({
             aria-current={active ? 'page' : undefined}
             class={`inline-flex flex-1 sm:flex-initial items-center justify-center min-h-11 rounded-xl px-5 text-xs sm:text-sm font-bold tracking-wide sp-transition ${
               active
-                ? 'border border-[#38BDF8]/65 bg-[#38BDF8]/20 text-[#F8FAFC] shadow-[0_0_20px_rgba(56,189,248,0.25)]'
-                : 'text-slate-400 hover:bg-white/[0.04] hover:text-[#F8FAFC]'
+                ? 'border border-[#F05A1A]/65 bg-[#F05A1A]/20 text-[#F8FAFC] '
+                : 'text-[#939CA8] hover:bg-white/[0.04] hover:text-[#F8FAFC]'
             }`}
           >
             {tab.label}

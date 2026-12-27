@@ -137,7 +137,8 @@ export default function AlpineScrollEngine() {
         }
         if (altitudeElevation) {
           const elev = Math.round(3176 - pageP * (3176 - 2200));
-          altitudeElevation.textContent = `${elev}M`;
+          const locale = document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang === 'ru' ? 'ru-RU' : document.documentElement.lang === 'ar' ? 'ar-u-nu-latn' : 'tr-TR';
+          altitudeElevation.textContent = `${new Intl.NumberFormat(locale).format(elev)} m`;
         }
 
         if (heroEl) {

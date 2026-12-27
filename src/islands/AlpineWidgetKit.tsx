@@ -215,21 +215,21 @@ export default function AlpineWidgetKit({
       {/* Ambient deep alpine glow */}
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(56,189,248,0.16),transparent_70%)]"
+        class="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(240,90,26,0.16),transparent_70%)]"
       />
 
       <div class="relative mx-auto max-w-6xl px-4 py-10 sm:py-14 space-y-12">
         {/* Header */}
         <header class="space-y-4">
-          <div class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#0F172A]/80 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-[#38BDF8] uppercase">
-            <span class="h-2 w-2 rounded-full bg-[#38BDF8] animate-pulse" />
+          <div class="inline-flex items-center gap-2 rounded-full border border-[#F05A1A]/40 bg-[#0F172A]/80 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-[#F05A1A] uppercase">
+            <span class="h-2 w-2 rounded-full bg-[#F05A1A] " />
             <span>{c.eyebrow}</span>
-            <span class="text-slate-400">• {shopName}</span>
+            <span class="text-[#939CA8]">• {shopName}</span>
           </div>
           <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F8FAFC]">
             {c.heading}
           </h1>
-          <p class="max-w-2xl text-sm sm:text-base text-slate-300/90 leading-relaxed">
+          <p class="max-w-2xl text-sm sm:text-base text-[#C4CCD6]/90 leading-relaxed">
             {c.subheading}
           </p>
         </header>
@@ -239,18 +239,18 @@ export default function AlpineWidgetKit({
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC]">{c.sec1Title}</h2>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">{c.sec1Hint}</p>
+              <p class="text-xs sm:text-sm text-[#939CA8] mt-1">{c.sec1Hint}</p>
             </div>
             <button
               type="button"
               onClick={() => setRegrowSignal((n) => n + 1)}
-              class="rounded-full border border-white/15 bg-[#0F172A]/80 px-4 py-2 text-xs font-semibold text-sky-300 hover:border-[#38BDF8]/50 transition-colors cursor-pointer"
+              class="rounded-full border border-white/15 bg-[#0F172A]/80 px-4 py-2 text-xs font-semibold text-sky-300 hover:border-[#F05A1A]/55 transition-colors cursor-pointer"
             >
               {c.regrow}
             </button>
           </div>
 
-          <div class="rounded-3xl border border-white/10 bg-[#0F172A]/55 backdrop-blur-xl p-6 sm:p-8 flex flex-wrap items-center gap-5 sm:gap-7">
+          <div class="rounded-3xl border border-white/10 bg-[#0F172A]/55 backdrop-blur-sm p-6 sm:p-8 flex flex-wrap items-center gap-5 sm:gap-7">
             <SnowCapButton
               label={c.btnBook}
               href={bookingHref}
@@ -296,7 +296,7 @@ export default function AlpineWidgetKit({
               <div class="flex h-full flex-col justify-between gap-6">
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <span class="text-[11px] font-bold tracking-[0.18em] text-[#38BDF8] uppercase">
+                    <span class="text-[11px] font-bold tracking-[0.18em] text-[#F05A1A] uppercase">
                       PALANDÖKEN LIVE TELEMETRY
                     </span>
                     <div class="mt-2 flex items-baseline gap-2.5">
@@ -310,13 +310,13 @@ export default function AlpineWidgetKit({
                   </div>
 
                   {/* Wind direction compass ring */}
-                  <div class="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#38BDF8]/35 bg-[#050811]/75">
+                  <div class="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#F05A1A]/40 bg-[#050811]/75">
                     <svg viewBox="0 0 80 80" class="h-full w-full" aria-hidden="true">
-                      <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(56,189,248,0.22)" stroke-dasharray="3 4" />
-                      <polygon points="40,12 45,38 40,34 35,38" fill="#38BDF8" />
+                      <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(240,90,26,0.12)" stroke-dasharray="3 4" />
+                      <polygon points="40,12 45,38 40,34 35,38" fill="#F05A1A" />
                       <polygon points="40,68 44,44 40,47 36,44" fill="rgba(248,250,252,0.35)" />
                     </svg>
-                    <span class="absolute bottom-1.5 text-[9px] font-bold tracking-widest text-slate-300">
+                    <span class="absolute bottom-1.5 text-[9px] font-bold tracking-widest text-[#C4CCD6]">
                       NW
                     </span>
                   </div>
@@ -327,12 +327,12 @@ export default function AlpineWidgetKit({
                     <span class="font-display text-3xl font-extrabold text-[#F8FAFC]">
                       {tempC}°C
                     </span>
-                    <span class="text-xs text-slate-400">
+                    <span class="text-xs text-[#939CA8]">
                       {c.windLabel}: {windSpeedMs} m/s
                     </span>
                   </div>
                   <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#050811]/70 px-3 py-1.5 text-xs text-sky-200">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F05A1A" stroke-width="2" aria-hidden="true">
                       <path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17" />
                     </svg>
                     <span>Dry Alpine Crystal</span>
@@ -345,7 +345,7 @@ export default function AlpineWidgetKit({
             <FrostMeltCard topSnowDusting className="min-h-[250px]">
               <div class="flex h-full flex-col justify-between gap-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#38BDF8]">
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-[#F05A1A]/45 bg-[#F05A1A]/10 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-[#F05A1A]">
                     {c.trailPeak}
                   </span>
                   <div class="flex items-center gap-1.5">
@@ -354,8 +354,8 @@ export default function AlpineWidgetKit({
                       onClick={() => setTrailMode('black')}
                       class={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                         trailMode === 'black'
-                          ? 'bg-[#050811] text-[#F8FAFC] border border-[#38BDF8]/60'
-                          : 'bg-white/5 text-slate-400 border border-white/10'
+                          ? 'bg-[#050811] text-[#F8FAFC] border border-[#F05A1A]/65'
+                          : 'bg-white/5 text-[#939CA8] border border-white/10'
                       }`}
                     >
                       ◆ {c.trailBlack}
@@ -366,7 +366,7 @@ export default function AlpineWidgetKit({
                       class={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                         trailMode === 'red'
                           ? 'bg-rose-500/20 text-rose-200 border border-rose-400/50'
-                          : 'bg-white/5 text-slate-400 border border-white/10'
+                          : 'bg-white/5 text-[#939CA8] border border-white/10'
                       }`}
                     >
                       ● {c.trailRed}
@@ -378,9 +378,9 @@ export default function AlpineWidgetKit({
                 <div class="relative h-36 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#050811]/85 p-3">
                   <svg viewBox="0 0 360 120" class="h-full w-full" aria-hidden="true">
                     {/* Contour lines */}
-                    <path d="M-10,95 Q80,65 170,82 T370,64" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1" />
-                    <path d="M-10,75 Q90,42 185,60 T370,40" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1" />
-                    <path d="M-10,55 Q110,20 200,38 T370,18" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="1" />
+                    <path d="M-10,95 Q80,65 170,82 T370,64" fill="none" stroke="rgba(240,90,26,0.16)" stroke-width="1" />
+                    <path d="M-10,75 Q90,42 185,60 T370,40" fill="none" stroke="rgba(240,90,26,0.12)" stroke-width="1" />
+                    <path d="M-10,55 Q110,20 200,38 T370,18" fill="none" stroke="rgba(240,90,26,0.14)" stroke-width="1" />
 
                     {/* Animated glowing ski-descent trajectory */}
                     <path
@@ -391,7 +391,7 @@ export default function AlpineWidgetKit({
                           : 'M28,30 C110,48 158,34 224,68 C275,92 305,86 334,96'
                       }
                       fill="none"
-                      stroke={trailMode === 'black' ? '#38BDF8' : '#FB7185'}
+                      stroke={trailMode === 'black' ? '#F05A1A' : '#FB7185'}
                       stroke-width="2.6"
                       stroke-linecap="round"
                       class="sp-trail-path is-drawing"
@@ -401,11 +401,11 @@ export default function AlpineWidgetKit({
                       cy={trailMode === 'black' ? '98' : '96'}
                       r="5"
                       fill="#F8FAFC"
-                      stroke={trailMode === 'black' ? '#38BDF8' : '#FB7185'}
+                      stroke={trailMode === 'black' ? '#F05A1A' : '#FB7185'}
                       stroke-width="2.5"
                     />
                   </svg>
-                  <div class="absolute bottom-2.5 start-3 text-[11px] font-medium text-slate-300">
+                  <div class="absolute bottom-2.5 start-3 text-[11px] font-medium text-[#C4CCD6]">
                     {trailMode === 'black' ? 'Ejder North Couloir • 1,120m Drop' : 'Gondola Ridge • 780m Drop'}
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export default function AlpineWidgetKit({
                 <div class="flex items-start justify-between gap-4">
                   <div class="space-y-1">
                     <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold tracking-[0.16em] text-emerald-300">
-                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 " />
                       <span>{c.passActive}</span>
                     </div>
                     <h3 class="font-display text-lg sm:text-xl font-bold text-[#F8FAFC] pt-1">
@@ -430,33 +430,33 @@ export default function AlpineWidgetKit({
                   </div>
 
                   {/* Minimalist carving skier silhouette */}
-                  <svg width="44" height="44" viewBox="0 0 48 48" fill="none" class="shrink-0 text-[#38BDF8]" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 48 48" fill="none" class="shrink-0 text-[#F05A1A]" aria-hidden="true">
                     <circle cx="29" cy="11" r="3.5" fill="#F8FAFC" />
                     <path d="M19 20l9-3 4 7-7 4-4 8" stroke="#F8FAFC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="M9 39L38 30" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" />
-                    <path d="M12 43L41 34" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
+                    <path d="M9 39L38 30" stroke="#F05A1A" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M12 43L41 34" stroke="#F05A1A" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
                   </svg>
                 </div>
 
                 {/* Gear specs grid */}
                 <div class="grid grid-cols-3 gap-2.5">
                   <div class="rounded-2xl border border-white/10 bg-[#050811]/75 p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">{c.passFlex}</div>
+                    <div class="text-[10px] uppercase tracking-wider text-[#939CA8]">{c.passFlex}</div>
                     <div class="mt-0.5 font-display text-sm font-bold text-[#F8FAFC]">110 PRO</div>
                   </div>
                   <div class="rounded-2xl border border-white/10 bg-[#050811]/75 p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">{c.passLength}</div>
+                    <div class="text-[10px] uppercase tracking-wider text-[#939CA8]">{c.passLength}</div>
                     <div class="mt-0.5 font-display text-sm font-bold text-[#F8FAFC]">165–175</div>
                   </div>
                   <div class="rounded-2xl border border-white/10 bg-[#050811]/75 p-2.5">
-                    <div class="text-[10px] uppercase tracking-wider text-slate-400">{c.passTerrain}</div>
-                    <div class="mt-0.5 font-display text-sm font-bold text-[#38BDF8]">All-Mtn</div>
+                    <div class="text-[10px] uppercase tracking-wider text-[#939CA8]">{c.passTerrain}</div>
+                    <div class="mt-0.5 font-display text-sm font-bold text-[#F05A1A]">All-Mtn</div>
                   </div>
                 </div>
 
                 {/* Micro-barcode & Pass code */}
                 <div class="flex items-center justify-between gap-4 border-t border-white/10 pt-3">
-                  <svg viewBox="0 0 180 22" class="h-5 w-40 text-slate-200/80" aria-hidden="true">
+                  <svg viewBox="0 0 180 22" class="h-5 w-40 text-[#E3E7EC]/80" aria-hidden="true">
                     {[2, 7, 10, 15, 19, 25, 29, 34, 41, 45, 51, 55, 62, 67, 71, 78, 84, 88, 95, 101, 106, 112, 118, 125, 130, 137, 143, 148, 156, 162, 168, 174].map(
                       (x, idx) => (
                         <rect key={x} x={x} y="2" width={idx % 3 === 0 ? 3 : 1.5} height="18" fill="currentColor" />
@@ -471,18 +471,18 @@ export default function AlpineWidgetKit({
             {/* Card 4: Interactive Condition Card (Crystalline Frost Rim) */}
             <FrostMeltCard crystallineRim className="min-h-[250px] flex items-center justify-center">
               <div class="flex h-full flex-col items-center justify-center text-center gap-3 py-4">
-                <span class="text-[10px] font-bold tracking-[0.26em] text-[#38BDF8] uppercase">
+                <span class="text-[10px] font-bold tracking-[0.26em] text-[#F05A1A] uppercase">
                   CRYSTAL FROST TELEMETRY
                 </span>
                 <div class="font-display text-3xl sm:text-4xl font-black tracking-tight text-[#F8FAFC]">
                   {c.condVis}
                 </div>
-                <p class="text-xs font-semibold tracking-[0.16em] text-slate-300 uppercase">
+                <p class="text-xs font-semibold tracking-[0.16em] text-[#C4CCD6] uppercase">
                   {c.condSub}
                 </p>
-                <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#050811]/70 px-4 py-1.5 text-xs text-sky-200">
+                <div class="mt-2 inline-flex items-center gap-2 rounded-full border border-[#F05A1A]/40 bg-[#050811]/70 px-4 py-1.5 text-xs text-sky-200">
                   <span>{tempC}°C</span>
-                  <span class="text-slate-500">•</span>
+                  <span class="text-[#8E97A3]">•</span>
                   <span>{altitude}m Base</span>
                 </div>
               </div>
@@ -496,20 +496,20 @@ export default function AlpineWidgetKit({
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Ski-Goggle Segmented Tabs + Mountain Slider */}
-            <div class="rounded-3xl border border-white/10 bg-[#0F172A]/70 backdrop-blur-xl p-6 space-y-6">
+            <div class="rounded-3xl border border-white/10 bg-[#0F172A]/70 backdrop-blur-sm p-6 space-y-6">
               <div class="space-y-2.5">
-                <div class="flex items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center justify-between text-xs text-[#939CA8]">
                   <span class="font-semibold uppercase tracking-wider">{c.goggleTabsLabel}</span>
-                  <span class="text-[#38BDF8] font-mono">
+                  <span class="text-[#F05A1A] font-mono">
                     {activeMode.pitch} • {activeMode.slope}
                   </span>
                 </div>
 
                 {/* Goggle Visor Segmented Control */}
-                <div class="sp-goggle-shell relative grid grid-cols-4 rounded-2xl border border-[#38BDF8]/30 p-1.5">
+                <div class="sp-goggle-shell relative grid grid-cols-4 rounded-2xl border border-[#F05A1A]/40 p-1.5">
                   <div
                     aria-hidden="true"
-                    class="pointer-events-none absolute top-1.5 bottom-1.5 start-1.5 w-[calc(25%-0.375rem)] rounded-xl border border-[#38BDF8]/60 bg-[#38BDF8]/20 backdrop-blur-md shadow-[0_0_16px_rgba(56,189,248,0.28)] transition-transform duration-300 ease-out"
+                    class="pointer-events-none absolute top-1.5 bottom-1.5 start-1.5 w-[calc(25%-0.375rem)] rounded-xl border border-[#F05A1A]/65 bg-[#F05A1A]/20 backdrop-blur-md  transition-transform duration-300 ease-out"
                     style={{
                       transform: `translateX(${lang === 'ar' ? -activeTabIdx * 100 : activeTabIdx * 100}%)`,
                     }}
@@ -528,7 +528,7 @@ export default function AlpineWidgetKit({
                         });
                       }}
                       class={`relative z-10 py-2.5 text-xs font-bold transition-colors cursor-pointer ${
-                        activeTabIdx === idx ? 'text-[#F8FAFC]' : 'text-slate-400 hover:text-slate-200'
+                        activeTabIdx === idx ? 'text-[#F8FAFC]' : 'text-[#939CA8] hover:text-[#E3E7EC]'
                       }`}
                     >
                       {mode.label}
@@ -540,8 +540,8 @@ export default function AlpineWidgetKit({
               {/* Mountain-Profile Altitude Slider */}
               <div class="space-y-3 pt-2">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold uppercase tracking-wider text-slate-400">{c.sliderTitle}</span>
-                  <span class="font-display text-base font-extrabold text-[#38BDF8]">{altitude} m</span>
+                  <span class="font-semibold uppercase tracking-wider text-[#939CA8]">{c.sliderTitle}</span>
+                  <span class="font-display text-base font-extrabold text-[#F05A1A]">{altitude} m</span>
                 </div>
                 <div class="relative rounded-2xl border border-white/10 bg-[#050811]/80 px-4 pt-6 pb-4">
                   <svg
@@ -552,8 +552,8 @@ export default function AlpineWidgetKit({
                   >
                     <path
                       d="M0,42 L45,26 L90,34 L145,12 L195,28 L255,6 L320,42 Z"
-                      fill="rgba(56,189,248,0.2)"
-                      stroke="#38BDF8"
+                      fill="rgba(240,90,26,0.2)"
+                      stroke="#F05A1A"
                       stroke-width="1"
                     />
                   </svg>
@@ -572,9 +572,9 @@ export default function AlpineWidgetKit({
             </div>
 
             {/* Binding Toggles + Frosted Inputs */}
-            <div class="rounded-3xl border border-white/10 bg-[#0F172A]/70 backdrop-blur-xl p-6 space-y-6">
+            <div class="rounded-3xl border border-white/10 bg-[#0F172A]/70 backdrop-blur-sm p-6 space-y-6">
               <div class="space-y-3">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#939CA8]">
                   {c.bindingTitle}
                 </div>
                 <div class="space-y-2.5">
@@ -600,14 +600,14 @@ export default function AlpineWidgetKit({
                           onClick={(e) => handleToggle(key, e)}
                           class={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full border transition-all duration-200 cursor-pointer ${
                             active
-                              ? 'border-[#38BDF8]/80 bg-gradient-to-r from-slate-800 to-sky-950 shadow-[0_0_16px_rgba(56,189,248,0.35)]'
+                              ? 'border-[#F05A1A]/80 bg-gradient-to-r from-slate-800 to-sky-950 '
                               : 'border-white/15 bg-slate-900'
                           }`}
                         >
                           <span
                             class={`inline-block h-5 w-5 rounded-full transition-transform duration-200 ${
                               active
-                                ? 'translate-x-7 bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
+                                ? 'translate-x-7 bg-[#F05A1A] shadow-[0_0_10px_#F05A1A]'
                                 : 'translate-x-1 bg-slate-400'
                             }`}
                           />
@@ -619,7 +619,7 @@ export default function AlpineWidgetKit({
               </div>
 
               <div class="space-y-2.5">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#939CA8]">
                   {c.inputTitle}
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -630,7 +630,7 @@ export default function AlpineWidgetKit({
                     value={riderName}
                     onInput={(e) => setRiderName((e.currentTarget as HTMLInputElement).value)}
                     placeholder={c.riderPlaceholder}
-                    class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/80 px-3.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/30"
+                    class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/80 px-3.5 text-sm text-[#F8FAFC] placeholder:text-[#8E97A3] focus:border-[#F05A1A] focus:outline-none focus:ring-2 focus:ring-[#F05A1A]/30"
                   />
                   <input
                     id="sp-lab-pass"
@@ -639,7 +639,7 @@ export default function AlpineWidgetKit({
                     value={passCode}
                     onInput={(e) => setPassCode((e.currentTarget as HTMLInputElement).value)}
                     placeholder={c.passPlaceholder}
-                    class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/80 px-3.5 font-mono text-sm text-sky-300 placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/30"
+                    class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/80 px-3.5 font-mono text-sm text-sky-300 placeholder:text-[#8E97A3] focus:border-[#F05A1A] focus:outline-none focus:ring-2 focus:ring-[#F05A1A]/30"
                   />
                 </div>
               </div>

@@ -112,7 +112,7 @@ const isDemo = isDemoMode();
   campaigns={validCampaigns}
 >
   <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10 flex flex-col gap-8">
-    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0C0F] flex flex-col justify-end p-6 sm:p-10">
       <img
         src={EDITORIAL_IMAGES.storyPowder}
         alt=""
@@ -123,25 +123,25 @@ const isDemo = isDemoMode();
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C0F] via-[#0A0C0F]/65 to-[#0A0C0F]/30"
       />
       <div class="relative z-10 flex flex-col gap-2.5 text-center sm:text-start max-w-3xl">
-        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6FA] backdrop-blur-md">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+        <span class="inline-flex w-fit mx-auto sm:mx-0 items-center gap-2 rounded-full border border-white/15 bg-[#0A0C0F]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] text-[#F4F6F8] backdrop-blur-md">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#F05A1A]" />
           <span>{formatAltitudeMeters(3176, lang)} · {lang === 'tr' ? 'PALANDÖKEN PAKET SEÇİMİ' : lang === 'ru' ? 'ПОДБОР КОМПЛЕКТА · ПАЛАНДОКЕН' : lang === 'ar' ? 'اختيار طقم بالاندوكن' : 'PALANDÖKEN PACKAGE CONFIGURATOR'}</span>
         </span>
-        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA]">
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6F8]">
           {dict.wizardTitle}
         </h1>
-        <p class="text-sm sm:text-base text-slate-300">{dict.wizardSubtitle}</p>
+        <p class="text-sm sm:text-base text-[#C4CCD6]">{dict.wizardSubtitle}</p>
       </div>
     </section>
 
     <!-- Transparent Rental Hours & Full-Day Policy Strip -->
-    <div class="rounded-2xl border border-[#38BDF8]/25 bg-[#0D111A]/90 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
-      <div class="flex items-center gap-2 font-mono font-semibold text-[#38BDF8]">
+    <div class="rounded-2xl border border-[#F05A1A]/35 bg-[#12161C]/90 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E3E7EC]">
+      <div class="flex items-center gap-2 font-mono font-semibold text-[#F05A1A]">
         <span>08:30 – 20:00</span>
-        <span class="text-slate-500">·</span>
+        <span class="text-[#8E97A3]">·</span>
         <span>
           {lang === 'en'
             ? 'Full-day coverage including night skiing return'
@@ -152,7 +152,7 @@ const isDemo = isDemoMode();
                 : 'Gece kayağı dönüşü dahil tam gün kiralama'}
         </span>
       </div>
-      <span class="font-mono text-[11px] text-slate-400">
+      <span class="font-mono text-[11px] text-[#939CA8]">
         {lang === 'en'
           ? 'Free same-day size swap · 45°C ozone sanitization'
           : lang === 'ru'

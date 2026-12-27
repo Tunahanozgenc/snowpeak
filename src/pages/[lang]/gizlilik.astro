@@ -143,33 +143,33 @@ const legal = {
   shop={shop}
 >
   <div class="mx-auto w-full max-w-4xl px-4 py-10 sm:py-14 flex flex-col gap-6">
-    <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-10 flex flex-col gap-5">
-      <span class="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#38BDF8]">
+    <div class="rounded-3xl border border-white/[0.08] bg-[#12161C] p-6 sm:p-10 flex flex-col gap-5">
+      <span class="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#F05A1A]">
         {dict.kvkkTitle}
       </span>
-      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6FA]">
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F6F8]">
         {dict.privacyTitle}
       </h1>
-      <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+      <p class="text-sm sm:text-base text-[#C4CCD6] leading-relaxed">
         {dict.privacyBody}
       </p>
 
       <div class="flex flex-col gap-4 border-t border-white/[0.08] pt-5">
         {legal.sections.map((sec) => (
           <section class="flex flex-col gap-1.5">
-            <h2 class="font-display text-base font-bold text-[#F4F6FA]">{sec.h}</h2>
-            <p class="text-sm text-slate-300 leading-relaxed">{sec.p}</p>
+            <h2 class="font-display text-base font-bold text-[#F4F6F8]">{sec.h}</h2>
+            <p class="text-sm text-[#C4CCD6] leading-relaxed">{sec.p}</p>
           </section>
         ))}
       </div>
 
-      <p class="text-xs text-slate-400 border-t border-white/[0.08] pt-4">
+      <p class="text-xs text-[#939CA8] border-t border-white/[0.08] pt-4">
         {dict.noTcNote}
       </p>
       <div>
         <a
           href={`/${lang}/`}
-          class="inline-flex items-center justify-center min-h-11 rounded-full border border-white/15 bg-[#06080D] px-5 text-xs font-bold uppercase tracking-wider text-[#F4F6FA] hover:border-[#38BDF8]/60 sp-transition"
+          class="inline-flex items-center justify-center min-h-11 rounded-full border border-white/15 bg-[#0A0C0F] px-5 text-xs font-bold uppercase tracking-wider text-[#F4F6F8] hover:border-[#F05A1A]/65 sp-transition"
         >
           {dict.notFoundCta}
         </a>

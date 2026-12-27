@@ -108,24 +108,20 @@ const HOTSPOTS: HotspotItem[] = [
   },
 ];
 
-const HEADER: Record<Lang, { kicker: string; title: string; hint: string }> = {
+const HEADER: Record<Lang, { title: string; hint: string }> = {
   tr: {
-    kicker: 'EKİPMAN X-RAY · MİMARİ BAKIM',
     title: 'Her Ekipman Zirve Standartlarında Hazırlanır',
     hint: 'Teknik detayı görmek için + noktalarına dokunun',
   },
   en: {
-    kicker: 'EQUIPMENT X-RAY · PRECISION PREP',
     title: 'Every Setup Tuned to Summit Tolerances',
-    hint: 'Hover or tap any + node to inspect lab standards',
+    hint: 'Tap any + pin to inspect workshop standards',
   },
   ru: {
-    kicker: 'РЕНТГЕН СНАРЯЖЕНИЯ · ЛАБОРАТОРИЯ СЕРВИСА',
     title: 'Каждый комплект готовится по стандартам Кубка мира',
-    hint: 'Нажмите или наведите на точки + для просмотра деталей',
+    hint: 'Нажмите на точки + для просмотра деталей',
   },
   ar: {
-    kicker: 'فحص المعدات الدقيق · معايير القمة',
     title: 'كل طقم مجهز بأعلى دقة قبل النزول للمنحدر',
     hint: 'انقر على علامات + لاستعراض التفاصيل التقنية',
   },
@@ -142,32 +138,29 @@ export default function GearXRayHotspots({
   return (
     <section
       data-sp-reveal
-      class="sp-glass-card rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 sm:p-8 flex flex-col gap-6"
+      class="rounded-xl border border-[#262E38] bg-[#12161C] p-6 sm:p-8 flex flex-col gap-6"
     >
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p class="font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#38BDF8]">
-            {h.kicker}
-          </p>
-          <h2 class="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F6FA]">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F6F8]">
             {h.title}
           </h2>
         </div>
-        <p class="font-mono text-[11px] text-slate-400">{h.hint}</p>
+        <p class="text-xs text-[#939CA8]">{h.hint}</p>
       </div>
 
-      <div class="relative aspect-[16/9] min-h-[220px] sm:min-h-[260px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#06080D]">
+      <div class="relative aspect-[16/9] min-h-[240px] sm:min-h-[300px] w-full overflow-hidden rounded-lg border border-white/10 bg-[#0A0C0F]">
         <img
           src={imageUrl}
           alt={h.title}
           width="1600"
           height="900"
           loading="lazy"
-          class="h-full w-full object-cover opacity-80"
+          class="h-full w-full object-cover opacity-85"
         />
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D]/90 via-[#06080D]/25 to-[#06080D]/40"
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C0F]/85 via-transparent to-[#0A0C0F]/25"
         />
 
         {HOTSPOTS.map((spot) => {
@@ -176,62 +169,60 @@ export default function GearXRayHotspots({
             <button
               key={spot.id}
               type="button"
-              data-sp-frost-btn
               aria-label={spot.title[lang]}
               aria-pressed={isActive}
               onMouseEnter={() => setActiveId(spot.id)}
               onFocus={() => setActiveId(spot.id)}
               onClick={() => setActiveId(spot.id)}
               style={{ insetInlineStart: `${spot.xPercent}%`, top: `${spot.yPercent}%` }}
-              class={`sp-snow-btn absolute -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full border flex items-center justify-center font-mono text-sm font-bold cursor-pointer transition-all duration-300 ${
+              class={`absolute z-10 -translate-x-1/2 -translate-y-1/2 h-10 w-10 rounded-full border-2 flex items-center justify-center font-mono text-base font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F05A1A] ${
                 isActive
-                  ? 'border-[#38BDF8] bg-[#38BDF8] text-[#06080D] scale-110 shadow-[0_0_24px_rgba(56,189,248,0.65)]'
-                  : 'border-white/40 bg-[#06080D]/80 text-[#F4F6FA] hover:border-[#38BDF8] hover:scale-105'
+                  ? 'border-[#F05A1A] bg-[#F05A1A] text-[#0A0C0F]'
+                  : 'border-[#F4F6F8]/80 bg-[#0A0C0F]/85 text-[#F4F6F8] hover:border-[#F05A1A] hover:text-[#F05A1A]'
               }`}
             >
-              <span aria-hidden="true">+</span>
+              <span aria-hidden="true" class="leading-none">+</span>
             </button>
           );
         })}
 
-        {/* Frosted glass active callout card */}
-        <div class="absolute bottom-3 inset-x-3 hidden rounded-2xl border border-[#38BDF8]/35 bg-[#06080D]/88 p-4 backdrop-blur-xl shadow-2xl sm:block sm:bottom-5 sm:start-5 sm:end-auto sm:max-w-sm">
+        {/* Active technical spec callout */}
+        <div class="absolute bottom-3 inset-x-3 hidden rounded-lg border border-white/15 bg-[#0A0C0F]/92 p-4 sm:block sm:bottom-5 sm:start-5 sm:end-auto sm:max-w-sm">
           <div class="flex items-center gap-2.5">
-            <span class="rounded-md border border-[#38BDF8]/35 bg-[#38BDF8]/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#38BDF8]">
+            <span class="rounded-[4px] bg-[#F05A1A] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0A0C0F]">
               {active.code}
             </span>
-            <h3 class="font-display text-sm sm:text-base font-bold text-[#F4F6FA]">
+            <h3 class="font-display text-sm sm:text-base font-bold text-[#F4F6F8]">
               {active.title[lang]}
             </h3>
           </div>
-          <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+          <p class="mt-1.5 text-xs leading-relaxed text-[#C4CCD6]">
             {active.detail[lang]}
           </p>
         </div>
       </div>
 
-      <article class="rounded-2xl border border-[#38BDF8]/30 bg-[#06080D]/80 p-4 sm:hidden">
+      <article class="rounded-lg border border-[#262E38] bg-[#0A0C0F] p-4 sm:hidden">
         <div class="flex items-center gap-2.5">
-          <span class="rounded-md border border-[#38BDF8]/35 bg-[#38BDF8]/15 px-2 py-1 font-mono text-[10px] font-bold text-[#38BDF8]">{active.code}</span>
-          <h3 class="font-display text-sm font-bold text-[#F4F6FA]">{active.title[lang]}</h3>
+          <span class="rounded-[4px] bg-[#F05A1A] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0A0C0F]">{active.code}</span>
+          <h3 class="font-display text-sm font-bold text-[#F4F6F8]">{active.title[lang]}</h3>
         </div>
-        <p class="mt-2 text-xs leading-relaxed text-slate-300">{active.detail[lang]}</p>
+        <p class="mt-2 text-xs leading-relaxed text-[#C4CCD6]">{active.detail[lang]}</p>
       </article>
 
-      {/* Quick pill selector for easy keyboard/mobile switching */}
-      <div class="flex flex-wrap gap-2.5">
+      <div class="flex flex-wrap gap-2">
         {HOTSPOTS.map((spot) => {
           const isActive = spot.id === active.id;
           return (
             <button
               key={spot.id}
               type="button"
-              data-sp-frost-btn
               onClick={() => setActiveId(spot.id)}
-              class={`sp-snow-btn inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-xs font-semibold cursor-pointer transition-all ${
+              aria-pressed={isActive}
+              class={`inline-flex min-h-10 items-center rounded-md border px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors ${
                 isActive
-                  ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                  : 'border-white/10 bg-[#06080D]/70 text-slate-400 hover:text-[#F4F6FA]'
+                  ? 'border-[#F05A1A] bg-[#F05A1A] text-[#0A0C0F]'
+                  : 'border-[#262E38] bg-[#0A0C0F] text-[#939CA8] hover:border-white/25 hover:text-[#F4F6F8]'
               }`}
             >
               {spot.title[lang]}

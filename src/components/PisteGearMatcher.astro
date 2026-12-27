@@ -16,16 +16,16 @@ const defaultActive = 'red';
 
 <div
   data-piste-matcher
-  class="rounded-2xl border border-white/[0.08] bg-[#06080D]/85 p-5 sm:p-6 flex flex-col gap-4"
+  class="rounded-2xl border border-white/[0.08] bg-[#0A0C0F]/85 p-5 sm:p-6 flex flex-col gap-4"
 >
   <div class="flex flex-col gap-1">
-    <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+    <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-[#F05A1A]">
       {dict.pisteMatcherBadge}
     </span>
-    <h3 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6FA]">
+    <h3 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6F8]">
       {dict.pisteMatcherTitle}
     </h3>
-    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+    <p class="text-xs sm:text-sm text-[#939CA8] leading-relaxed">
       {dict.pisteMatcherSubtitle}
     </p>
   </div>
@@ -41,8 +41,8 @@ const defaultActive = 'red';
           aria-selected={active ? 'true' : 'false'}
           class={`min-h-11 rounded-xl border px-3 py-2 text-start flex flex-col gap-0.5 cursor-pointer sp-transition ${
             active
-              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/12 text-[#F4F6FA]'
-              : 'border-white/10 bg-[#0D111A] text-slate-400 hover:border-white/25 hover:text-[#F4F6FA]'
+              ? 'border-[#F05A1A]/70 bg-[#F05A1A]/10 text-[#F4F6F8]'
+              : 'border-white/10 bg-[#12161C] text-[#939CA8] hover:border-white/25 hover:text-[#F4F6F8]'
           }`}
         >
           <span class="flex items-center gap-1.5 font-display text-xs sm:text-sm font-extrabold">
@@ -52,7 +52,7 @@ const defaultActive = 'red';
             />
             <span class="min-w-0 whitespace-normal break-words leading-snug">{match.difficultyLabel[lang]}</span>
           </span>
-          <span class="min-w-0 font-mono text-[10px] text-slate-400 whitespace-normal break-words leading-snug">
+          <span class="min-w-0 font-mono text-[10px] text-[#939CA8] whitespace-normal break-words leading-snug">
             {match.pisteNames[lang]}
           </span>
         </button>
@@ -69,33 +69,33 @@ const defaultActive = 'red';
       <div
         role="tabpanel"
         data-piste-panel={match.id}
-        class={`${active ? 'flex' : 'hidden'} flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#0D111A] p-4`}
+        class={`${active ? 'flex' : 'hidden'} flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#12161C] p-4`}
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <p class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
               {dict.pisteMatcherRecommendedLabel}
             </p>
-            <p class="font-display text-base sm:text-lg font-extrabold text-[#F4F6FA]">
+            <p class="font-display text-base sm:text-lg font-extrabold text-[#F4F6F8]">
               {match.recommendedClass[lang]}
             </p>
           </div>
-          <span class="rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-1 font-mono text-xs font-bold text-[#38BDF8]">
+          <span class="rounded-full border border-[#F05A1A]/45 bg-[#F05A1A]/10 px-3 py-1 font-mono text-xs font-bold text-[#F05A1A]">
             {dict.pisteMatcherFlexLabel}: {match.flexRange}
           </span>
         </div>
 
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p class="text-xs sm:text-sm text-[#C4CCD6] leading-relaxed">
           {match.reason[lang]}
         </p>
 
         <div class="pt-1">
           <a
             href={targetHref}
-            class="inline-flex items-center justify-center gap-2 min-h-11 w-full sm:w-auto rounded-full border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 text-xs font-extrabold uppercase tracking-wider text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+            class="inline-flex items-center justify-center gap-2 min-h-11 w-full sm:w-auto rounded-full border border-[#F05A1A]/60 bg-[#F05A1A]/15 px-5 text-xs font-extrabold uppercase tracking-wider text-[#F4F6F8] hover:bg-[#F05A1A]/25 sp-transition"
           >
             <span>{dict.pisteMatcherCta}</span>
-            <Icon name="arrow-right" size={15} class="text-[#38BDF8]" />
+            <Icon name="arrow-right" size={15} class="text-[#F05A1A]" />
           </a>
         </div>
       </div>
@@ -105,5 +105,5 @@ const defaultActive = 'red';
 
 <script
   is:inline
-  set:html={`(()=>{function initMatchers(){document.querySelectorAll('[data-piste-matcher]').forEach(function(root){if(root.dataset.spBound==='1')return;root.dataset.spBound='1';var tabs=root.querySelectorAll('[data-piste-tab]');var panels=root.querySelectorAll('[data-piste-panel]');tabs.forEach(function(btn){btn.addEventListener('click',function(){var target=btn.getAttribute('data-piste-tab');tabs.forEach(function(t){var on=t.getAttribute('data-piste-tab')===target;t.setAttribute('aria-selected',on?'true':'false');t.className=on?'min-h-11 rounded-xl border px-3 py-2 text-start flex flex-col gap-0.5 cursor-pointer sp-transition border-[#38BDF8]/70 bg-[#38BDF8]/12 text-[#F4F6FA]':'min-h-11 rounded-xl border px-3 py-2 text-start flex flex-col gap-0.5 cursor-pointer sp-transition border-white/10 bg-[#0D111A] text-slate-400 hover:border-white/25 hover:text-[#F4F6FA]';});panels.forEach(function(p){var show=p.getAttribute('data-piste-panel')===target;p.classList.toggle('hidden',!show);p.classList.toggle('flex',show);});});});});}initMatchers();document.addEventListener('astro:page-load',initMatchers);})();`}
+  set:html={`(()=>{function initMatchers(){document.querySelectorAll('[data-piste-matcher]').forEach(function(root){if(root.dataset.spBound==='1')return;root.dataset.spBound='1';var tabs=root.querySelectorAll('[data-piste-tab]');var panels=root.querySelectorAll('[data-piste-panel]');tabs.forEach(function(btn){btn.addEventListener('click',function(){var target=btn.getAttribute('data-piste-tab');tabs.forEach(function(t){var on=t.getAttribute('data-piste-tab')===target;t.setAttribute('aria-selected',on?'true':'false');t.className=on?'min-h-11 rounded-xl border px-3 py-2 text-start flex flex-col gap-0.5 cursor-pointer sp-transition border-[#F05A1A]/70 bg-[#F05A1A]/10 text-[#F4F6F8]':'min-h-11 rounded-xl border px-3 py-2 text-start flex flex-col gap-0.5 cursor-pointer sp-transition border-white/10 bg-[#12161C] text-[#939CA8] hover:border-white/25 hover:text-[#F4F6F8]';});panels.forEach(function(p){var show=p.getAttribute('data-piste-panel')===target;p.classList.toggle('hidden',!show);p.classList.toggle('flex',show);});});});});}initMatchers();document.addEventListener('astro:page-load',initMatchers);})();`}
 />

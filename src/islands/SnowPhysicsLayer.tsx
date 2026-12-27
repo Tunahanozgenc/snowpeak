@@ -29,8 +29,8 @@ function buildFlakeSprite(radius: number, innerAlpha: number, midAlpha: number):
     const c = dim / 2;
     const grad = octx.createRadialGradient(c, c, 0, c, c, radius);
     grad.addColorStop(0, `rgba(248, 251, 255, ${innerAlpha})`);
-    grad.addColorStop(0.48, `rgba(224, 242, 254, ${midAlpha})`);
-    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    grad.addColorStop(0.48, `rgba(244, 246, 248, ${midAlpha})`);
+    grad.addColorStop(1, 'rgba(244, 246, 248, 0)');
     octx.fillStyle = grad;
     octx.beginPath();
     octx.arc(c, c, radius, 0, Math.PI * 2);
@@ -83,17 +83,13 @@ export default function SnowPhysicsLayer() {
         return false;
       };
 
-      // 2. Auto-tag 100% of action/CTA buttons outside header/nav
+      // Snow-roof tagging intentionally disabled for Swiss Alpine architectural precision
       const btnNodes = document.querySelectorAll<HTMLElement>(
-        'main button:not([disabled]), main a.sp-snow-btn, main a.sp-frost-btn, main a.sp-cta-glow, main a[data-sp-frost-btn], footer a.sp-frost-btn, footer button'
+        'main button:not([disabled]), footer button'
       );
       for (const btn of btnNodes) {
-        if (isBlockedContext(btn)) continue;
-        const rect = btn.getBoundingClientRect();
-        if (rect.width > 0 && rect.width < 40 && rect.height < 40) continue;
-        if (!btn.hasAttribute('data-sp-snow-roof')) {
-          btn.setAttribute('data-sp-snow-roof', 'button');
-        }
+        btn.removeAttribute('data-sp-snow-roof');
+        btn.removeAttribute('data-sp-snow-state');
       }
 
       // 3. Auto-tag widget islands, bento cards & media frames
@@ -345,7 +341,7 @@ export default function SnowPhysicsLayer() {
         if (p.kind === 'clump') {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
-          ctx.fillStyle = '#F4F6FA';
+          ctx.fillStyle = '#F4F6F8';
           ctx.beginPath();
           ctx.roundRect(-p.r, -p.r * 0.68, p.r * 2, p.r * 1.36, p.r * 0.5);
           ctx.fill();
@@ -379,7 +375,7 @@ export default function SnowPhysicsLayer() {
     const unsubscribe = subscribeSnowPhysics(spawnEvent);
 
     // Universal delegated full-width + corner frost shedding for buttons & snow roofs
-    const BTN_SELECTOR = '[data-sp-snow-roof], [data-sp-frost-btn], .sp-snow-btn, button[type="submit"], a.sp-cta-glow';
+    const BTN_SELECTOR = 'button[type="submit"], a.sp-cta-glow';
     let lastDelegatedAt = 0;
     const handleDelegated = (e: Event) => {
       const target = e.target;

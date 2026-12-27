@@ -192,13 +192,13 @@ export default function CouponForm({
         {/* Pass Header */}
         <div class="flex items-start justify-between gap-4">
           <div class="space-y-1">
-            <span class="font-mono text-[10px] font-bold tracking-[0.22em] text-[#38BDF8] uppercase">
+            <span class="font-mono text-[10px] font-bold tracking-[0.22em] text-[#F05A1A] uppercase">
               {shopName} · {formatAltitudeMeters(3176, lang)} EJDER
             </span>
             <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#F8FAFC]">
               ALPINE DIGITAL PASS
             </h2>
-            <p class="font-mono text-[11px] text-slate-400">
+            <p class="font-mono text-[11px] text-[#939CA8]">
               39°51&apos;N 41°16&apos;E · ERZURUM
             </p>
           </div>
@@ -207,12 +207,12 @@ export default function CouponForm({
             class={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.16em] uppercase ${
               issued
                 ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
-                : 'border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]'
+                : 'border border-[#F05A1A]/45 bg-[#F05A1A]/10 text-[#F05A1A]'
             }`}
           >
             <span
-              class={`h-1.5 w-1.5 rounded-full animate-pulse ${
-                issued ? 'bg-emerald-400' : 'bg-[#38BDF8]'
+              class={`h-1.5 w-1.5 rounded-full  ${
+                issued ? 'bg-emerald-400' : 'bg-[#F05A1A]'
               }`}
             />
             <span>{issued ? 'ACTIVE' : 'READY'}</span>
@@ -222,7 +222,7 @@ export default function CouponForm({
         {/* Pass Specs Grid */}
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-2xl border border-white/10 bg-[#050811]/80 p-3">
-            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
               PASS HOLDER
             </div>
             <div class="mt-1 min-w-0 font-display text-sm font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug uppercase">
@@ -230,10 +230,10 @@ export default function CouponForm({
             </div>
           </div>
           <div class="rounded-2xl border border-white/10 bg-[#050811]/80 p-3">
-            <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
               {dict.couponDiscountLabel}
             </div>
-            <div class="mt-1 font-display text-lg font-extrabold tabular-nums text-[#38BDF8]">
+            <div class="mt-1 font-display text-lg font-extrabold tabular-nums text-[#F05A1A]">
               %{formatNumber(discountPreview, lang)} OFF
             </div>
           </div>
@@ -246,7 +246,7 @@ export default function CouponForm({
 
         {/* Bottom stub with micro-barcode & code */}
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <svg viewBox="0 0 180 24" class="h-6 w-40 text-slate-200/85" aria-hidden="true">
+          <svg viewBox="0 0 180 24" class="h-6 w-40 text-[#E3E7EC]/85" aria-hidden="true">
             {[2, 7, 10, 15, 19, 25, 29, 34, 41, 45, 51, 55, 62, 67, 71, 78, 84, 88, 95, 101, 106, 112, 118, 125, 130, 137, 143, 148, 156, 162, 168, 174].map(
               (x, idx) => (
                 <rect key={x} x={x} y="2" width={idx % 3 === 0 ? 3 : 1.5} height="20" fill="currentColor" />
@@ -266,13 +266,13 @@ export default function CouponForm({
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div class="lg:col-span-6">{digitalSkiPassCard}</div>
 
-        <div class="lg:col-span-6 rounded-3xl border border-[#38BDF8]/50 bg-[#0A101F]/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col justify-between gap-5 sp-reveal">
+        <div class="lg:col-span-6 rounded-3xl border border-[#F05A1A]/55 bg-[#12161C]/90 backdrop-blur-sm p-6 sm:p-8 flex flex-col justify-between gap-5 sp-reveal">
           <div class="flex items-center gap-3">
-            <div class="h-12 w-12 rounded-2xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8] flex items-center justify-center shrink-0">
+            <div class="h-12 w-12 rounded-2xl border border-[#F05A1A]/45 bg-[#F05A1A]/15 text-[#F05A1A] flex items-center justify-center shrink-0">
               <Icon name="ticket" size={24} />
             </div>
             <div>
-              <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+              <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[#F05A1A]">
                 {dict.couponCodeLabel}
               </p>
               <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider tabular-nums text-[#F8FAFC]">
@@ -283,14 +283,14 @@ export default function CouponForm({
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-[#050811]/80 border border-white/10 p-4">
             <div>
-              <span class="text-xs text-slate-400">{dict.couponDiscountLabel}</span>
+              <span class="text-xs text-[#939CA8]">{dict.couponDiscountLabel}</span>
               <p class="font-display text-xl font-bold tabular-nums text-emerald-400">
                 %{formatNumber(issued.discountPercent, lang)}
               </p>
             </div>
             {issued.validUntil && (
               <div>
-                <span class="text-xs text-slate-400">{dict.couponValidUntilLabel}</span>
+                <span class="text-xs text-[#939CA8]">{dict.couponValidUntilLabel}</span>
                 <p class="text-sm font-semibold tabular-nums text-[#F8FAFC]">
                   {formatDateTime(issued.validUntil, lang)}
                 </p>
@@ -302,9 +302,9 @@ export default function CouponForm({
             <button
               type="button"
               onClick={handleCopy}
-              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#050811]/80 px-5 text-sm font-semibold text-[#F8FAFC] hover:border-[#38BDF8] sp-transition cursor-pointer"
+              class="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border border-white/15 bg-[#050811]/80 px-5 text-sm font-semibold text-[#F8FAFC] hover:border-[#F05A1A] sp-transition cursor-pointer"
             >
-              <Icon name={copied ? 'check' : 'copy'} size={17} class="text-[#38BDF8]" />
+              <Icon name={copied ? 'check' : 'copy'} size={17} class="text-[#F05A1A]" />
               <span>{issued.code}</span>
             </button>
 
@@ -328,7 +328,7 @@ export default function CouponForm({
 
       <form
         onSubmit={handleSubmit}
-        class="lg:col-span-7 rounded-3xl border border-white/10 bg-[#0A101F]/85 backdrop-blur-xl p-6 sm:p-7 flex flex-col gap-4 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]"
+        class="lg:col-span-7 rounded-3xl border border-white/10 bg-[#12161C]/85 backdrop-blur-sm p-6 sm:p-7 flex flex-col gap-4 shadow-[0_24px_56px_-26px_rgba(5,8,17,0.95)]"
         noValidate
       >
         {errorMsg && (
@@ -353,7 +353,7 @@ export default function CouponForm({
             autoComplete="name"
             value={fullName}
             onInput={(e) => setFullName((e.currentTarget as HTMLInputElement).value)}
-            class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/85 px-3.5 text-sm text-[#F8FAFC] focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/25"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/85 px-3.5 text-sm text-[#F8FAFC] focus:border-[#F05A1A] focus:outline-none focus:ring-2 focus:ring-[#F05A1A]/25"
           />
         </label>
 
@@ -370,7 +370,7 @@ export default function CouponForm({
             placeholder="05XX XXX XX XX"
             value={phone}
             onInput={(e) => setPhone((e.currentTarget as HTMLInputElement).value)}
-            class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/85 px-3.5 text-sm tabular-nums text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/25"
+            class="min-h-11 rounded-xl border border-white/15 bg-[#050811]/85 px-3.5 text-sm tabular-nums text-[#F8FAFC] placeholder:text-[#8E97A3] focus:border-[#F05A1A] focus:outline-none focus:ring-2 focus:ring-[#F05A1A]/25"
           />
         </label>
 
@@ -394,14 +394,14 @@ export default function CouponForm({
             }}
             class={`relative inline-flex h-7 w-14 shrink-0 items-center rounded-full border transition-all duration-200 cursor-pointer ${
               isStudent
-                ? 'border-[#38BDF8]/80 bg-gradient-to-r from-slate-800 to-sky-950 shadow-[0_0_16px_rgba(56,189,248,0.35)]'
+                ? 'border-[#F05A1A]/80 bg-gradient-to-r from-slate-800 to-sky-950 '
                 : 'border-white/15 bg-slate-900'
             }`}
           >
             <span
               class={`inline-block h-5 w-5 rounded-full transition-transform duration-200 ${
                 isStudent
-                  ? 'translate-x-7 bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]'
+                  ? 'translate-x-7 bg-[#F05A1A] shadow-[0_0_10px_#F05A1A]'
                   : 'translate-x-1 bg-slate-400'
               }`}
             />
@@ -416,9 +416,9 @@ export default function CouponForm({
             required
             checked={kvkkConsent}
             onChange={(e) => setKvkkConsent((e.currentTarget as HTMLInputElement).checked)}
-            class="mt-1 h-5 w-5 rounded accent-[#38BDF8] shrink-0"
+            class="mt-1 h-5 w-5 rounded accent-[#F05A1A] shrink-0"
           />
-          <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+          <span class="text-xs sm:text-sm text-[#E3E7EC] leading-relaxed">
             {dict.kvkkConsentLabel} *
           </span>
         </label>
@@ -432,15 +432,15 @@ export default function CouponForm({
             onChange={(e) =>
               setMarketingConsent((e.currentTarget as HTMLInputElement).checked)
             }
-            class="mt-1 h-5 w-5 rounded accent-[#38BDF8] shrink-0"
+            class="mt-1 h-5 w-5 rounded accent-[#F05A1A] shrink-0"
           />
-          <span class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          <span class="text-xs sm:text-sm text-[#939CA8] leading-relaxed">
             {dict.marketingConsentLabel}
           </span>
         </label>
 
-        <p class="text-xs text-slate-400 flex items-center gap-1.5">
-          <Icon name="shield" size={14} class="text-[#38BDF8]" />
+        <p class="text-xs text-[#939CA8] flex items-center gap-1.5">
+          <Icon name="shield" size={14} class="text-[#F05A1A]" />
           <span>{dict.noTcNote}</span>
         </p>
 

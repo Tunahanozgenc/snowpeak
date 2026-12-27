@@ -5,9 +5,6 @@ interface Props {
 }
 
 const { size = 24, className = '' } = Astro.props;
-const uid = Math.random().toString(36).slice(2, 7);
-const glacialGradId = `sp-glacial-${uid}`;
-const summitGradId = `sp-summit-${uid}`;
 ---
 
 <svg
@@ -19,49 +16,14 @@ const summitGradId = `sp-summit-${uid}`;
   aria-hidden="true"
   class={className}
 >
-  <defs>
-    <linearGradient id={glacialGradId} x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#7DD3FC" />
-      <stop offset="55%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#0284C7" />
-    </linearGradient>
-    <linearGradient id={summitGradId} x1="12" y1="5" x2="20" y2="17" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#BAE6FD" />
-    </linearGradient>
-  </defs>
-  <!-- Deep obsidian shadow massif -->
-  <path
-    d="M3 25L12.2 7.5L17.4 17.2L22.2 10.6L29 25H3Z"
-    fill="#0B1017"
-    stroke="#38BDF8"
-    stroke-opacity="0.45"
-    stroke-width="1.2"
-    stroke-linejoin="round"
-  />
-  <!-- Vibrant glacial-cyan primary ridge facet -->
-  <path
-    d="M12.2 7.5L17.4 17.2L14.3 25H3L12.2 7.5Z"
-    fill={`url(#${glacialGradId})`}
-    fill-opacity="0.92"
-  />
-  <!-- Luminous ice-white specular summit facet -->
-  <path
-    d="M12.2 7.5L15.1 13L12.8 14.5L11.2 12.6L8.9 14L12.2 7.5Z"
-    fill={`url(#${summitGradId})`}
-  />
-  <!-- Secondary alpine peak glacial highlight -->
-  <path
-    d="M22.2 10.6L25.6 17.8L22.5 19.1L20.9 16.4L18.8 17.8L22.2 10.6Z"
-    fill="#7DD3FC"
-    fill-opacity="0.88"
-  />
-  <!-- Razor-sharp ice base line -->
-  <path
-    d="M4.5 25H27.5"
-    stroke="#F8FBFF"
-    stroke-opacity="0.7"
-    stroke-width="1.4"
-    stroke-linecap="round"
-  />
+  <!-- Rear secondary peak -->
+  <path d="M16.5 24.5L22.5 11.5L29 24.5H16.5Z" fill="#525C69" />
+  <!-- Main massif shadow facet -->
+  <path d="M3 24.5L12.5 7L21.5 24.5H3Z" fill="#F4F6F8" />
+  <!-- Machined dark ridge cut -->
+  <path d="M12.5 7L16.8 15.4L14.2 17L12.2 13.8L9.6 16L12.5 7Z" fill="#0A0C0F" fill-opacity="0.22" />
+  <!-- Rescue Orange summit marker beacon -->
+  <path d="M12.5 7L15.1 12.1L12.5 10.6L9.9 12.1L12.5 7Z" fill="#F05A1A" />
+  <!-- Base datum line -->
+  <rect x="3" y="25.5" width="26" height="1.8" rx="0.9" fill="#F4F6F8" fill-opacity="0.7" />
 </svg>

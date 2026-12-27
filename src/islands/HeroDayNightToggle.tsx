@@ -8,10 +8,10 @@ export interface HeroDayNightToggleProps {
 }
 
 const LABELS: Record<Lang, { day: string; night: string; hours: string }> = {
-  tr: { day: 'Gündüz Zirve', night: 'Gece Kayağı', hours: '16:00 – 20:00' },
-  en: { day: 'Day Summit', night: 'Night Skiing', hours: '16:00 – 20:00' },
-  ru: { day: 'Днём на пике', night: 'Ночное катание', hours: '16:00 – 20:00' },
-  ar: { day: 'قمة النهار', night: 'تزلج ليلي', hours: '16:00 – 20:00' },
+  tr: { day: 'Gündüz', night: 'Gece Kayağı', hours: '16:00 – 20:00' },
+  en: { day: 'Day', night: 'Night', hours: '16:00 – 20:00' },
+  ru: { day: 'День', night: 'Ночь', hours: '16:00 – 20:00' },
+  ar: { day: 'نهار', night: 'ليل', hours: '16:00 – 20:00' },
 };
 
 export default function HeroDayNightToggle({
@@ -30,7 +30,7 @@ export default function HeroDayNightToggle({
       bgImg.style.opacity = '0.25';
       window.setTimeout(() => {
         bgImg.src = next === 'night' ? nightImageUrl : dayImageUrl;
-        bgImg.style.opacity = '0.82';
+        bgImg.style.opacity = '0.88';
       }, 150);
     }
     if (glow) {
@@ -40,36 +40,32 @@ export default function HeroDayNightToggle({
   };
 
   return (
-    <div class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#06080D]/80 p-1 backdrop-blur-xl">
+    <div class="inline-flex items-center gap-0.5 rounded-md border border-white/15 bg-[#0A0C0F]/90 p-0.5">
       <button
         type="button"
-        data-sp-frost-btn
         aria-pressed={mode === 'day'}
         onClick={() => switchMode('day')}
-        class={`sp-snow-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase cursor-pointer transition-all ${
+        class={`inline-flex min-h-9 items-center gap-1.5 rounded-[4px] px-3 py-1.5 font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
           mode === 'day'
-            ? 'bg-[#F4F6FA] text-[#06080D] shadow-sm'
-            : 'text-slate-300 hover:text-[#F4F6FA]'
+            ? 'bg-[#F4F6F8] text-[#0A0C0F]'
+            : 'text-[#939CA8] hover:text-[#F4F6F8]'
         }`}
       >
-        <span aria-hidden="true">☀</span>
         <span>{l.day}</span>
       </button>
 
       <button
         type="button"
-        data-sp-frost-btn
         aria-pressed={mode === 'night'}
         onClick={() => switchMode('night')}
-        class={`sp-snow-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase cursor-pointer transition-all ${
+        class={`inline-flex min-h-9 items-center gap-1.5 rounded-[4px] px-3 py-1.5 font-mono text-[11px] font-semibold cursor-pointer transition-colors ${
           mode === 'night'
-            ? 'bg-[#38BDF8] text-[#06080D] shadow-[0_0_20px_rgba(56,189,248,0.45)]'
-            : 'text-slate-300 hover:text-[#F4F6FA]'
+            ? 'bg-[#F05A1A] text-[#0A0C0F]'
+            : 'text-[#939CA8] hover:text-[#F4F6F8]'
         }`}
       >
-        <span aria-hidden="true">☾</span>
         <span>{l.night}</span>
-        <span class="hidden sm:inline opacity-75">· {l.hours}</span>
+        <span class="hidden sm:inline opacity-80">{l.hours}</span>
       </button>
     </div>
   );

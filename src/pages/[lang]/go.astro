@@ -62,21 +62,21 @@ const passClientConfig = {
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Express Hub Card + Quick Links -->
       <div class="lg:col-span-5 flex flex-col gap-4">
-        <div class="rounded-3xl border border-white/[0.08] bg-[#0D111A] p-6 text-center flex flex-col items-center gap-3">
-          <div class="h-14 w-14 rounded-2xl border border-[#38BDF8]/40 bg-[#06080D] flex items-center justify-center">
+        <div class="rounded-3xl border border-white/[0.08] bg-[#12161C] p-6 text-center flex flex-col items-center gap-3">
+          <div class="h-14 w-14 rounded-2xl border border-[#F05A1A]/45 bg-[#0A0C0F] flex items-center justify-center">
             <BrandLogo size={28} />
           </div>
-          <h1 class="font-display text-2xl font-extrabold text-[#F4F6FA]">{shop.name}</h1>
-          <p class="text-xs text-slate-400">{dict.brandTagline}</p>
+          <h1 class="font-display text-2xl font-extrabold text-[#F4F6F8]">{shop.name}</h1>
+          <p class="text-xs text-[#939CA8]">{dict.brandTagline}</p>
 
           {weather && weather.tempC !== null && (
-            <div class="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/30 bg-[#06080D] px-3.5 py-1.5 font-mono text-xs text-[#F4F6FA]">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+            <div class="inline-flex items-center gap-2 rounded-full border border-[#F05A1A]/40 bg-[#0A0C0F] px-3.5 py-1.5 font-mono text-xs text-[#F4F6F8]">
+              <span class="h-1.5 w-1.5 rounded-full bg-[#F05A1A]" />
               <span>{formatNumber(weather.tempC, lang)}°C</span>
               {weather.pisteStatus !== 'unknown' && (
                 <>
                   <span class="text-slate-600">·</span>
-                  <span class="text-[#38BDF8]">
+                  <span class="text-[#F05A1A]">
                     {weather.pisteStatus === 'caution' ? dict.weatherPisteCaution : dict.weatherPisteOpen}
                   </span>
                 </>
@@ -89,27 +89,27 @@ const passClientConfig = {
           {shop.features.wizard && (
             <a
               href={`/${lang}/paket`}
-              class="flex items-center justify-between rounded-2xl border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 py-4 font-display text-sm font-extrabold text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+              class="flex items-center justify-between rounded-2xl border border-[#F05A1A]/60 bg-[#F05A1A]/15 px-5 py-4 font-display text-sm font-extrabold text-[#F4F6F8] hover:bg-[#F05A1A]/25 sp-transition"
             >
               <span>{dict.heroCta}</span>
-              <Icon name="arrow-right" size={18} class="text-[#38BDF8]" />
+              <Icon name="arrow-right" size={18} class="text-[#F05A1A]" />
             </a>
           )}
 
           <a
             href={`/${lang}/fiyatlar`}
-            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#12161C] px-5 py-4 font-display text-sm font-bold text-[#F4F6F8] hover:border-[#F05A1A]/50 sp-transition"
           >
             <span>{dict.navPriceList}</span>
-            <Icon name="arrow-right" size={18} class="text-slate-400" />
+            <Icon name="arrow-right" size={18} class="text-[#939CA8]" />
           </a>
 
           <a
             href={`/${lang}/urunler`}
-            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-5 py-4 font-display text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+            class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#12161C] px-5 py-4 font-display text-sm font-bold text-[#F4F6F8] hover:border-[#F05A1A]/50 sp-transition"
           >
             <span>{dict.navCatalog}</span>
-            <Icon name="arrow-right" size={18} class="text-slate-400" />
+            <Icon name="arrow-right" size={18} class="text-[#939CA8]" />
           </a>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -117,16 +117,16 @@ const passClientConfig = {
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#0D111A] px-4 py-3.5 font-display text-xs sm:text-sm font-bold text-[#F4F6FA] hover:border-[#38BDF8]/45 sp-transition"
+              class="flex items-center justify-between rounded-2xl border border-white/[0.08] bg-[#12161C] px-4 py-3.5 font-display text-xs sm:text-sm font-bold text-[#F4F6F8] hover:border-[#F05A1A]/50 sp-transition"
             >
               <span>{googleMapLabel}</span>
-              <Icon name="map-pin" size={16} class="text-[#38BDF8]" />
+              <Icon name="map-pin" size={16} class="text-[#F05A1A]" />
             </a>
             <a
               href={yandexMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-[#0D111A] px-4 py-3.5 font-display text-xs sm:text-sm font-bold text-[#F4F6FA] hover:border-amber-300 sp-transition"
+              class="flex items-center justify-between rounded-2xl border border-amber-400/25 bg-[#12161C] px-4 py-3.5 font-display text-xs sm:text-sm font-bold text-[#F4F6F8] hover:border-amber-300 sp-transition"
             >
               <span>{yandexMapLabel}</span>
               <Icon name="map-pin" size={16} class="text-amber-300" />
@@ -148,15 +148,15 @@ const passClientConfig = {
       </div>
 
       <!-- Offline Saved Mountain QR Pass Section -->
-      <section class="lg:col-span-7 rounded-3xl border border-[#38BDF8]/30 bg-[#0D111A] p-6 sm:p-7 flex flex-col gap-5">
+      <section class="lg:col-span-7 rounded-3xl border border-[#F05A1A]/40 bg-[#12161C] p-6 sm:p-7 flex flex-col gap-5">
         <div class="flex flex-col gap-1 border-b border-white/[0.08] pb-4">
-          <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-[#38BDF8]">
+          <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-[#F05A1A]">
             {dict.offlinePassSavedBadge}
           </span>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#F4F6FA]">
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-[#F4F6F8]">
             {dict.offlinePassTitle}
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          <p class="text-xs sm:text-sm text-[#939CA8] leading-relaxed">
             {dict.offlinePassSubtitle}
           </p>
         </div>
@@ -164,61 +164,61 @@ const passClientConfig = {
         {/* Empty State (hidden when a saved pass exists in localStorage) */}
         <div
           id="sp-offline-pass-empty"
-          class="rounded-2xl border border-dashed border-white/15 bg-[#06080D]/70 p-6 text-center flex flex-col items-center gap-3"
+          class="rounded-2xl border border-dashed border-white/15 bg-[#0A0C0F]/70 p-6 text-center flex flex-col items-center gap-3"
         >
-          <p class="font-display text-base font-bold text-[#F4F6FA]">{dict.offlinePassEmptyTitle}</p>
-          <p class="text-xs sm:text-sm text-slate-400 max-w-md">{dict.offlinePassEmptyBody}</p>
+          <p class="font-display text-base font-bold text-[#F4F6F8]">{dict.offlinePassEmptyTitle}</p>
+          <p class="text-xs sm:text-sm text-[#939CA8] max-w-md">{dict.offlinePassEmptyBody}</p>
           {shop.features.wizard && (
             <a
               href={`/${lang}/paket`}
-              class="mt-1 inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/55 bg-[#38BDF8]/15 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#F4F6FA] hover:bg-[#38BDF8]/25 sp-transition"
+              class="mt-1 inline-flex items-center gap-2 rounded-full border border-[#F05A1A]/60 bg-[#F05A1A]/15 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#F4F6F8] hover:bg-[#F05A1A]/25 sp-transition"
             >
               <span>{dict.offlinePassEmptyCta}</span>
-              <Icon name="arrow-right" size={14} class="text-[#38BDF8]" />
+              <Icon name="arrow-right" size={14} class="text-[#F05A1A]" />
             </a>
           )}
         </div>
 
         {/* Active Offline Pass Card (populated from localStorage sp_saved_passes_v1) */}
         <div id="sp-offline-pass-card" class="hidden flex-col gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center rounded-2xl border border-white/[0.08] bg-[#06080D] p-4 sm:p-5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center rounded-2xl border border-white/[0.08] bg-[#0A0C0F] p-4 sm:p-5">
             <div class="sm:col-span-7 flex flex-col gap-3">
               <div>
-                <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
                   {dict.leadReferenceLabel}
                 </span>
-                <p id="sp-pass-code" class="font-mono text-2xl font-extrabold tracking-widest text-[#38BDF8] tabular-nums" />
+                <p id="sp-pass-code" class="font-mono text-2xl font-extrabold tracking-widest text-[#F05A1A] tabular-nums" />
               </div>
 
               <div class="grid grid-cols-3 gap-2 text-xs">
                 <div>
-                  <span class="text-slate-400">{dict.leadDaysLabel}</span>
-                  <p id="sp-pass-days" class="font-mono text-sm font-bold text-[#F4F6FA] tabular-nums" />
+                  <span class="text-[#939CA8]">{dict.leadDaysLabel}</span>
+                  <p id="sp-pass-days" class="font-mono text-sm font-bold text-[#F4F6F8] tabular-nums" />
                 </div>
                 <div>
-                  <span class="text-slate-400">{dict.wizardRidersLabel}</span>
-                  <p id="sp-pass-riders" class="font-mono text-sm font-bold text-[#F4F6FA] tabular-nums" />
+                  <span class="text-[#939CA8]">{dict.wizardRidersLabel}</span>
+                  <p id="sp-pass-riders" class="font-mono text-sm font-bold text-[#F4F6F8] tabular-nums" />
                 </div>
                 <div>
-                  <span class="text-slate-400">{dict.leadTotalLabel}</span>
-                  <p id="sp-pass-total" class="font-mono text-sm font-bold text-[#F4F6FA] tabular-nums" />
+                  <span class="text-[#939CA8]">{dict.leadTotalLabel}</span>
+                  <p id="sp-pass-total" class="font-mono text-sm font-bold text-[#F4F6F8] tabular-nums" />
                 </div>
               </div>
             </div>
 
-            <div class="sm:col-span-5 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F4F6FA] p-3">
+            <div class="sm:col-span-5 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-[#F4F6F8] p-3">
               <div id="sp-pass-qr" class="flex items-center justify-center" />
-              <span id="sp-pass-qr-code" class="font-mono text-[10px] font-bold tracking-widest text-[#06080D]" />
+              <span id="sp-pass-qr-code" class="font-mono text-[10px] font-bold tracking-widest text-[#0A0C0F]" />
             </div>
           </div>
 
           <div class="flex flex-col gap-2">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
               {dict.leadItemsLabel}
             </span>
             <ul
               id="sp-pass-items"
-              class="space-y-1.5 rounded-2xl border border-white/[0.08] bg-[#06080D] p-4 text-sm text-[#F4F6FA]"
+              class="space-y-1.5 rounded-2xl border border-white/[0.08] bg-[#0A0C0F] p-4 text-sm text-[#F4F6F8]"
             />
           </div>
 
@@ -228,7 +228,7 @@ const passClientConfig = {
             <button
               id="sp-pass-clear"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#06080D] px-4 py-2 text-xs font-semibold text-slate-300 hover:border-rose-400/50 hover:text-rose-300 sp-transition cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0A0C0F] px-4 py-2 text-xs font-semibold text-[#C4CCD6] hover:border-rose-400/50 hover:text-rose-300 sp-transition cursor-pointer"
             >
               <Icon name="trash" size={14} />
               <span>{dict.offlinePassClearLabel}</span>
@@ -354,7 +354,7 @@ const passClientConfig = {
           const nameSpan = document.createElement('span');
           nameSpan.textContent = `${it.title}${it.size ? ` (${it.size})` : ''}`;
           const qtySpan = document.createElement('span');
-          qtySpan.className = 'font-mono text-xs text-[#38BDF8]';
+          qtySpan.className = 'font-mono text-xs text-[#F05A1A]';
           qtySpan.textContent = `×${formatNumber(it.quantity || 1, cfg.lang)}`;
           li.append(nameSpan, qtySpan);
           itemsEl.appendChild(li);
@@ -379,7 +379,7 @@ const passClientConfig = {
                 : '';
           const badge = document.createElement('span');
           badge.className =
-            'inline-flex items-center rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/12 px-3 py-1 text-xs font-semibold text-[#38BDF8]';
+            'inline-flex items-center rounded-full border border-[#F05A1A]/40 bg-[#F05A1A]/10 px-3 py-1 text-xs font-semibold text-[#F05A1A]';
           badge.textContent = `${cfg.labels.hotelLabel}: ${active.hotelDelivery.hotelName}${win ? ` · ${win}` : ''}`;
           badgesEl.appendChild(badge);
         }

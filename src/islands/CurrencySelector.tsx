@@ -74,8 +74,8 @@ export default function CurrencySelector({ lang, variant = 'default' }: Currency
             onClick={() => selectOption(option.code)}
             class={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-bold sp-transition ${
               option.code === currency
-                ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#38BDF8]'
-                : 'border-white/10 bg-[#0D111A]/90 text-slate-300 hover:border-[#38BDF8]/40'
+                ? 'border-[#F05A1A]/65 bg-[#F05A1A]/15 text-[#F05A1A]'
+                : 'border-white/10 bg-[#12161C]/90 text-[#C4CCD6] hover:border-[#F05A1A]/45'
             }`}
           >
             <span>{option.symbol}</span>
@@ -96,11 +96,11 @@ export default function CurrencySelector({ lang, variant = 'default' }: Currency
         aria-expanded={open}
         aria-controls="sp-currency-options"
         onClick={() => setOpen((value) => !value)}
-        class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-[#0D111A]/90 px-3 text-xs font-bold tracking-wider text-[#F4F6FA] hover:border-[#38BDF8]/55 sp-transition"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/15 bg-[#12161C]/90 px-3 text-xs font-bold tracking-wider text-[#F4F6F8] hover:border-[#F05A1A]/60 sp-transition"
       >
-        <span class="font-display text-sm text-[#38BDF8]">{selected.symbol}</span>
+        <span class="font-display text-sm text-[#F05A1A]">{selected.symbol}</span>
         <span>{selected.code}</span>
-        <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5 text-slate-400">
+        <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3.5 w-3.5 text-[#939CA8]">
           <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
@@ -122,7 +122,7 @@ export default function CurrencySelector({ lang, variant = 'default' }: Currency
               document.activeElement.click();
             }
           }}
-          class="absolute end-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-white/15 bg-[#0D111A]/95 p-1.5 shadow-2xl backdrop-blur-xl"
+          class="absolute end-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-white/15 bg-[#12161C]/95 p-1.5 shadow-2xl backdrop-blur-sm"
         >
           {OPTIONS.map((option) => {
             const active = option.code === currency;
@@ -134,8 +134,8 @@ export default function CurrencySelector({ lang, variant = 'default' }: Currency
                 onClick={() => selectOption(option.code)}
                 class={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-start text-xs font-semibold sp-transition ${
                   active
-                    ? 'bg-[#38BDF8]/15 text-[#38BDF8]'
-                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-[#F4F6FA]'
+                    ? 'bg-[#F05A1A]/15 text-[#F05A1A]'
+                    : 'text-[#C4CCD6] hover:bg-white/[0.06] hover:text-[#F4F6F8]'
                 }`}
               >
                 <span class="flex min-w-0 items-center gap-2.5">

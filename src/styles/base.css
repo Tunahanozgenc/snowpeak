@@ -1,7 +1,8 @@
 /*
  * SnowPeak Palandöken — Base Styles & Tailwind v4 Theme Bindings
+ * Hallmark: precision-basalt-rescue-orange (Arc'teryx × Salomon S/LAB × Swiss Federal Alpine Monograph)
  * Rule: Logical Tailwind utilities ONLY (ms-, me-, ps-, pe-, text-start, text-end, start-, end-).
- * Pure CSS animations only (<= 300ms), disabled under prefers-reduced-motion.
+ * Pure CSS transitions <= 280ms, zero neon glow soup, zero chunky snow-cap SVG overlays.
  */
 
 @import "./tokens.css";
@@ -109,12 +110,12 @@
   }
 
   ::selection {
-    background-color: var(--color-accent-container);
-    color: var(--color-accent-on-container);
+    background-color: var(--color-accent);
+    color: #0A0C0F;
   }
 }
 
-/* ── View Transitions & Pure CSS Animations (<= 300ms) ────────────────────── */
+/* ── View Transitions & Subtle Motion ─────────────────────────────────────── */
 
 @view-transition {
   navigation: auto;
@@ -122,7 +123,7 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 220ms;
+  animation-duration: 180ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -138,31 +139,13 @@
 }
 
 @keyframes sp-marquee-loop {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes sp-marquee-loop-rtl {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes sp-pulse-soft {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .sp-reveal {
@@ -170,16 +153,14 @@
 }
 
 .sp-transition {
-  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
-  transition-duration: var(--duration-base);
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--duration-fast);
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sp-marquee-viewport {
   overflow: hidden;
   width: 100%;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
 
 .sp-marquee-track {
@@ -211,49 +192,26 @@ html[dir="rtl"] .sp-marquee-track {
 }
 
 .sp-status-dot {
-  animation: sp-pulse-soft 2.4s ease-in-out infinite;
+  opacity: 1;
 }
 
-/* ── Alpine Editorial Depth & Interactive Surfaces ────────────────────────── */
+/* ── Machined Technical Surfaces (Zero Neon, Zero Glass Soup) ─────────────── */
 
 .sp-alpine-hero {
   position: relative;
   background-color: var(--color-surface);
-  background-image:
-    radial-gradient(
-      ellipse 80% 60% at 15% 0%,
-      color-mix(in srgb, var(--color-accent) 14%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 60% 50% at 90% 100%,
-      color-mix(in srgb, var(--color-cta) 10%, transparent),
-      transparent 70%
-    );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-text) 10%, transparent),
-    var(--shadow-md);
+  border: 1px solid var(--color-border);
 }
 
 .sp-glass-card {
   background-color: var(--color-surface);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-surface-elevated) 55%, transparent) 0%,
-    var(--color-surface) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-text) 8%, transparent),
-    var(--shadow-sm);
-  transition: border-color var(--duration-base) cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow var(--duration-base) cubic-bezier(0.22, 1, 0.36, 1);
+  border-color: var(--color-border);
+  box-shadow: none;
+  transition: border-color var(--duration-fast) ease;
 }
 
 .sp-glass-card:hover {
-  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-accent) 16%, transparent),
-    var(--shadow-md);
+  border-color: rgba(244, 246, 248, 0.22);
 }
 
 .sp-scroll-progress {
@@ -263,13 +221,7 @@ html[dir="rtl"] .sp-marquee-track {
   height: 2px;
   z-index: 60;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-accent) 35%, transparent) 0%,
-    var(--color-accent) 70%,
-    #f4f6fa 100%
-  );
-  box-shadow: 0 0 10px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background-color: var(--color-accent);
   transform: scaleX(0);
   transform-origin: 0% 50%;
   will-change: transform;
@@ -279,38 +231,29 @@ html[dir="rtl"] .sp-scroll-progress {
   transform-origin: 100% 50%;
 }
 
+/* Milled button class (legacy selector kept for markup compatibility; ZERO snow cap) */
 .sp-snow-btn {
   position: relative;
-  overflow: visible;
-  box-shadow:
-    inset 0 2px 0 color-mix(in srgb, #f4f6fa 42%, transparent),
-    inset 0 4px 10px -4px color-mix(in srgb, #38bdf8 28%, transparent),
-    0 12px 28px -16px rgba(0, 0, 0, 0.85);
-  transition: border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  box-shadow: none;
+  transition: border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 }
 
 .sp-snow-btn:hover {
-  border-color: color-mix(in srgb, #38bdf8 55%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #38bdf8 40%, transparent),
-    0 0 22px -6px color-mix(in srgb, #38bdf8 32%, transparent);
+  border-color: rgba(244, 246, 248, 0.35);
 }
 
 .sp-cta-glow {
   background-color: var(--color-cta);
   color: var(--color-cta-text);
-  box-shadow:
-    0 8px 24px color-mix(in srgb, var(--color-cta) 28%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent);
+  box-shadow: none;
 }
 
 .sp-cta-glow:hover {
-  filter: brightness(1.06);
-  box-shadow:
-    0 12px 28px color-mix(in srgb, var(--color-cta) 38%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent);
+  background-color: #FF6B2B;
 }
 
 .sp-cta-glow:active {
@@ -322,8 +265,8 @@ html[dir="rtl"] .sp-scroll-progress {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
   background-color: var(--color-surface-low);
   padding-inline: 0.875rem;
   padding-block: 0.5rem;
@@ -333,79 +276,53 @@ html[dir="rtl"] .sp-scroll-progress {
 }
 
 .sp-size-chip:hover:not(:disabled) {
-  border-color: var(--color-accent);
+  border-color: var(--color-outline);
   background-color: var(--color-surface-elevated);
 }
 
 .sp-size-chip[aria-pressed="true"],
 .sp-size-chip[data-selected="true"] {
   border-color: var(--color-accent);
-  background-color: color-mix(in srgb, var(--color-accent-container) 55%, var(--color-surface));
-  color: var(--color-accent-on-container);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  background-color: var(--color-accent-container);
+  color: var(--color-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .sp-card-hover:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--color-text) 12%, transparent),
-      var(--shadow-md);
+    border-color: rgba(244, 246, 248, 0.28);
   }
 }
 
-/* ── Apple-Style Scrollytelling, Spotlight Bento & Ambient Hero ───────────── */
+/* ── Subtle Editorial Depth ──────────────────────────────────────────────── */
 
 @keyframes sp-hero-ambient {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
+  from { transform: scale(1.04); }
+  to { transform: scale(1); }
 }
 
 .sp-hero-bg {
-  animation: sp-hero-ambient 12s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sp-hero-ambient 10s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform;
 }
 
 .sp-bento-card {
   position: relative;
   overflow: hidden;
-  background-color: color-mix(in srgb, var(--color-surface) 84%, transparent);
-  backdrop-filter: blur(16px);
-  border-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
 }
 
 .sp-bento-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  background: radial-gradient(
-    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    color-mix(in srgb, var(--color-accent) 16%, transparent),
-    transparent 65%
-  );
-  z-index: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sp-bento-card:hover::before {
-    opacity: 1;
-  }
+  display: none;
 }
 
 .sp-scroll-reveal {
-  opacity: 0.94;
-  transform: translate3d(0, 14px, 0);
+  opacity: 0.96;
+  transform: translate3d(0, 10px, 0);
   transition:
-    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
@@ -432,6 +349,107 @@ html[dir="rtl"] .sp-scroll-progress {
   min-height: var(--cta-height-min);
 }
 
+/* Neutralized legacy frost/snow-cap visual noise */
+.sp-frost-card {
+  border-color: var(--color-border);
+  box-shadow: none;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.sp-frost-card.is-active,
+.sp-frost-card--featured {
+  border-color: rgba(240, 90, 26, 0.5);
+  box-shadow: none;
+}
+
+.sp-frost-spotlight,
+.sp-frost-sheen,
+.sp-btn-sheen {
+  display: none;
+}
+
+.sp-goggle-shell {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+}
+
+.sp-mountain-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sp-mountain-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(244, 246, 248, 0.2), var(--color-accent));
+}
+
+.sp-mountain-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border-radius: 9999px;
+  background: #F4F6F8;
+  border: 2px solid var(--color-accent);
+  box-shadow: none;
+}
+
+.sp-mountain-range::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(244, 246, 248, 0.2), var(--color-accent));
+}
+
+.sp-mountain-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #F4F6F8;
+  border: 2px solid var(--color-accent);
+  box-shadow: none;
+}
+
+.sp-pass-foil {
+  background: var(--color-surface);
+}
+
+.sp-pass-perforation {
+  border-top: 1px dashed var(--color-border);
+}
+
+.sp-showroom-card {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: none;
+  transition: transform var(--duration-base) cubic-bezier(0.16, 1, 0.3, 1),
+    border-color var(--duration-fast) ease;
+}
+
+.sp-showroom-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(244, 246, 248, 0.28);
+}
+
+@keyframes sp-ken-burns-kf {
+  0% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.sp-ken-burns {
+  animation: sp-ken-burns-kf 10s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Snow-cap SVG mask permanently disabled for clean architectural precision */
+[data-sp-snow-roof]::before {
+  display: none !important;
+  content: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -445,12 +463,9 @@ html[dir="rtl"] .sp-scroll-progress {
     transition-duration: 0.01ms !important;
   }
 
-  .sp-marquee-track {
-    animation: none !important;
-    transform: none !important;
-  }
-
-  .sp-hero-bg {
+  .sp-marquee-track,
+  .sp-hero-bg,
+  .sp-ken-burns {
     animation: none !important;
     transform: none !important;
   }
@@ -463,257 +478,5 @@ html[dir="rtl"] .sp-scroll-progress {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
-  }
-}
-
-/* ==========================================================================
-   Alpine Physics UI Kit (Frost-Melt Cards, Ski Controls & Unified Snow Roof)
-   ========================================================================== */
-
-.sp-frost-card {
-  --mx: 50%;
-  --my: 50%;
-  --melt: 0;
-  --rx: 0deg;
-  --ry: 0deg;
-  transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: border-color 650ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 650ms cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.sp-frost-card.is-active {
-  border-color: rgba(56, 189, 248, 0.32);
-  box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-.sp-frost-spotlight {
-  opacity: var(--melt);
-  background: radial-gradient(
-    300px circle at var(--mx) var(--my),
-    rgba(56, 189, 248, 0.09),
-    rgba(244, 246, 250, 0.03) 45%,
-    transparent 74%
-  );
-  transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.sp-frost-sheen {
-  background:
-    radial-gradient(circle at 12% 10%, rgba(248, 250, 252, 0.12), transparent 38%),
-    radial-gradient(circle at 88% 90%, rgba(56, 189, 248, 0.1), transparent 42%);
-  -webkit-mask-image: radial-gradient(
-    190px circle at var(--mx) var(--my),
-    rgba(0, 0, 0, calc(1 - var(--melt) * 0.85)) 0%,
-    rgba(0, 0, 0, 0.92) 68%,
-    #000 100%
-  );
-  mask-image: radial-gradient(
-    190px circle at var(--mx) var(--my),
-    rgba(0, 0, 0, calc(1 - var(--melt) * 0.85)) 0%,
-    rgba(0, 0, 0, 0.92) 68%,
-    #000 100%
-  );
-}
-
-.sp-frost-card--crystalline {
-  box-shadow:
-    0 20px 44px -24px rgba(5, 8, 17, 0.9),
-    inset 0 0 0 1px rgba(186, 230, 253, 0.22),
-    inset 0 0 32px rgba(56, 189, 248, 0.12);
-}
-
-@keyframes sp-trail-draw-kf {
-  0% { stroke-dashoffset: 340; }
-  100% { stroke-dashoffset: 0; }
-}
-
-.sp-trail-path {
-  stroke-dasharray: 340;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.sp-frost-card:hover .sp-trail-path,
-.sp-trail-path.is-drawing {
-  animation: sp-trail-draw-kf 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.sp-goggle-shell {
-  background: linear-gradient(
-    135deg,
-    rgba(15, 23, 42, 0.92) 0%,
-    rgba(14, 116, 144, 0.22) 50%,
-    rgba(5, 8, 17, 0.95) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(248, 250, 252, 0.2),
-    inset 0 -1px 0 rgba(56, 189, 248, 0.22),
-    0 12px 28px -12px rgba(5, 8, 17, 0.9);
-}
-
-.sp-mountain-range {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.sp-mountain-range::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.9));
-}
-
-.sp-mountain-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -8px;
-  border-radius: 9999px;
-  background: #F8FAFC;
-  border: 2px solid #38BDF8;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
-}
-
-.sp-mountain-range::-moz-range-track {
-  height: 4px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.9));
-}
-
-.sp-mountain-range::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 9999px;
-  background: #F8FAFC;
-  border: 2px solid #38BDF8;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
-}
-
-.sp-btn-sheen {
-  position: absolute;
-  inset: 0;
-  transform: translateX(-125%) skewX(-18deg);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(244, 246, 250, 0.14) 50%,
-    transparent 100%
-  );
-  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.group:hover .sp-btn-sheen {
-  transform: translateX(125%) skewX(-18deg);
-}
-
-.sp-frost-card--featured {
-  border-color: rgba(56, 189, 248, 0.38);
-  box-shadow:
-    0 28px 60px -26px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(244, 246, 250, 0.14);
-}
-
-.sp-pass-foil {
-  background-image:
-    linear-gradient(
-      135deg,
-      rgba(244, 246, 250, 0.04) 0%,
-      rgba(56, 189, 248, 0.04) 42%,
-      rgba(13, 17, 26, 0.96) 100%
-    );
-}
-
-.sp-pass-perforation {
-  border-top: 1px dashed rgba(255, 255, 255, 0.14);
-}
-
-.sp-showroom-card {
-  background: linear-gradient(180deg, rgba(13, 17, 26, 0.92) 0%, rgba(6, 8, 13, 0.98) 100%);
-  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), border-color 500ms ease, box-shadow 500ms ease;
-}
-
-.sp-showroom-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(56, 189, 248, 0.35);
-  box-shadow: 0 32px 64px -26px rgba(0, 0, 0, 0.98), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-@keyframes sp-ken-burns-kf {
-  0% { transform: scale(1.06); }
-  100% { transform: scale(1); }
-}
-
-.sp-ken-burns {
-  animation: sp-ken-burns-kf 12s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* ── Unified Corner-Hugging Smooth Snow Accumulation ([data-sp-snow-roof]) ─── */
-
-[data-sp-snow-roof] {
-  position: relative;
-}
-
-[data-sp-snow-roof]::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: 12px;
-  pointer-events: none;
-  z-index: 15;
-  border-start-start-radius: inherit;
-  border-start-end-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    rgba(248, 251, 255, 0.98) 0%,
-    rgba(226, 241, 255, 0.92) 55%,
-    rgba(186, 230, 253, 0.58) 100%
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  filter: drop-shadow(0 3px 6px rgba(6, 8, 13, 0.38)) drop-shadow(0 1px 5px rgba(56, 189, 248, 0.28));
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,0 L200,0 L200,7 C185,12 172,5 156,10 C140,14 124,6 106,10 C88,14 72,5 54,10 C36,14 18,6 0,8 Z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0,0 L200,0 L200,7 C185,12 172,5 156,10 C140,14 124,6 106,10 C88,14 72,5 54,10 C36,14 18,6 0,8 Z'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  transform-origin: top center;
-  transform: scaleY(0.14);
-  opacity: 0.35;
-  will-change: transform, opacity;
-}
-
-[data-sp-snow-roof="button"]::before {
-  height: 13px;
-}
-
-[data-sp-snow-roof="card"]::before,
-[data-sp-snow-roof="inset"]::before {
-  height: 10px;
-}
-
-[data-sp-snow-roof][data-sp-snow-state="regrowing"]::before {
-  transform: scaleY(1);
-  opacity: 0.95;
-  transition: transform 6.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 5.5s ease-out;
-}
-
-[data-sp-snow-roof="card"][data-sp-snow-state="regrowing"]::before,
-[data-sp-snow-roof="inset"][data-sp-snow-state="regrowing"]::before {
-  opacity: 0.82;
-}
-
-[data-sp-snow-roof][data-sp-snow-state="shed"]::before {
-  transform: scaleY(0);
-  opacity: 0;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-sp-snow-roof]::before {
-    display: none;
   }
 }

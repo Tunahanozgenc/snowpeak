@@ -1132,11 +1132,11 @@ export default function PackageWizard({
       {peakModeEnabled && (
         <div class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-200">
-            <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+            <span class="h-2 w-2 rounded-full bg-amber-400  shrink-0" />
             <span>{peakModeNote?.trim() || dict.peakModeDefaultBadge}</span>
           </div>
           {peakMultiplierPercent > 0 && (
-            <span class="rounded-full border border-amber-400/35 bg-[#06080D]/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+            <span class="rounded-full border border-amber-400/35 bg-[#0A0C0F]/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
               +{formatNumber(peakMultiplierPercent, lang)}%
             </span>
           )}
@@ -1145,13 +1145,13 @@ export default function PackageWizard({
 
       {/* Draft Restored Notice */}
       {draftRestored && (
-        <div class="rounded-2xl border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-slate-200">
+        <div class="rounded-2xl border border-[#F05A1A]/40 bg-[#F05A1A]/10 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-[#E3E7EC]">
           <span>{dict.wizardDraftRestoredNote}</span>
           <button
             type="button"
             onClick={() => setDraftRestored(false)}
             aria-label="Close"
-            class="text-slate-400 hover:text-[#F4F6FA]"
+            class="text-[#939CA8] hover:text-[#F4F6F8]"
           >
             <Icon name="close" size={14} />
           </button>
@@ -1252,7 +1252,7 @@ export default function PackageWizard({
                     featured={selected || product.isFeatured}
                     snowDusted={product.isFeatured}
                     topoLines
-                    className={`!p-0 ${selected ? 'ring-1 ring-[#38BDF8]/70' : ''}`}
+                    className={`!p-0 ${selected ? 'ring-1 ring-[#F05A1A]/70' : ''}`}
                   >
                     <button
                       type="button"
@@ -1283,20 +1283,20 @@ export default function PackageWizard({
                         <div
                           class={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 border ${
                             selected
-                              ? 'border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]'
-                              : 'border-white/10 bg-[#050811]/80 text-slate-400'
+                              ? 'border-[#F05A1A]/55 bg-[#F05A1A]/15 text-[#F05A1A]'
+                              : 'border-white/10 bg-[#050811]/80 text-[#939CA8]'
                           }`}
                         >
                           <Icon name={isBoard ? 'snowboard' : 'ski'} size={22} />
                         </div>
                         <div class="flex items-center gap-2">
                           {product.isFeatured && (
-                            <span class="rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase text-[#38BDF8]">
+                            <span class="rounded-full border border-[#F05A1A]/45 bg-[#F05A1A]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase text-[#F05A1A]">
                               PRO PICK
                             </span>
                           )}
                           {selected && (
-                            <span class="inline-flex items-center gap-1 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/50 px-2.5 py-1 text-xs font-semibold text-[#38BDF8]">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-[#F05A1A]/20 border border-[#F05A1A]/55 px-2.5 py-1 text-xs font-semibold text-[#F05A1A]">
                               <Icon name="check" size={14} />
                             </span>
                           )}
@@ -1308,7 +1308,7 @@ export default function PackageWizard({
                           {product.title}
                         </h3>
                         {product.description && (
-                          <p class="text-sm text-slate-400 leading-snug">
+                          <p class="text-sm text-[#939CA8] leading-snug">
                             {product.description}
                           </p>
                         )}
@@ -1318,12 +1318,12 @@ export default function PackageWizard({
                         {showPrices && product.priceDaily !== null ? (
                           <span class="font-display text-xl font-extrabold tabular-nums text-[#F8FAFC]">
                             {currency.format(product.priceDaily)}{' '}
-                            <span class="text-xs font-normal text-slate-400">
+                            <span class="text-xs font-normal text-[#939CA8]">
                               {dict.perDay}
                             </span>
                           </span>
                         ) : (
-                          <span class="text-xs text-slate-400">{dict.priceOnRequest}</span>
+                          <span class="text-xs text-[#939CA8]">{dict.priceOnRequest}</span>
                         )}
                       </div>
                     </button>
@@ -1424,7 +1424,7 @@ export default function PackageWizard({
                   <label for="wizard-days" class="font-display text-base font-bold text-[var(--color-text)]">
                     {dict.wizardDaysLabel}
                   </label>
-                  <p class="text-[11px] text-[#38BDF8]">{dict.wizardMultiDayDiscountNote}</p>
+                  <p class="text-[11px] text-[#F05A1A]">{dict.wizardMultiDayDiscountNote}</p>
                 </div>
               </div>
 
@@ -1470,7 +1470,7 @@ export default function PackageWizard({
                   <label for="wizard-riders" class="font-display text-base font-bold text-[var(--color-text)]">
                     {dict.wizardRidersLabel}
                   </label>
-                  <p class="text-[11px] text-[#38BDF8]">{dict.wizardGroupDiscountNote}</p>
+                  <p class="text-[11px] text-[#F05A1A]">{dict.wizardGroupDiscountNote}</p>
                 </div>
               </div>
 
@@ -1497,7 +1497,7 @@ export default function PackageWizard({
                     }}
                     class="h-11 w-16 min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-low)] text-center font-display text-base font-bold text-[var(--color-text)]"
                   />
-                  <span class="text-xs font-semibold text-slate-400">{dict.wizardRidersUnit}</span>
+                  <span class="text-xs font-semibold text-[#939CA8]">{dict.wizardRidersUnit}</span>
                 </div>
               </div>
               <button
@@ -1540,12 +1540,12 @@ export default function PackageWizard({
                 const selectedMemberVariant = memberVariants.find((variant) => variant.id === person.variantId);
                 const activeVariant = selectedMemberVariant ?? recommendedVariant;
                 return (
-                  <article key={`member-${index}`} class="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-white/10 bg-[#06080D]/70 p-4 flex flex-col gap-3">
-                    <h4 class="text-sm font-bold text-[#F4F6FA]">
+                  <article key={`member-${index}`} class="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-white/10 bg-[#0A0C0F]/70 p-4 flex flex-col gap-3">
+                    <h4 class="text-sm font-bold text-[#F4F6F8]">
                       {lang === 'tr' ? `Kişi ${index + 1}` : lang === 'ru' ? `Участник ${index + 1}` : lang === 'ar' ? `الشخص ${index + 1}` : `Person ${index + 1}`}
                     </h4>
                     <div class="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-[#939CA8]">
                         <span>{lang === 'tr' ? 'Boy (cm)' : lang === 'ru' ? 'Рост (см)' : lang === 'ar' ? 'الطول (سم)' : 'Height (cm)'}</span>
                         <input
                           type="number"
@@ -1560,10 +1560,10 @@ export default function PackageWizard({
                             ));
                             if (index === 0) setHeightCm(String(value));
                           }}
-                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#12161C] px-2 text-sm text-[#F4F6F8]"
                         />
                       </label>
-                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-[#939CA8]">
                         <span>{lang === 'tr' ? 'Ekipman' : lang === 'ru' ? 'Снаряжение' : lang === 'ar' ? 'المعدات' : 'Equipment'}</span>
                         <select
                           value={person.equipmentType}
@@ -1576,7 +1576,7 @@ export default function PackageWizard({
                                 : item
                             ));
                           }}
-                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#12161C] px-2 text-sm text-[#F4F6F8]"
                         >
                           <option value="ski">{lang === 'tr' ? 'Kayak' : lang === 'ru' ? 'Лыжи' : lang === 'ar' ? 'تزلج' : 'Ski'}</option>
                           <option value="snowboard">Snowboard</option>
@@ -1585,7 +1585,7 @@ export default function PackageWizard({
                       </label>
                     </div>
                     {memberProducts.length > 1 && (
-                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-[#939CA8]">
                         <span>{lang === 'tr' ? 'Ekipman modeli' : lang === 'ru' ? 'Модель' : lang === 'ar' ? 'نوع المعدات' : 'Equipment model'}</span>
                         <select
                           value={selectedMemberProduct?.id ?? ''}
@@ -1595,14 +1595,14 @@ export default function PackageWizard({
                               itemIndex === index ? { ...item, productId, variantId: '' } : item
                             ));
                           }}
-                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#12161C] px-2 text-sm text-[#F4F6F8]"
                         >
                           {memberProducts.map((product) => <option value={product.id}>{product.title}</option>)}
                         </select>
                       </label>
                     )}
                     {activeVariant && (
-                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-slate-400">
+                      <label class="flex min-w-0 flex-col gap-1 text-[11px] text-[#939CA8]">
                         <span>{lang === 'tr' ? 'Önerilen beden / boy' : lang === 'ru' ? 'Рекомендуемый размер' : lang === 'ar' ? 'المقاس المقترح' : 'Recommended size / length'}</span>
                         <select
                           value={activeVariant.id}
@@ -1612,7 +1612,7 @@ export default function PackageWizard({
                               itemIndex === index ? { ...item, variantId } : item
                             ));
                           }}
-                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#0D111A] px-2 text-sm text-[#F4F6FA]"
+                          class="box-border min-h-11 w-full min-w-0 max-w-full rounded-lg border border-white/15 bg-[#12161C] px-2 text-sm text-[#F4F6F8]"
                         >
                           {memberVariants.map((variant) => <option value={variant.id}>{variant.sizeLabel}</option>)}
                         </select>
@@ -1620,12 +1620,12 @@ export default function PackageWizard({
                     )}
                     {addonProducts.length > 0 && (
                       <fieldset class="flex flex-col gap-2">
-                        <legend class="text-[11px] text-slate-400">{lang === 'tr' ? 'Ekstralar' : lang === 'ru' ? 'Дополнительно' : lang === 'ar' ? 'إضافات' : 'Extras'}</legend>
+                        <legend class="text-[11px] text-[#939CA8]">{lang === 'tr' ? 'Ekstralar' : lang === 'ru' ? 'Дополнительно' : lang === 'ar' ? 'إضافات' : 'Extras'}</legend>
                         <div class="flex flex-wrap gap-2">
                           {addonProducts.map((addon) => {
                             const checked = person.addonProductIds.includes(addon.id);
                             return (
-                              <label key={addon.id} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2 text-xs text-slate-200">
+                              <label key={addon.id} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 px-2 text-xs text-[#E3E7EC]">
                                 <input
                                   type="checkbox"
                                   checked={checked}
@@ -1735,7 +1735,7 @@ export default function PackageWizard({
           <div
             class={`rounded-2xl border p-5 flex items-start justify-between gap-4 sp-transition ${
               damageProtection
-                ? 'border-[#38BDF8]/65 bg-[#38BDF8]/[0.07]'
+                ? 'border-[#F05A1A]/65 bg-[#F05A1A]/[0.07]'
                 : 'border-[var(--color-border)]/60 bg-[var(--color-surface)]'
             }`}
           >
@@ -1747,18 +1747,18 @@ export default function PackageWizard({
               class="flex items-start justify-between gap-4 w-full text-start cursor-pointer"
             >
               <div class="flex items-start gap-3">
-                <span class="h-11 w-11 rounded-xl bg-[#06080D] border border-white/10 flex items-center justify-center text-[#38BDF8] shrink-0">
+                <span class="h-11 w-11 rounded-xl bg-[#0A0C0F] border border-white/10 flex items-center justify-center text-[#F05A1A] shrink-0">
                   <Icon name="shield" size={20} />
                 </span>
                 <div class="flex flex-col gap-1">
-                  <span class="font-display text-sm sm:text-base font-bold text-[#F4F6FA]">
+                  <span class="font-display text-sm sm:text-base font-bold text-[#F4F6F8]">
                     {dict.wizardProtectionLabel}
                   </span>
-                  <span class="text-xs text-slate-400 leading-relaxed">
+                  <span class="text-xs text-[#939CA8] leading-relaxed">
                     {dict.wizardProtectionSub}
                   </span>
                   {showPrices && (
-                    <span class="font-mono text-xs font-bold text-[#38BDF8]">
+                    <span class="font-mono text-xs font-bold text-[#F05A1A]">
                       +{currency.format(damageProtectionFee)} {dict.wizardProtectionPerRider}
                     </span>
                   )}
@@ -1766,11 +1766,11 @@ export default function PackageWizard({
               </div>
               <span
                 class={`mt-1 h-7 w-12 rounded-full p-1 transition-colors shrink-0 ${
-                  damageProtection ? 'bg-[#38BDF8]' : 'bg-white/15'
+                  damageProtection ? 'bg-[#F05A1A]' : 'bg-white/15'
                 }`}
               >
                 <span
-                  class={`block h-5 w-5 rounded-full bg-[#06080D] transition-transform ${
+                  class={`block h-5 w-5 rounded-full bg-[#0A0C0F] transition-transform ${
                     damageProtection ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -1783,7 +1783,7 @@ export default function PackageWizard({
             <div
               class={`rounded-2xl border p-5 flex flex-col gap-4 sp-transition ${
                 hotelDelivery
-                  ? 'border-[#38BDF8]/65 bg-[#0D111A]'
+                  ? 'border-[#F05A1A]/65 bg-[#12161C]'
                   : 'border-[var(--color-border)]/60 bg-[var(--color-surface)]'
               }`}
             >
@@ -1795,12 +1795,12 @@ export default function PackageWizard({
                 class="flex items-start justify-between gap-4 w-full text-start cursor-pointer"
               >
                 <div class="flex items-start gap-3">
-                  <span class="h-11 w-11 rounded-xl bg-[#06080D] border border-white/10 flex items-center justify-center text-[#38BDF8] shrink-0">
+                  <span class="h-11 w-11 rounded-xl bg-[#0A0C0F] border border-white/10 flex items-center justify-center text-[#F05A1A] shrink-0">
                     <Icon name="map-pin" size={20} />
                   </span>
                   <div class="flex flex-col gap-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-display text-sm sm:text-base font-bold text-[#F4F6FA]">
+                      <span class="font-display text-sm sm:text-base font-bold text-[#F4F6F8]">
                         {dict.wizardHotelToggleLabel}
                       </span>
                       <span class="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
@@ -1809,18 +1809,18 @@ export default function PackageWizard({
                           : dict.wizardHotelFreeBadge}
                       </span>
                     </div>
-                    <span class="text-xs text-slate-400 leading-relaxed">
+                    <span class="text-xs text-[#939CA8] leading-relaxed">
                       {dict.wizardHotelToggleSub}
                     </span>
                   </div>
                 </div>
                 <span
                   class={`mt-1 h-7 w-12 rounded-full p-1 transition-colors shrink-0 ${
-                    hotelDelivery ? 'bg-[#38BDF8]' : 'bg-white/15'
+                    hotelDelivery ? 'bg-[#F05A1A]' : 'bg-white/15'
                   }`}
                 >
                   <span
-                    class={`block h-5 w-5 rounded-full bg-[#06080D] transition-transform ${
+                    class={`block h-5 w-5 rounded-full bg-[#0A0C0F] transition-transform ${
                       hotelDelivery ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -1829,12 +1829,12 @@ export default function PackageWizard({
 
               {hotelDelivery && (
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/[0.08]">
-                  <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                  <label class="flex flex-col gap-1.5 text-xs font-medium text-[#C4CCD6]">
                     <span>{dict.wizardHotelSelectLabel}</span>
                     <select
                       value={hotelChoice}
                       onChange={(e) => setHotelChoice((e.currentTarget as HTMLSelectElement).value)}
-                      class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                      class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 text-sm text-[#F4F6F8]"
                     >
                       {PALANDOKEN_HOTELS.map((h) => (
                         <option key={h} value={h}>
@@ -1846,7 +1846,7 @@ export default function PackageWizard({
                   </label>
 
                   {hotelChoice === '__custom__' ? (
-                    <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                    <label class="flex flex-col gap-1.5 text-xs font-medium text-[#C4CCD6]">
                       <span>{dict.wizardHotelCustomLabel} *</span>
                       <input
                         type="text"
@@ -1854,11 +1854,11 @@ export default function PackageWizard({
                         placeholder={dict.wizardHotelCustomPlaceholder}
                         value={customHotelName}
                         onInput={(e) => setCustomHotelName((e.currentTarget as HTMLInputElement).value)}
-                        class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                        class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 text-sm text-[#F4F6F8]"
                       />
                     </label>
                   ) : (
-                    <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                    <label class="flex flex-col gap-1.5 text-xs font-medium text-[#C4CCD6]">
                       <span>{dict.wizardHotelRoomLabel}</span>
                       <input
                         type="text"
@@ -1866,13 +1866,13 @@ export default function PackageWizard({
                         placeholder={dict.wizardHotelRoomPlaceholder}
                         value={hotelRoomNote}
                         onInput={(e) => setHotelRoomNote((e.currentTarget as HTMLInputElement).value)}
-                        class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                        class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 text-sm text-[#F4F6F8]"
                       />
                     </label>
                   )}
 
                   {hotelChoice === '__custom__' && (
-                    <label class="sm:col-span-2 flex flex-col gap-1.5 text-xs font-medium text-slate-300">
+                    <label class="sm:col-span-2 flex flex-col gap-1.5 text-xs font-medium text-[#C4CCD6]">
                       <span>{dict.wizardHotelRoomLabel}</span>
                       <input
                         type="text"
@@ -1880,13 +1880,13 @@ export default function PackageWizard({
                         placeholder={dict.wizardHotelRoomPlaceholder}
                         value={hotelRoomNote}
                         onInput={(e) => setHotelRoomNote((e.currentTarget as HTMLInputElement).value)}
-                        class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3 text-sm text-[#F4F6FA]"
+                        class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3 text-sm text-[#F4F6F8]"
                       />
                     </label>
                   )}
 
                   <div class="sm:col-span-2 flex flex-col gap-1.5">
-                    <span class="text-xs font-medium text-slate-300">{dict.wizardHotelWindowLabel}</span>
+                    <span class="text-xs font-medium text-[#C4CCD6]">{dict.wizardHotelWindowLabel}</span>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {(
                         [
@@ -1900,8 +1900,8 @@ export default function PackageWizard({
                           onClick={() => setHotelWindow(opt.id)}
                           class={`min-h-11 rounded-xl border px-3 text-xs font-semibold text-start cursor-pointer sp-transition ${
                             hotelWindow === opt.id
-                              ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                              : 'border-white/10 bg-[#06080D] text-slate-400'
+                              ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                              : 'border-white/10 bg-[#0A0C0F] text-[#939CA8]'
                           }`}
                         >
                           {opt.label}
@@ -1923,7 +1923,7 @@ export default function PackageWizard({
               </h3>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-              <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
+              <label class="flex flex-col gap-1.5 text-xs font-medium text-[#939CA8]">
                 <span>{dict.wizardHeightLabel}</span>
                 <input
                   id="wizard-height"
@@ -1934,10 +1934,10 @@ export default function PackageWizard({
                   placeholder="175"
                   value={heightCm}
                   onInput={(e) => setHeightCm((e.currentTarget as HTMLInputElement).value)}
-                  class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm tabular-nums text-[#F4F6FA]"
+                  class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3.5 font-mono text-sm tabular-nums text-[#F4F6F8]"
                 />
               </label>
-              <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
+              <label class="flex flex-col gap-1.5 text-xs font-medium text-[#939CA8]">
                 <span>{dict.wizardWeightLabel}</span>
                 <input
                   id="wizard-weight"
@@ -1948,10 +1948,10 @@ export default function PackageWizard({
                   placeholder="72"
                   value={weightKg}
                   onInput={(e) => setWeightKg((e.currentTarget as HTMLInputElement).value)}
-                  class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm tabular-nums text-[#F4F6FA]"
+                  class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3.5 font-mono text-sm tabular-nums text-[#F4F6F8]"
                 />
               </label>
-              <label class="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
+              <label class="flex flex-col gap-1.5 text-xs font-medium text-[#939CA8]">
                 <span>{dict.wizardShoeLabel}</span>
                 <input
                   id="wizard-shoe"
@@ -1962,11 +1962,11 @@ export default function PackageWizard({
                   placeholder="42"
                   value={shoeSize}
                   onInput={(e) => setShoeSize((e.currentTarget as HTMLInputElement).value)}
-                  class="min-h-11 rounded-xl border border-white/15 bg-[#06080D] px-3.5 font-mono text-sm tabular-nums text-[#F4F6FA]"
+                  class="min-h-11 rounded-xl border border-white/15 bg-[#0A0C0F] px-3.5 font-mono text-sm tabular-nums text-[#F4F6F8]"
                 />
               </label>
               <div class="flex flex-col gap-1.5">
-                <span class="text-xs font-medium text-slate-400">
+                <span class="text-xs font-medium text-[#939CA8]">
                   {lang === 'en' ? 'Skill' : lang === 'ru' ? 'Уровень' : lang === 'ar' ? 'المستوى' : 'Seviye'}
                 </span>
                 <div class="grid grid-cols-3 gap-1">
@@ -1977,8 +1977,8 @@ export default function PackageWizard({
                       onClick={() => setSkillLevel(sk)}
                       class={`min-h-11 rounded-xl border text-[10px] font-bold uppercase cursor-pointer ${
                         skillLevel === sk
-                          ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                          : 'border-white/10 bg-[#06080D] text-slate-400'
+                          ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                          : 'border-white/10 bg-[#0A0C0F] text-[#939CA8]'
                       }`}
                     >
                       {sk === 'beginner' ? '1' : sk === 'intermediate' ? '2' : '3'}
@@ -2000,7 +2000,7 @@ export default function PackageWizard({
               return (
                 <div class="mt-1 flex flex-col gap-2.5">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[11px] font-mono text-slate-400">
+                    <span class="text-[11px] font-mono text-[#939CA8]">
                       {lang === 'en' ? 'Helmet:' : lang === 'ru' ? 'Шлем:' : lang === 'ar' ? 'الخوذة:' : 'Kask:'}
                     </span>
                     {HELMET_SIZES.map((h) => (
@@ -2010,16 +2010,16 @@ export default function PackageWizard({
                         onClick={() => setHelmetCode(h.code)}
                         class={`rounded-lg border px-2 py-1 font-mono text-[10px] font-bold cursor-pointer ${
                           helmetCode === h.code
-                            ? 'border-[#38BDF8]/70 bg-[#38BDF8]/15 text-[#F4F6FA]'
-                            : 'border-white/10 bg-[#06080D] text-slate-400'
+                            ? 'border-[#F05A1A]/70 bg-[#F05A1A]/15 text-[#F4F6F8]'
+                            : 'border-white/10 bg-[#0A0C0F] text-[#939CA8]'
                         }`}
                       >
                         {h.label}
                       </button>
                     ))}
                   </div>
-                  <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/25 bg-[#06080D] px-4 py-2.5 font-mono text-xs tabular-nums">
-                    <span class="text-slate-400">
+                  <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F05A1A]/35 bg-[#0A0C0F] px-4 py-2.5 font-mono text-xs tabular-nums">
+                    <span class="text-[#939CA8]">
                       {lang === 'en'
                         ? 'Recommended Fit:'
                         : lang === 'ru'
@@ -2028,11 +2028,11 @@ export default function PackageWizard({
                             ? 'المقاس المقترح:'
                             : 'Önerilen Kurulum:'}
                     </span>
-                    <div class="flex flex-wrap items-center gap-4 text-[#F4F6FA]">
-                      <span>Ski: <strong class="text-[#38BDF8]">{rec.skiLengthCm} cm</strong></span>
-                      <span>Board: <strong class="text-[#38BDF8]">{rec.boardLengthCm}{rec.wideBoardAlert ? 'W' : ''} cm</strong></span>
-                      <span>Boot: <strong class="text-[#38BDF8]">{bootNum} EU / {mp} MP</strong></span>
-                      <span>Flex: <strong class="text-[#38BDF8]">{getLocalizedBootFlex(skillLevel, 'ski', rec.wideBoardAlert, lang)}</strong></span>
+                    <div class="flex flex-wrap items-center gap-4 text-[#F4F6F8]">
+                      <span>Ski: <strong class="text-[#F05A1A]">{rec.skiLengthCm} cm</strong></span>
+                      <span>Board: <strong class="text-[#F05A1A]">{rec.boardLengthCm}{rec.wideBoardAlert ? 'W' : ''} cm</strong></span>
+                      <span>Boot: <strong class="text-[#F05A1A]">{bootNum} EU / {mp} MP</strong></span>
+                      <span>Flex: <strong class="text-[#F05A1A]">{getLocalizedBootFlex(skillLevel, 'ski', rec.wideBoardAlert, lang)}</strong></span>
                     </div>
                   </div>
                 </div>
@@ -2137,7 +2137,7 @@ export default function PackageWizard({
                   </div>
                 ))}
               {damageProtection && (
-                <div class="flex items-center justify-between gap-2 text-slate-200">
+                <div class="flex items-center justify-between gap-2 text-[#E3E7EC]">
                   <span>+ {dict.wizardProtectionLabel} (×{formatNumber(riderCount, lang)})</span>
                   {showPrices && quote && (
                     <span>{currency.format(quote.damageProtectionFee)}</span>
@@ -2145,7 +2145,7 @@ export default function PackageWizard({
                 </div>
               )}
               {activeHotelDelivery && resolvedHotelName && (
-                <div class="flex items-center justify-between gap-2 text-slate-200">
+                <div class="flex items-center justify-between gap-2 text-[#E3E7EC]">
                   <span>
                     + {dict.wizardHotelToggleLabel}: {resolvedHotelName}
                   </span>
@@ -2169,14 +2169,14 @@ export default function PackageWizard({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="whatsapp-preview-title"
-                    class="max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-emerald-400/40 bg-[#0D111A] p-5 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-3xl sm:p-6"
+                    class="max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-emerald-400/40 bg-[#12161C] p-5 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-3xl sm:p-6"
                   >
                     <div class="flex items-start justify-between gap-4">
                       <div>
                         <p class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300">
                           {lang === 'tr' ? 'DEMO SİPARİŞ ÖNİZLEMESİ' : lang === 'ru' ? 'ПРЕДПРОСМОТР ЗАКАЗА' : lang === 'ar' ? 'معاينة الطلب' : 'DEMO ORDER PREVIEW'}
                         </p>
-                        <h2 id="whatsapp-preview-title" class="mt-1 font-display text-xl font-bold text-[#F4F6FA]">
+                        <h2 id="whatsapp-preview-title" class="mt-1 font-display text-xl font-bold text-[#F4F6F8]">
                           {lang === 'tr' ? 'WhatsApp Sipariş Önizlemesi' : lang === 'ru' ? 'Предпросмотр заказа WhatsApp' : lang === 'ar' ? 'معاينة طلب واتساب' : 'WhatsApp Order Preview'}
                         </h2>
                       </div>
@@ -2184,17 +2184,17 @@ export default function PackageWizard({
                         type="button"
                         aria-label={lang === 'tr' ? 'Kapat' : lang === 'ru' ? 'Закрыть' : lang === 'ar' ? 'إغلاق' : 'Close'}
                         onClick={() => setWhatsappPreview(null)}
-                        class="min-h-11 rounded-xl border border-white/15 px-3 text-sm text-slate-200"
+                        class="min-h-11 rounded-xl border border-white/15 px-3 text-sm text-[#E3E7EC]"
                       >
                         ×
                       </button>
                     </div>
-                    <pre class="mt-5 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#06080D] p-4 text-sm leading-relaxed text-slate-200">{whatsappPreview.message}</pre>
+                    <pre class="mt-5 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#0A0C0F] p-4 text-sm leading-relaxed text-[#E3E7EC]">{whatsappPreview.message}</pre>
                     <div class="mt-5 flex flex-wrap justify-end gap-3">
                       <button
                         type="button"
                         onClick={() => setWhatsappPreview(null)}
-                        class="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-slate-200"
+                        class="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-[#E3E7EC]"
                       >
                         {lang === 'tr' ? 'Kapat' : lang === 'ru' ? 'Закрыть' : lang === 'ar' ? 'إغلاق' : 'Close'}
                       </button>
@@ -2364,13 +2364,13 @@ export default function PackageWizard({
 
       {/* Sticky Live Pricing & Savings Bar */}
       {primaryProduct && (
-        <div class="sticky bottom-3 z-30 min-w-0 rounded-2xl border border-[#38BDF8]/35 bg-[#0D111A]/95 px-4 py-3 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
+        <div class="sticky bottom-3 z-30 min-w-0 rounded-2xl border border-[#F05A1A]/40 bg-[#12161C]/95 px-4 py-3 backdrop-blur-sm shadow-2xl flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-col gap-0.5 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="min-w-0 break-words whitespace-normal leading-snug text-xs font-bold text-[#F4F6FA]">
+              <span class="min-w-0 break-words whitespace-normal leading-snug text-xs font-bold text-[#F4F6F8]">
                 {primaryProduct.title}
               </span>
-              <span class="font-mono text-[11px] text-slate-400">
+              <span class="font-mono text-[11px] text-[#939CA8]">
                 {formatNumber(riderCount, lang)} {dict.wizardRidersUnit} · {formatNumber(days, lang)}
               </span>
             </div>
@@ -2383,10 +2383,10 @@ export default function PackageWizard({
 
           <div class="flex items-center gap-3 ms-auto">
             <div class="text-end">
-              <p class="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <p class="font-mono text-[10px] uppercase tracking-wider text-[#939CA8]">
                 {dict.wizardEstimatedTotal}
               </p>
-              <p class="font-display text-lg sm:text-xl font-extrabold tabular-nums text-[#38BDF8]">
+              <p class="font-display text-lg sm:text-xl font-extrabold tabular-nums text-[#F05A1A]">
                 {showPrices && quote ? currency.format(quote.finalTotal) : dict.priceOnRequest}
               </p>
             </div>

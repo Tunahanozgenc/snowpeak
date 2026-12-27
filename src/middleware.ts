@@ -153,7 +153,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
         })
       : new Response(
-          '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — Not Found</title></head><body style="margin:0;background:#0F1419;color:#E6EDF3;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh"><main style="text-align:center;padding:24px"><h1 style="margin:0 0 8px">404</h1><p style="margin:0;color:#8B98A5">Store not found.</p></main></body></html>',
+          '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 — Not Found</title></head><body style="margin:0;background:#0A0C0F;color:#E6EDF3;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh"><main style="text-align:center;padding:24px"><h1 style="margin:0 0 8px">404</h1><p style="margin:0;color:#8B98A5">Store not found.</p></main></body></html>',
           {
             status: 404,
             headers: { 'Content-Type': 'text/html; charset=utf-8' },

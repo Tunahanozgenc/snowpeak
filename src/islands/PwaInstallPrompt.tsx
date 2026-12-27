@@ -127,11 +127,11 @@ export default function PwaInstallPrompt({ lang, variant = 'button' }: Props) {
         type="button"
         aria-label={copy.install}
         onClick={startInstall}
-        class={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 text-xs font-bold text-[#F4F6FA] hover:bg-[#38BDF8]/20 sp-transition ${
+        class={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#F05A1A]/40 bg-[#F05A1A]/10 px-3 text-xs font-bold text-[#F4F6F8] hover:bg-[#F05A1A]/20 sp-transition ${
           variant === 'compact' ? 'min-w-11 shrink-0 px-2.5' : 'w-full'
         }`}
       >
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-[#38BDF8]">
+        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-[#F05A1A]">
           <path d="M10 2v10m0 0 3.5-3.5M10 12 6.5 8.5M4 13v3h12v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span class={variant === 'compact' ? 'hidden sm:inline' : ''}>{copy.install}</span>
@@ -150,40 +150,40 @@ export default function PwaInstallPrompt({ lang, variant = 'button' }: Props) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="pwa-ios-guide-title"
-            class="w-full max-w-sm rounded-t-2xl border border-white/10 bg-[#0D111A] p-5 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-2xl sm:p-6"
+            class="w-full max-w-sm rounded-t-2xl border border-white/10 bg-[#12161C] p-5 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-2xl sm:p-6"
             dir={lang === 'ar' ? 'rtl' : 'ltr'}
           >
             <div class="flex items-start justify-between gap-3">
-              <h2 id="pwa-ios-guide-title" class="font-display text-lg font-bold text-[#F4F6FA]">{copy.iosTitle}</h2>
+              <h2 id="pwa-ios-guide-title" class="font-display text-lg font-bold text-[#F4F6F8]">{copy.iosTitle}</h2>
               <button
                 type="button"
                 aria-label={copy.close}
                 onClick={() => setGuideOpen(false)}
-                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/15 text-slate-200"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/15 text-[#E3E7EC]"
               >×</button>
             </div>
             <ol class="mt-4 flex flex-col gap-3">
-              <li class="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-slate-200">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/15 text-[#38BDF8]">
+              <li class="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-[#E3E7EC]">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F05A1A]/15 text-[#F05A1A]">
                   <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5">
                     <path d="M12 16V4m0 0L8 8m4-4 4 4M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </span>
-                <span><b class="me-1 text-[#38BDF8]">1.</b>{copy.iosStepOne}</span>
+                <span><b class="me-1 text-[#F05A1A]">1.</b>{copy.iosStepOne}</span>
               </li>
-              <li class="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-slate-200">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#38BDF8]/15 text-[#38BDF8]">
+              <li class="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-[#E3E7EC]">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F05A1A]/15 text-[#F05A1A]">
                   <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5">
                     <path d="M5 4h14v16H5zM9 8h6M9 12h6m-6 4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </span>
-                <span><b class="me-1 text-[#38BDF8]">2.</b>{copy.iosStepTwo}</span>
+                <span><b class="me-1 text-[#F05A1A]">2.</b>{copy.iosStepTwo}</span>
               </li>
             </ol>
             <button
               type="button"
               onClick={() => setGuideOpen(false)}
-              class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#38BDF8] px-4 text-sm font-bold text-[#06080D]"
+              class="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#F05A1A] px-4 text-sm font-bold text-[#0A0C0F]"
             >{copy.close}</button>
           </section>
         </div>

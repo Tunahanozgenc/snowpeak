@@ -46,11 +46,11 @@ export default function MobileStickyActionBar({ lang, startingPrice, href }: Pro
         : '30 Sn’de Ayırt';
 
   return (
-    <aside class="fixed inset-x-0 bottom-0 z-[60] border-t border-white/10 bg-[#0D111A]/95 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl md:hidden">
+    <aside class="fixed inset-x-0 bottom-0 z-[60] border-t border-white/10 bg-[#12161C]/95 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.35)] backdrop-blur-sm md:hidden">
       <div class="mx-auto flex max-w-lg items-center justify-between gap-3">
         <div class="min-w-0">
-          <span class="block text-[10px] text-slate-400">{lang === 'tr' ? 'Başlangıç fiyatı' : lang === 'ru' ? 'Цена от' : lang === 'ar' ? 'السعر يبدأ من' : 'Starting at'}</span>
-          <span class="font-display text-sm font-extrabold tabular-nums text-[#F4F6FA]">
+          <span class="block text-[10px] text-[#939CA8]">{lang === 'tr' ? 'Başlangıç fiyatı' : lang === 'ru' ? 'Цена от' : lang === 'ar' ? 'السعر يبدأ من' : 'Starting at'}</span>
+          <span class="font-display text-sm font-extrabold tabular-nums text-[#F4F6F8]">
             {startingPrice !== null ? currency.format(startingPrice) : 'WhatsApp'}
           </span>
         </div>

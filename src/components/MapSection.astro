@@ -27,7 +27,7 @@ const yandexLabel =
   aria-labelledby="map-section-title"
   class="sp-glass-card sp-bento-card rounded-2xl border border-[var(--color-border)]/70 p-4 sm:p-7 grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] items-stretch gap-4 sm:gap-6"
 >
-  <div class="order-2 lg:order-1 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#0D111A]/75 p-4 sm:p-5">
+  <div class="order-2 lg:order-1 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#12161C]/75 p-4 sm:p-5">
     <div class="flex flex-col gap-2">
       <div class="inline-flex items-center gap-2 self-start rounded-full border border-[var(--color-border)]/60 bg-[var(--color-surface-low)] px-3 py-1 text-xs font-semibold text-[var(--color-accent)]">
         <Icon name="map-pin" size={14} />
@@ -39,10 +39,10 @@ const yandexLabel =
       <p class="text-sm text-[var(--color-muted)]">{dict.trustNearSlope}</p>
       <p class="break-words text-sm text-[var(--color-text)]">{address}</p>
       <div class="flex flex-wrap gap-2 text-xs">
-        <span class="rounded-full border border-white/10 bg-[#06080D] px-3 py-2 text-slate-200">
+        <span class="rounded-full border border-white/10 bg-[#0A0C0F] px-3 py-2 text-[#E3E7EC]">
           {lang === 'tr' ? 'Gondol’a 350 m · 7 dk yürüyüş' : lang === 'ru' ? '350 м до гондолы · 7 мин пешком' : lang === 'ar' ? '350 م إلى التلفريك · 7 دقائق مشيًا' : '350 m to Gondola · 7 min walk'}
         </span>
-        <span class="rounded-full border border-white/10 bg-[#06080D] px-3 py-2 text-slate-200">
+        <span class="rounded-full border border-white/10 bg-[#0A0C0F] px-3 py-2 text-[#E3E7EC]">
           {lang === 'tr' ? 'Çalışma saatleri' : lang === 'ru' ? 'Часы работы' : lang === 'ar' ? 'ساعات العمل' : 'Hours'} · {workingHours}
         </span>
       </div>
@@ -65,11 +65,11 @@ const yandexLabel =
         target="_blank"
         rel="noopener noreferrer"
         data-sp-track="maps_directions_click"
-        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-2 min-h-11 rounded-xl bg-[#06080D] border border-amber-400/35 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-[#F4F6FA] hover:border-amber-300 sp-transition"
+        class="sp-frost-btn inline-flex flex-1 items-center justify-center gap-2 min-h-11 rounded-xl bg-[#0A0C0F] border border-amber-400/35 px-3 sm:px-4 text-xs sm:text-sm font-semibold text-[#F4F6F8] hover:border-amber-300 sp-transition"
       >
         <Icon name="map-pin" size={16} class="text-amber-300" />
         <span>{yandexLabel}</span>
-        <Icon name="external-link" size={14} class="text-slate-400" />
+        <Icon name="external-link" size={14} class="text-[#939CA8]" />
       </a>
     </div>
   </div>

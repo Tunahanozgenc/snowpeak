@@ -55,7 +55,7 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
 >
   <div class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-10">
     <!-- Photographic Sub-Hero -->
-    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#06080D] flex flex-col justify-end p-6 sm:p-10">
+    <section class="relative min-h-[280px] h-[34vh] max-h-[380px] overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0A0C0F] flex flex-col justify-end p-6 sm:p-10">
       <img
         src={EDITORIAL_IMAGES.loungeAtelier}
         alt=""
@@ -69,15 +69,15 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
       />
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06080D] via-[#06080D]/65 to-[#06080D]/30"
+        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0C0F] via-[#0A0C0F]/65 to-[#0A0C0F]/30"
       />
       <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="flex flex-col gap-2 max-w-2xl">
-          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#06080D]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#F4F6FA]">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
+          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-[#0A0C0F]/80 px-3.5 py-1 font-mono text-[11px] font-semibold tracking-[0.2em] uppercase text-[#F4F6F8]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#F05A1A]" />
             <span>PALANDÖKEN · {formatAltitudeMeters(3176, lang)}</span>
           </span>
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6FA]">
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F4F6F8]">
             {dict.navPriceList}
           </h1>
         </div>
@@ -94,10 +94,10 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
     </section>
 
     <!-- Transparent Rental Hours & Full-Day Policy Strip -->
-    <div class="rounded-2xl border border-[#38BDF8]/25 bg-[#0D111A]/90 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
-      <div class="flex items-center gap-2 font-mono font-semibold text-[#38BDF8]">
+    <div class="rounded-2xl border border-[#F05A1A]/35 bg-[#12161C]/90 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#E3E7EC]">
+      <div class="flex items-center gap-2 font-mono font-semibold text-[#F05A1A]">
         <span>08:30 – 20:00</span>
-        <span class="text-slate-500">·</span>
+        <span class="text-[#8E97A3]">·</span>
         <span>
           {lang === 'en'
             ? 'Full-day coverage including night skiing return'
@@ -108,7 +108,7 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
                 : 'Gece kayağı dönüşü dahil tam gün kiralama'}
         </span>
       </div>
-      <span class="font-mono text-[11px] text-slate-400">
+      <span class="font-mono text-[11px] text-[#939CA8]">
         {lang === 'en'
           ? 'Free same-day size swap · 45°C ozone sanitization'
           : lang === 'ru'
@@ -121,20 +121,20 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
 
     <!-- Dynamic Spreadsheet Price Matrix Sections -->
     {matrix.sections.map((section) => (
-      <section class="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0D111A]">
+      <section class="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#12161C]">
         <div class="border-b border-white/[0.08] px-5 py-4 flex items-center justify-between">
-          <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6FA]">{section.title}</h2>
-          <span class="font-mono text-[10px] tracking-[0.18em] uppercase text-[#38BDF8]">
+          <h2 class="font-display text-lg sm:text-xl font-extrabold text-[#F4F6F8]">{section.title}</h2>
+          <span class="font-mono text-[10px] tracking-[0.18em] uppercase text-[#F05A1A]">
             {shop.features.show_prices ? <span data-currency-code>TRY</span> : dict.priceOnRequest}
           </span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-start border-collapse">
             <thead>
-              <tr class="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
+              <tr class="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-[0.18em] text-[#939CA8]">
                 <th class="p-4 sm:p-5 text-start">{section.title}</th>
                 {matrix.columns.map((col, idx) => (
-                  <th class={`p-4 sm:p-5 text-end ${idx === matrix.columns.length - 1 ? 'text-[#38BDF8]' : ''}`}>
+                  <th class={`p-4 sm:p-5 text-end ${idx === matrix.columns.length - 1 ? 'text-[#F05A1A]' : ''}`}>
                     {col.label}
                   </th>
                 ))}
@@ -149,23 +149,23 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
                     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(row.title)}`
                     : `/${lang}/urunler`;
                 return (
-                  <tr class={row.featured ? 'bg-[#38BDF8]/[0.04]' : 'hover:bg-white/[0.02]'}>
+                  <tr class={row.featured ? 'bg-[#F05A1A]/[0.04]' : 'hover:bg-white/[0.02]'}>
                     <td class="p-4 sm:p-5">
-                      <div class="font-display text-base font-bold text-[#F4F6FA]">{row.title}</div>
-                      {row.spec && <div class="font-mono text-[11px] text-slate-400">{row.spec}</div>}
+                      <div class="font-display text-base font-bold text-[#F4F6F8]">{row.title}</div>
+                      {row.spec && <div class="font-mono text-[11px] text-[#939CA8]">{row.spec}</div>}
                     </td>
                     {matrix.columns.map((col, idx) => {
                       const val = Number(row.prices[col.id] ?? 0);
                       return (
                         <td
                           class={`p-4 sm:p-5 text-end font-mono text-sm tabular-nums ${
-                            idx === matrix.columns.length - 1 ? 'font-bold text-[#38BDF8]' : 'text-[#F4F6FA]'
+                            idx === matrix.columns.length - 1 ? 'font-bold text-[#F05A1A]' : 'text-[#F4F6F8]'
                           }`}
                         >
                           {shop.features.show_prices ? (
                             <>
                               <span data-price-try={val}>{formatCurrencyTRY(val, lang)}</span>
-                              <span data-fx-note hidden class="mt-1 block text-[10px] font-medium text-slate-400">
+                              <span data-fx-note hidden class="mt-1 block text-[10px] font-medium text-[#939CA8]">
                                 {currencyDisclosure(lang)}
                               </span>
                             </>
@@ -176,8 +176,7 @@ const priceCatalogJsonLd = buildPriceMatrixOfferCatalogLd({
                     <td class="p-4 sm:p-5 text-end">
                       <a
                         href={targetHref}
-                        data-sp-frost-btn
-                        class="sp-frost-btn inline-flex items-center justify-center rounded-full border border-white/15 bg-[#06080D] px-3.5 py-2 text-center text-xs font-bold leading-snug text-[#F4F6FA] hover:border-[#38BDF8]/60 sp-transition whitespace-normal break-words"
+                        class="sp-frost-btn inline-flex items-center justify-center rounded-full border border-white/15 bg-[#0A0C0F] px-3.5 py-2 text-center text-xs font-bold leading-snug text-[#F4F6F8] hover:border-[#F05A1A]/65 sp-transition whitespace-normal break-words"
                       >
                         {dict.selectInWizard}
                       </a>
