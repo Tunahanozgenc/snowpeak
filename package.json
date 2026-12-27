@@ -19,11 +19,13 @@
     "astro": "^7.4.14",
     "preact": "^11.3.0",
     "tailwindcss": "^4.3.5",
+    "three": "^0.188.0",
     "wrangler": "^4.171.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
     "supabase": "^3.5.0",
     "typescript": "^6.0.3"
   }

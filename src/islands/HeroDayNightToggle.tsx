@@ -36,6 +36,7 @@ export default function HeroDayNightToggle({
     if (glow) {
       glow.style.opacity = next === 'night' ? '1' : '0';
     }
+    window.dispatchEvent(new CustomEvent('sp:mode-change', { detail: { mode: next } }));
   };
 
   return (

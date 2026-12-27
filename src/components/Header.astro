@@ -100,7 +100,7 @@ const isCurrent = (href: string) => {
     {navLinks.length > 0 && (
         <details class="group md:hidden">
           <summary
-            aria-label={dict.navCatalog}
+            aria-label={lang === 'tr' ? 'Menü' : lang === 'ru' ? 'Меню' : lang === 'ar' ? 'القائمة' : 'Menu'}
             class="list-none cursor-pointer inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-surface-low)] text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] sp-transition"
           >
             <Icon name="menu" size={20} />
